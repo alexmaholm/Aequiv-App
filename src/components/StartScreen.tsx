@@ -13,6 +13,43 @@ const POINTS = [
   { icon: Cpu, label: "AI-coach", text: "Anpassar passet efter din dagsform" },
 ];
 
+/** A small, code-built view of the home screen with plausible numbers. It is the one visual moment on this screen. */
+function StartPreview() {
+  const rows = [
+    { label: "Protein", value: "96 / 126 g", pct: 76 },
+    { label: "Kolhydrater", value: "210 / 328 g", pct: 64 },
+    { label: "Fett", value: "41 / 67 g", pct: 61 },
+  ];
+  return (
+    <div aria-hidden className="mt-8 rounded-xl border bg-card p-5">
+      <div className="flex items-baseline justify-between">
+        <p className="label-xs">Kvar idag</p>
+        <p className="telemetry text-xs text-muted-foreground">57%</p>
+      </div>
+      <p className="telemetry mt-1 text-4xl font-semibold">
+        1 040 <span className="text-base text-muted-foreground">kcal</span>
+      </p>
+      <div className="mt-4 h-1 overflow-hidden rounded-full bg-muted">
+        <div className="h-full w-[57%] rounded-full bg-primary" />
+      </div>
+      <ul className="mt-5 space-y-3">
+        {rows.map((r) => (
+          <li key={r.label} className="grid grid-cols-[6rem_1fr_auto] items-center gap-3 text-sm">
+            <span className="text-muted-foreground">{r.label}</span>
+            <span className="h-1 overflow-hidden rounded-full bg-muted">
+              <span
+                className="block h-full rounded-full bg-foreground/60"
+                style={{ width: `${r.pct}%` }}
+              />
+            </span>
+            <span className="telemetry text-xs">{r.value}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** First screen after install: one tap into the app with strong defaults, or sign in to restore data. */
 export function StartScreen() {
   const [view, setView] = useState<"start" | "login">("start");
@@ -63,7 +100,11 @@ export function StartScreen() {
         <ul className="mt-8 divide-y divide-border border-y">
           {POINTS.map(({ icon: Icon, label, text }) => (
             <li key={label} className="flex items-center gap-4 py-3.5">
-              <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+              <Icon
+                className="h-[18px] w-[18px] shrink-0 text-muted-foreground"
+                strokeWidth={1.5}
+                aria-hidden
+              />
               <span className="label-xs w-24 shrink-0">{label}</span>
               <span className="text-sm text-muted-foreground">{text}</span>
             </li>
@@ -103,6 +144,7 @@ export function StartScreen() {
           Mål, utrustning och kost finjusterar du när du vill i Inställningar.
         </p>
       </form>
+      <StartPreview />
     </div>
   );
 }

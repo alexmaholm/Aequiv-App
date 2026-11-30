@@ -296,7 +296,7 @@ export function AiCoach() {
         aria-label="Öppna AI-coach"
         className={`fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-background/85 px-3.5 text-foreground backdrop-blur-xl transition-[opacity,transform] duration-200 active:bg-muted md:bottom-20 md:left-4 md:right-auto md:rounded-lg ${hideFab ? "pointer-events-none translate-y-24 opacity-0" : "opacity-100"}`}
       >
-        <Sparkles className="h-4 w-4 text-primary" strokeWidth={1.5} aria-hidden />
+        <Sparkles className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden />
         <span className="label-xs text-foreground">Coach</span>
       </button>
       <Paywall open={pay} onOpenChange={setPay} />

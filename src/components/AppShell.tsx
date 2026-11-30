@@ -19,8 +19,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
       <aside className="hidden md:flex md:w-60 md:flex-col md:gap-2 md:border-r md:bg-card md:p-5 md:sticky md:top-0 md:h-screen">
-        <div className="mb-6 flex items-center gap-2 font-display text-2xl font-bold text-primary">
-          <AequivLogo className="h-6 w-6" /> Aequiv
+        <div className="mb-6 flex items-center gap-2 font-display text-xl font-semibold text-foreground">
+          <AequivLogo className="h-6 w-6 text-primary" /> Aequiv
         </div>
         <nav aria-label="Huvudmeny" className="flex flex-col gap-1">
           {TABS.map(({ to, label, icon: Icon }) => (
@@ -28,9 +28,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={to}
               to={to}
               activeOptions={{ exact: true }}
-              className="flex min-h-12 items-center gap-3 rounded-md px-4 font-medium text-muted-foreground transition hover:bg-muted data-[status=active]:bg-secondary data-[status=active]:text-primary"
+              className="flex min-h-10 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[status=active]:bg-secondary data-[status=active]:text-foreground"
             >
-              <Icon className="h-5 w-5" aria-hidden /> {label}
+              <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden /> {label}
             </Link>
           ))}
         </nav>
@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 activeOptions={{ exact: true }}
                 className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-foreground"
               >
-                <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />
                 {label}
               </Link>
             </li>

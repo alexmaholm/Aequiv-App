@@ -259,7 +259,7 @@ function Mat() {
                   setType(t);
                   setOpen(true);
                 }}
-                className="grid h-11 w-11 place-items-center rounded-md border border-border text-primary hover:bg-muted"
+                className="grid h-11 w-11 place-items-center rounded-md border border-border text-muted-foreground hover:bg-muted"
               >
                 <Plus className="h-5 w-5" />
               </button>
@@ -464,7 +464,7 @@ function AddMealDialog({
                   {showKcal && i.kcal ? ` · ${i.kcal} kcal` : ""}
                 </span>
               </span>
-              <Plus className="h-5 w-5 shrink-0 text-primary" />
+              <Plus className="h-5 w-5 shrink-0 text-muted-foreground" />
             </button>
           </li>
         ))}
@@ -506,7 +506,7 @@ function AddMealDialog({
                 onClick={() => setTab(k)}
                 className="flex min-h-16 items-center gap-4 rounded-lg border border-border bg-card px-4 text-left hover:bg-muted"
               >
-                <Icon className="h-5 w-5 text-primary" />
+                <Icon className="h-5 w-5 text-muted-foreground" />
                 <span className="flex-1">
                   <span className="block font-medium">{title}</span>
                   <span className="text-xs text-muted-foreground">{sub}</span>
