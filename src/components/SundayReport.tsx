@@ -53,7 +53,7 @@ export function SundayReport({ workouts, days, restDays, streak, waterAvg, mealD
       big: `${streak}`,
       unit: "dagar i rad",
       sub: restDays
-        ? `${restDays} vilodag${restDays > 1 ? "ar" : ""} i sviten`
+        ? `${restDays} vilodag${restDays > 1 ? "ar" : ""} i din rad`
         : `Mat loggad ${mealDays}/7 dagar · ${waterAvg.toFixed(1)} glas vatten/dag`,
     },
   ];

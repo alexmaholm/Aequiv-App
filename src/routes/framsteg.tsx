@@ -85,8 +85,8 @@ function Progress() {
           />
         </div>
         <p className="mt-3 text-sm text-muted-foreground">
-          {streak >= 3 ? "Rutinen sitter." : "Bygg sviten dag för dag."}
-          {restDays ? ` ${restDays} vilodag${restDays > 1 ? "ar" : ""} ingår i sviten.` : ""}
+          {streak >= 3 ? "Rutinen sitter." : "Bygg din rad dag för dag."}
+          {restDays ? ` ${restDays} vilodag${restDays > 1 ? "ar" : ""} ingår i din rad.` : ""}
         </p>
       </section>
 
@@ -117,49 +117,56 @@ function Progress() {
 
       <StrengthProgress workouts={s.workouts} />
 
-      <section className="panel p-5">
-        <div className="flex items-baseline justify-between">
-          <h2 className="label-xs">Veckomatris</h2>
-          <p className="label-xs flex gap-3">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 bg-foreground/70" /> Måltider
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 bg-primary" /> Pass
-            </span>
-          </p>
-        </div>
-        <div
-          className="mt-5 flex h-36 items-end gap-2"
-          role="img"
-          aria-label="Loggade måltider och pass per dag"
-        >
-          {days.map((d) => {
-            const n = new Set(s.meals.filter((m) => m.date === d).map((m) => m.type)).size;
-            const w = s.workouts.find((x) => x.date === d && x.status === "klart");
-            return (
-              <div key={d} className="flex flex-1 flex-col items-center gap-2">
-                <div className="flex w-full flex-1 items-end border-b border-border">
+      <details className="panel group">
+        <summary className="label-xs flex min-h-11 cursor-pointer list-none items-center justify-between p-5">
+          Veckomatris{" "}
+          <span aria-hidden className="text-muted-foreground transition group-open:rotate-180">
+            ⌄
+          </span>
+        </summary>
+        <div className="px-5 pb-5">
+          <div className="flex items-baseline justify-between">
+            <p className="label-xs flex gap-3">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 bg-foreground/70" /> Måltider
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2 w-2 bg-primary" /> Pass
+              </span>
+            </p>
+          </div>
+          <div
+            className="mt-5 flex h-36 items-end gap-2"
+            role="img"
+            aria-label="Loggade måltider och pass per dag"
+          >
+            {days.map((d) => {
+              const n = new Set(s.meals.filter((m) => m.date === d).map((m) => m.type)).size;
+              const w = s.workouts.find((x) => x.date === d && x.status === "klart");
+              return (
+                <div key={d} className="flex flex-1 flex-col items-center gap-2">
+                  <div className="flex w-full flex-1 items-end border-b border-border">
+                    <div
+                      className={`w-full ${d === today ? "bg-foreground" : "bg-foreground/40"}`}
+                      style={{ height: `${Math.max(3, (n / maxMeals) * 100)}%` }}
+                      title={`${n} måltider`}
+                    />
+                  </div>
                   <div
-                    className={`w-full ${d === today ? "bg-foreground" : "bg-foreground/40"}`}
-                    style={{ height: `${Math.max(3, (n / maxMeals) * 100)}%` }}
-                    title={`${n} måltider`}
+                    className={`h-1 w-full ${w ? "glow-primary bg-primary" : "bg-border"}`}
+                    title={w ? "Pass klart" : "Inget pass"}
                   />
+                  <span
+                    className={`telemetry text-xs uppercase ${d === today ? "text-foreground" : "text-muted-foreground"}`}
+                  >
+                    {WEEKDAYS[weekdayIndex(d)]}
+                  </span>
                 </div>
-                <div
-                  className={`h-1 w-full ${w ? "glow-primary bg-primary" : "bg-border"}`}
-                  title={w ? "Pass klart" : "Inget pass"}
-                />
-                <span
-                  className={`telemetry text-xs uppercase ${d === today ? "text-foreground" : "text-muted-foreground"}`}
-                >
-                  {WEEKDAYS[weekdayIndex(d)]}
-                </span>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
-      </section>
+      </details>
 
       <section className="panel p-5">
         <h2 className="label-xs">Genomförda pass</h2>

@@ -77,9 +77,9 @@ export function DailyHabits({ date }: { date: string }) {
           </p>
           <p className="text-xs text-muted-foreground">
             {habits.restDay
-              ? "Återhämtning registrerad. Sviten intakt."
+              ? "Återhämtning registrerad. Raden intakt."
               : restDays
-                ? `Inklusive ${restDays} vilodag${restDays > 1 ? "ar" : ""} i sviten.`
+                ? `Inklusive ${restDays} vilodag${restDays > 1 ? "ar" : ""} i din rad.`
                 : "Logga mat, vanor eller träning – eller välj vila."}
           </p>
         </div>

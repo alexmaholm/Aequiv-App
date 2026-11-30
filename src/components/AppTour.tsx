@@ -18,7 +18,7 @@ const SLIDES = [
   {
     icon: Activity,
     title: "Programmerad återhämtning",
-    text: "Vilodagar är en del av systemet och bryter aldrig din svit.",
+    text: "Vilodagar är en del av systemet och bryter aldrig din rad.",
   },
   {
     icon: Cpu,

@@ -58,6 +58,10 @@ const CODES: Record<string, { lifetime?: true; months?: number; label: string }>
     lifetime: true,
     label: "Grundare – livstid",
   },
+  "1617722ca0d7e8dbb04fb611196eccec85acf66a75fd206d7e3748ba68027cdf": {
+    lifetime: true,
+    label: "Utvecklare – livstid",
+  },
 };
 
 export const normalizeCode = (c: string) => c.trim().toUpperCase().replace(/\s+/g, "");

@@ -148,7 +148,7 @@ function Today() {
 
       <section className="panel p-5" aria-label="Dagens pass">
         <div className="flex items-center justify-between">
-          <p className="label-xs">Dagens uppdrag</p>
+          <p className="label-xs">Dagens pass</p>
           {workout && (
             <p className="telemetry text-xs text-muted-foreground">
               {doneEx}/{workout.exercises.length}

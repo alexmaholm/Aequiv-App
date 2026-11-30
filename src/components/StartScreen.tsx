@@ -7,7 +7,7 @@ import { SignInOptions } from "@/components/AccountCard";
 import { completeOnboarding, quickStartProfile } from "@/lib/balans";
 
 const POINTS = [
-  { icon: ScanLine, label: "Vision", text: "Fota tallriken – makron på sekunder" },
+  { icon: ScanLine, label: "Foto", text: "Fota tallriken – makron på sekunder" },
   { icon: Mic, label: "Röst", text: "Logga set, reps och vikt med rösten" },
   { icon: Activity, label: "Återhämtning", text: "Muskelstatus i realtid" },
   { icon: Cpu, label: "AI-coach", text: "Anpassar passet efter din dagsform" },
@@ -35,7 +35,7 @@ export function StartScreen() {
           <p className="label-xs telemetry">Återställ profil</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Välkommen tillbaka.</h1>
           <p className="mt-2 text-muted-foreground">
-            Logga in så synkas dina pass, måltider och din svit.
+            Logga in så synkas dina pass, måltider och din rad.
           </p>
           <div className="mt-8">
             <SignInOptions />
