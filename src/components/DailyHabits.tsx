@@ -86,7 +86,7 @@ export function DailyHabits({ date }: { date: string }) {
         <Button
           size="sm"
           variant={habits.restDay ? "default" : "secondary"}
-          className="shrink-0"
+          className="h-11 shrink-0"
           aria-pressed={!!habits.restDay}
           onClick={() => setHabit({ restDay: !habits.restDay })}
         >
@@ -120,7 +120,7 @@ export function DailyHabits({ date }: { date: string }) {
                 <Button
                   variant="secondary"
                   size="icon"
-                  className="h-10 w-10"
+                  className="h-11 w-11"
                   aria-label="Ta bort en portion frukt och grönt"
                   disabled={!habits.produce}
                   onClick={() => setHabit({ produce: Math.max(0, (habits.produce ?? 0) - 1) })}
@@ -131,7 +131,7 @@ export function DailyHabits({ date }: { date: string }) {
                 <Button
                   size="icon"
                   variant="outline"
-                  className="h-10 w-10"
+                  className="h-11 w-11"
                   aria-label="Lägg till en portion frukt och grönt"
                   onClick={() => setHabit({ produce: (habits.produce ?? 0) + 1 })}
                 >
