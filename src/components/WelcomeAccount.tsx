@@ -40,7 +40,7 @@ export function WelcomeAccount() {
       <DialogContent className="max-w-sm rounded-xl p-8 text-center">
         <DialogTitle className="text-2xl">Skapa ditt konto</DialogTitle>
         <DialogDescription className="text-base">
-          Spara dina pass, måltider och svit i molnet – så följer allt med om du byter telefon.
+          Spara dina pass, måltider och din rad i molnet – så följer allt med om du byter telefon.
         </DialogDescription>
         <SignInOptions onDone={close} />
         <button
