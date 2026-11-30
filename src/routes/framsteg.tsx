@@ -98,7 +98,7 @@ function Progress() {
           }
         />
         <Box label="Matlogg" value={`${mealDays}/7`} />
-        <Box label="Vatten" value={waterAvg.toFixed(1)} unit="glas" />
+        <Box label="Vatten" value={waterAvg.toFixed(1).replace(".", ",")} unit="glas" />
         <Box
           label="Sömn"
           value={sleepAvg ? sleepAvg.toFixed(1) : "–"}

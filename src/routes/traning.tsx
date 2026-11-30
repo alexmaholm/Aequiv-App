@@ -183,7 +183,7 @@ function Training() {
       <section className="panel p-4" aria-label="Veckan">
         <div className="mb-2 flex items-center justify-between">
           <button
-            className="rounded-md p-2 text-muted-foreground hover:bg-secondary"
+            className="grid min-h-11 min-w-11 place-items-center rounded-md text-muted-foreground hover:bg-secondary"
             aria-label="Föregående vecka"
             onClick={() => setWeekOffset((o) => o - 1)}
           >
@@ -200,7 +200,7 @@ function Training() {
             })}
           </button>
           <button
-            className="rounded-md p-2 text-muted-foreground hover:bg-secondary"
+            className="grid min-h-11 min-w-11 place-items-center rounded-md text-muted-foreground hover:bg-secondary"
             aria-label="Nästa vecka"
             onClick={() => setWeekOffset((o) => o + 1)}
           >
@@ -370,14 +370,14 @@ function Training() {
                 )}
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button className="h-10 rounded-md" onClick={() => setActiveId(w.id)}>
+                <Button className="h-11 rounded-md" onClick={() => setActiveId(w.id)}>
                   <Play /> {w.status === "klart" ? "Visa" : "Starta"}
                 </Button>
-                <Button variant="outline" className="h-10 rounded-md" onClick={() => setMoving(w)}>
+                <Button variant="outline" className="h-11 rounded-md" onClick={() => setMoving(w)}>
                   <CalendarDays /> Flytta
                 </Button>
                 {w.status !== "klart" && (
-                  <Button variant="outline" className="h-10 rounded-md" onClick={() => swap(w)}>
+                  <Button variant="outline" className="h-11 rounded-md" onClick={() => swap(w)}>
                     <RefreshCw /> Byt pass
                   </Button>
                 )}

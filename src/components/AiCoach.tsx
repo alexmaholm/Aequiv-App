@@ -217,6 +217,18 @@ export function AiCoach() {
     { q: string; a: string; error?: boolean; actions?: CoachAction[]; done?: number[] }[]
   >([]);
   const [pay, setPay] = useState(false);
+  const [hideFab, setHideFab] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setHideFab(y > last && y > 80);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const mic = useDictation(setQ);
   // `mic` is a new object each render, but stop() only touches a ref and a stable
   // state setter, so running the effect on `open` alone is intentional.
@@ -282,10 +294,10 @@ export function AiCoach() {
       <button
         onClick={() => (isPro(s) ? setOpen(true) : setPay(true))}
         aria-label="Öppna AI-coach"
-        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-border bg-background/85 text-foreground backdrop-blur-xl transition-colors active:bg-muted md:w-auto md:rounded-lg md:px-3.5 md:bottom-6"
+        className={`fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-background/85 px-3.5 text-foreground backdrop-blur-xl transition-all duration-200 active:bg-muted md:bottom-6 md:rounded-lg ${hideFab ? "pointer-events-none translate-y-24 opacity-0" : "opacity-100"}`}
       >
         <Sparkles className="h-4 w-4 text-primary" strokeWidth={1.5} aria-hidden />
-        <span className="label-xs hidden text-foreground md:inline">Coach</span>
+        <span className="label-xs text-foreground">Coach</span>
       </button>
       <Paywall open={pay} onOpenChange={setPay} />
       <Dialog open={open} onOpenChange={setOpen}>
