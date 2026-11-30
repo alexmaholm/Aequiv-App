@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, Lock, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { update, useBalans } from "@/lib/balans";
+import { buyPackage, isNativeShell, loadPackages, restorePurchases } from "@/lib/purchases";
 import {
   isPro,
   perMonth,
@@ -39,14 +40,52 @@ export function Paywall({
 }) {
   const s = useBalans();
   const [plan, setPlan] = useState<PlanId>("month");
-  const buy = () => {
-    // Native app: replace with StoreKit / Play Billing purchase (RevenueCat).
+  const native = isNativeShell();
+  const [packages, setPackages] = useState<Awaited<ReturnType<typeof loadPackages>> | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (open && native)
+      loadPackages()
+        .then(setPackages)
+        .catch(() => setPackages(null));
+  }, [open, native]);
+
+  const buy = async () => {
+    if (native) {
+      const pkg = packages?.[plan];
+      if (!pkg) {
+        toast.error("Köpet är inte tillgängligt just nu. Försök igen senare.");
+        return;
+      }
+      setBusy(true);
+      try {
+        const active = await buyPackage(pkg);
+        if (active) {
+          toast.success("Välkommen till Aequiv PRO!");
+          onOpenChange(false);
+        }
+      } catch (e) {
+        // Cancelling the store sheet is not an error worth showing.
+        if (!String(e).toLowerCase().includes("cancel")) toast.error("Köpet gick inte igenom");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    // Web: simulated trial until the web payment flow exists.
     update((st) => ({ ...st, subscription: startTrial(plan) }));
     toast.success(`Provperioden har startat – ${TRIAL_DAYS} dagar gratis`);
     onOpenChange(false);
   };
-  const restore = () => {
-    // Native app: replace with RevenueCat Purchases.restorePurchases().
+  const restore = async () => {
+    if (native) {
+      const active = await restorePurchases().catch(() => false);
+      if (active) {
+        toast.success("Ditt PRO-medlemskap är återställt");
+        onOpenChange(false);
+      } else toast("Inga tidigare köp hittades på det här kontot");
+      return;
+    }
     if (isPro(s)) {
       toast.success("Ditt PRO-medlemskap är aktivt");
       onOpenChange(false);
@@ -97,8 +136,8 @@ export function Paywall({
             </button>
           ))}
         </div>
-        <Button className="h-12 w-full rounded-md" onClick={buy}>
-          Starta {TRIAL_DAYS} dagar gratis
+        <Button className="h-12 w-full rounded-md" onClick={buy} disabled={busy}>
+          {native ? "Fortsätt" : `Starta ${TRIAL_DAYS} dagar gratis`}
         </Button>
         <Button
           variant="ghost"
