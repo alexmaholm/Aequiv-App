@@ -151,7 +151,7 @@ function Progress() {
                   title={w ? "Pass klart" : "Inget pass"}
                 />
                 <span
-                  className={`telemetry text-[10px] uppercase ${d === today ? "text-foreground" : "text-muted-foreground"}`}
+                  className={`telemetry text-xs uppercase ${d === today ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   {WEEKDAYS[weekdayIndex(d)]}
                 </span>
@@ -195,9 +195,7 @@ function Box({ label, value, unit }: { label: string; value: string; unit?: stri
       <p className="label-xs">{label}</p>
       <p className="telemetry mt-1.5 text-lg font-semibold">
         {value}
-        {unit && (
-          <span className="ml-0.5 text-[10px] font-normal text-muted-foreground">{unit}</span>
-        )}
+        {unit && <span className="ml-0.5 text-xs font-normal text-muted-foreground">{unit}</span>}
       </p>
     </div>
   );
