@@ -190,7 +190,7 @@ function Training() {
             <ChevronLeft className="h-5 w-5" />
           </button>
           <button
-            className="label-xs telemetry flex items-center gap-2 rounded-md px-3 py-1 hover:bg-secondary"
+            className="label-xs telemetry flex min-h-11 items-center gap-2 rounded-md px-3 py-1 hover:bg-secondary"
             onClick={() => setMonthOpen(true)}
           >
             <CalendarDays className="h-4 w-4" />

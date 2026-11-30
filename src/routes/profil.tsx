@@ -269,7 +269,7 @@ function WeightLog() {
           <p className="label-xs text-muted-foreground">Frivilligt</p>
           <h2 className="mt-1 font-semibold">Vikt</h2>
         </div>
-        <Button variant="outline" className="h-10 rounded-md" onClick={() => setShow(!show)}>
+        <Button variant="outline" className="h-11 rounded-md" onClick={() => setShow(!show)}>
           {show ? "Dölj" : "Visa"}
         </Button>
       </div>
@@ -360,7 +360,7 @@ function Membership() {
           <div className="mt-1 font-semibold">{label}</div>
         </div>
         {st === "free" && (
-          <Button className="h-10 rounded-md" onClick={() => setOpen(true)}>
+          <Button className="h-11 rounded-md" onClick={() => setOpen(true)}>
             Prova PRO
           </Button>
         )}
@@ -393,11 +393,11 @@ function Membership() {
             onChange={(e) => setCode(e.target.value)}
             placeholder="Har du en kampanjkod?"
             autoCapitalize="characters"
-            className="h-10 rounded-md"
+            className="h-11 rounded-md"
           />
           <Button
             variant="outline"
-            className="h-10 rounded-md"
+            className="h-11 rounded-md"
             disabled={!code.trim()}
             onClick={redeem}
           >
