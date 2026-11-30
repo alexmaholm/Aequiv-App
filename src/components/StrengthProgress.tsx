@@ -92,7 +92,7 @@ export function StrengthProgress({ workouts }: { workouts: Workout[] }) {
           />
         ))}
       </svg>
-      <div className="telemetry flex justify-between text-xs uppercase text-muted-foreground">
+      <div className="telemetry flex justify-between text-xs text-muted-foreground">
         <span>{prettyDate(first.date)}</span>
         <span>{prettyDate(last.date)}</span>
       </div>

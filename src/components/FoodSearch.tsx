@@ -166,7 +166,7 @@ export function FoodSearch({
       <ul className="max-h-80 space-y-2 overflow-y-auto">
         {list.map((f) => row(f.name, f.name, f))}
         {q.trim().length >= 2 && (
-          <li className="flex items-center gap-2 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <li className="flex items-center gap-2 pt-2 text-xs font-semibold text-muted-foreground">
             Märkesvaror {loading && <Loader2 className="h-3 w-3 animate-spin" />}
           </li>
         )}

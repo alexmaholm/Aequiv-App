@@ -116,10 +116,7 @@ function Today() {
           <p className="telemetry text-sm text-muted-foreground">{kcalPct}%</p>
         </div>
         <div className="mt-4 h-px w-full bg-border">
-          <div
-            className="h-px bg-primary glow-primary transition-all"
-            style={{ width: `${kcalPct}%` }}
-          />
+          <div className="h-px bg-primary transition-all" style={{ width: `${kcalPct}%` }} />
         </div>
         <dl className="mt-5 grid grid-cols-3 gap-4">
           {(
@@ -166,7 +163,7 @@ function Today() {
         <Link
           to="/traning"
           search={{ starta: workout?.id }}
-          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-primary-foreground glow-primary"
+          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-primary-foreground"
         >
           {workout ? (
             <Play className="h-4 w-4" aria-hidden />

@@ -219,14 +219,12 @@ function Training() {
                 aria-pressed={sel}
                 className={`rounded-md border py-2 transition-colors ${sel ? "border-primary bg-primary/10" : d === today ? "border-border bg-secondary" : "border-transparent"}`}
               >
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                  {WEEKDAYS[i]}
-                </p>
+                <p className="text-xs text-muted-foreground">{WEEKDAYS[i]}</p>
                 <p className={`telemetry font-semibold ${sel ? "text-primary" : ""}`}>
                   {Number(d.slice(8))}
                 </p>
                 <div
-                  className={`mx-auto mt-1.5 h-0.5 w-4 ${w ? (w.status === "klart" ? "bg-primary glow-primary" : "bg-muted-foreground") : "bg-border"}`}
+                  className={`mx-auto mt-1.5 h-0.5 w-4 ${w ? (w.status === "klart" ? "bg-primary" : "bg-muted-foreground") : "bg-border"}`}
                   aria-label={w ? `${KIND_LABEL[w.kind]}, ${w.status}` : "Inget pass"}
                 />
               </button>
@@ -267,7 +265,7 @@ function Training() {
                       >
                         <div>
                           <p className="font-semibold">{w.title}</p>
-                          <p className="telemetry text-xs uppercase tracking-wider text-muted-foreground">
+                          <p className="telemetry text-xs text-muted-foreground">
                             {KIND_LABEL[w.kind]} · {w.durationMin} min · {w.exercises.length} moment
                             {w.status === "klart" ? ` · ${sets} set klara` : ""}
                           </p>
@@ -359,7 +357,7 @@ function Training() {
                     {w.date === today ? "Idag" : prettyDate(w.date)}
                   </p>
                   <h3 className="mt-1 text-xl font-semibold tracking-[-0.02em]">{w.title}</h3>
-                  <p className="telemetry mt-1 text-xs uppercase tracking-wider text-muted-foreground">
+                  <p className="telemetry mt-1 text-xs text-muted-foreground">
                     {KIND_LABEL[w.kind]} · {w.durationMin} min · {w.exercises.length} moment
                   </p>
                 </div>
@@ -541,7 +539,7 @@ function CreateDialog({
                 <Plus /> Skapa ny mall
               </Button>
               {mine.length > 0 && (
-                <p className="text-xs font-semibold uppercase text-muted-foreground">Mina mallar</p>
+                <p className="text-xs font-semibold text-muted-foreground">Mina mallar</p>
               )}
               {mine.map((t) => (
                 <div key={t.id} className="flex items-center gap-2">
@@ -575,9 +573,7 @@ function CreateDialog({
                   </button>
                 </div>
               ))}
-              <p className="text-xs font-semibold uppercase text-muted-foreground">
-                Färdiga mallar
-              </p>
+              <p className="text-xs font-semibold text-muted-foreground">Färdiga mallar</p>
               {BUILT_IN_TEMPLATES.map((t) => (
                 <button
                   key={t.id}
@@ -860,7 +856,7 @@ function ActiveWorkout({
         </div>
         <div className="mt-3 h-px w-full bg-border">
           <div
-            className="h-px bg-primary glow-primary transition-all"
+            className="h-px bg-primary transition-all"
             style={{ width: `${w.exercises.length ? (done / w.exercises.length) * 100 : 0}%` }}
           />
         </div>
@@ -890,7 +886,7 @@ function ActiveWorkout({
                   >
                     {e.name}
                   </span>
-                  <span className="telemetry text-xs uppercase tracking-wider text-muted-foreground">
+                  <span className="telemetry text-xs text-muted-foreground">
                     {prev ? `Förra passet ${prev} kg` : null}
                     {e.restSec ? (
                       <>
