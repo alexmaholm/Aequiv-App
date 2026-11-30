@@ -56,7 +56,7 @@ export function AppTour() {
           {SLIDES.map((_, k) => (
             <span
               key={k}
-              className={`h-2 rounded-full transition-all ${k === i ? "w-6 bg-primary" : "w-2 bg-muted"}`}
+              className={`h-2 rounded-full transition-colors ${k === i ? "w-6 bg-primary" : "w-2 bg-muted"}`}
             />
           ))}
         </div>

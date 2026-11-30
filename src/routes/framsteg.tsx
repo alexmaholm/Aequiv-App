@@ -80,8 +80,8 @@ function Progress() {
         </p>
         <div className="mt-4 h-px w-full bg-border">
           <div
-            className="h-px bg-primary"
-            style={{ width: `${Math.min(100, (streak / 7) * 100)}%` }}
+            className="h-px w-full origin-left bg-primary"
+            style={{ transform: `scaleX(${Math.min(1, streak / 7)})` }}
           />
         </div>
         <p className="mt-3 text-sm text-muted-foreground">

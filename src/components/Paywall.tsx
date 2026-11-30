@@ -61,7 +61,7 @@ export function Paywall({
       try {
         const active = await buyPackage(pkg);
         if (active) {
-          toast.success("Välkommen till Aequiv PRO!");
+          toast.success("Välkommen till Aequiv PRO.");
           onOpenChange(false);
         }
       } catch (e) {

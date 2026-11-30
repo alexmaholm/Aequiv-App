@@ -734,7 +734,7 @@ export function dayTip(w: Workout | undefined, mealsToday: Meal[]): string {
   if (!w || w.kind === "vila")
     return "Vilodagar är en del av träningen. Ät som vanligt, drick vatten och unna dig en promenad om kroppen vill.";
   if (w.status === "klart")
-    return "Snyggt jobbat! En måltid med både protein och kolhydrater inom några timmar kan hjälpa återhämtningen.";
+    return "Bra jobbat. En måltid med både protein och kolhydrater inom några timmar kan hjälpa återhämtningen.";
   if (mealsToday.length === 0)
     return "Många mår bra av ett lätt mellanmål 1–2 timmar före ett pass, till exempel en banan eller en yoghurt.";
   if (w.kind === "styrka")
@@ -1158,16 +1158,13 @@ export function macroFeedback(key: MacroKey, eaten: number, target: number): str
   if (eaten <= 0 || target <= 0) return null;
   const pct = Math.round((eaten / target) * 100);
   const msg = {
-    protein: [
-      "Proteinmålet nått – grymt för återhämtningen! 💪",
-      "av proteinet nått – fint på väg!",
-    ],
+    protein: ["Proteinmålet nått – bra för återhämtningen.", "av proteinet nått – fint på väg."],
     carbs: [
-      "Kolhydratmålet nått – bra energipåfyllning för dagen! ⚡",
+      "Kolhydratmålet nått – bra energipåfyllning för dagen.",
       "av kolhydraterna – energi på väg in.",
     ],
     fat: [
-      "Fettmålet nått – fint med bra fetter idag! 🥑",
+      "Fettmålet nått – bra med fetter idag.",
       "av fettet – gott om utrymme kvar för bra fetter.",
     ],
   }[key];

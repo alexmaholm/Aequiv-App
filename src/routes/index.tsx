@@ -2,7 +2,6 @@ import { RecoveryMeals } from "@/components/RecoveryMeals";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Droplets, Dumbbell, Plus, Play, ChevronRight } from "lucide-react";
-import { greetingFor } from "@/lib/greeting";
 import { AppShell, PageLoading } from "@/components/AppShell";
 import { StartScreen } from "@/components/StartScreen";
 import {
@@ -55,13 +54,6 @@ function Index() {
 
 function Today() {
   const s = useBalans();
-  const [greeting, setGreeting] = useState<string | null>(null);
-  useEffect(() => {
-    const tick = () => setGreeting(greetingFor(new Date().getHours()));
-    tick();
-    const id = setInterval(tick, 60_000);
-    return () => clearInterval(id);
-  }, []);
   const p = s?.profile;
   if (!s || !p) return null;
   const today = dateKey();
@@ -90,18 +82,7 @@ function Today() {
     <div className="space-y-4">
       <header className="pt-4 pb-2">
         <p className="label-xs telemetry">{prettyDate(today)}</p>
-        <h1 className="mt-2 text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em]">
-          <span className="text-muted-foreground">
-            {greeting ?? "\u00a0"}
-            {greeting && p.name ? "," : ""}
-          </span>
-          {p.name && (
-            <>
-              <br />
-              {p.name}
-            </>
-          )}
-        </h1>
+        <h1 className="mt-2 text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em]">Idag</h1>
       </header>
 
       <section className="panel p-5" aria-label="Energi idag">
@@ -116,7 +97,10 @@ function Today() {
           <p className="telemetry text-sm text-muted-foreground">{kcalPct}%</p>
         </div>
         <div className="mt-4 h-px w-full bg-border">
-          <div className="h-px bg-primary transition-all" style={{ width: `${kcalPct}%` }} />
+          <div
+            className="h-px w-full origin-left bg-primary transition-transform duration-500"
+            style={{ transform: `scaleX(${kcalPct / 100})` }}
+          />
         </div>
         <dl className="mt-5 grid grid-cols-3 gap-4">
           {(
@@ -134,8 +118,8 @@ function Today() {
               </dd>
               <div className="mt-2 h-px bg-border">
                 <div
-                  className="h-px bg-foreground/70"
-                  style={{ width: `${Math.min(100, (v / Math.max(1, t)) * 100)}%` }}
+                  className="h-px w-full origin-left bg-foreground/70 transition-transform duration-500"
+                  style={{ transform: `scaleX(${Math.min(1, v / Math.max(1, t))})` }}
                 />
               </div>
             </div>
@@ -189,8 +173,8 @@ function Today() {
         </div>
         <div className="mt-3 h-px bg-border">
           <div
-            className="h-px bg-chart-3"
-            style={{ width: `${Math.min(100, (h.water / Math.max(1, p.waterGoal)) * 100)}%` }}
+            className="h-px w-full origin-left bg-chart-3"
+            style={{ transform: `scaleX(${Math.min(1, h.water / Math.max(1, p.waterGoal))})` }}
           />
         </div>
         <div className="mt-4 grid grid-cols-3 gap-2">
