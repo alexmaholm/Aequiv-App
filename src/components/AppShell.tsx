@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to={to}
                 activeOptions={{ exact: true }}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground data-[status=active]:text-foreground"
+                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-foreground"
               >
                 <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden />
                 {label}

@@ -192,6 +192,7 @@ function Profile() {
             <Input
               id="profile-name"
               className="h-11 rounded-md"
+              placeholder="Ditt namn"
               value={name}
               maxLength={40}
               onChange={(e) => setName(e.target.value)}

@@ -149,14 +149,14 @@ function Mat() {
           <div className="flex items-center gap-1">
             <button
               aria-label="Föregående dag"
-              className="grid h-10 w-10 place-items-center rounded-md border border-border hover:bg-muted"
+              className="grid h-11 w-11 place-items-center rounded-md border border-border hover:bg-muted"
               onClick={() => setDate(addDays(date, -1))}
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               aria-label="Nästa dag"
-              className="grid h-10 w-10 place-items-center rounded-md border border-border hover:bg-muted disabled:opacity-30"
+              className="grid h-11 w-11 place-items-center rounded-md border border-border hover:bg-muted disabled:opacity-30"
               disabled={isToday}
               onClick={() => setDate(addDays(date, 1))}
             >
@@ -265,7 +265,7 @@ function Mat() {
               </button>
             </div>
             {list.length === 0 ? (
-              <p className="telemetry mt-2 text-xs text-muted-foreground/60">—</p>
+              <p className="telemetry mt-2 text-xs text-muted-foreground">—</p>
             ) : (
               <ul className="mt-2 divide-y divide-border">
                 {list.map((m) => {

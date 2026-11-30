@@ -43,7 +43,11 @@ export function WelcomeAccount() {
           Spara dina pass, måltider och svit i molnet – så följer allt med om du byter telefon.
         </DialogDescription>
         <SignInOptions onDone={close} />
-        <button type="button" onClick={close} className="text-sm text-muted-foreground underline">
+        <button
+          type="button"
+          onClick={close}
+          className="inline-flex min-h-11 items-center justify-center text-sm text-muted-foreground underline"
+        >
           Prova först utan konto
         </button>
       </DialogContent>
