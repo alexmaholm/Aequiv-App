@@ -6,6 +6,7 @@
   --muted: #a3a3a3;
   --accent: #d4ff00;
   --accent-ink: #0a0a0a;
+  --link: #d4ff00;
   color-scheme: dark;
 }
 
@@ -18,6 +19,7 @@
     --muted: #525252;
     --accent: #a3d900;
     --accent-ink: #0a0a0a;
+    --link: #3f6200;
     color-scheme: light;
   }
 }
@@ -98,7 +100,7 @@ nav.site a:hover {
 }
 
 .eyebrow {
-  color: var(--accent);
+  color: var(--link);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -271,7 +273,7 @@ article.legal p {
 }
 
 article.legal a {
-  color: var(--accent);
+  color: var(--link);
 }
 
 :focus-visible {
