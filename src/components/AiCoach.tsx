@@ -189,7 +189,7 @@ const Num = ({
     aria-label={label}
     defaultValue={value ?? ""}
     onBlur={(e) => onChange(num(e.target.value))}
-    className={`telemetry ${w} rounded-sm border border-border bg-background px-1 py-0.5 text-[11px] text-foreground focus:border-primary focus:outline-none`}
+    className={`telemetry ${w} rounded-sm border border-border bg-background px-1 py-0.5 text-xs text-foreground focus:border-primary focus:outline-none`}
   />
 );
 
@@ -282,10 +282,10 @@ export function AiCoach() {
       <button
         onClick={() => (isPro(s) ? setOpen(true) : setPay(true))}
         aria-label="Öppna AI-coach"
-        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-11 items-center gap-2 rounded-lg border border-border bg-background/85 px-3.5 text-foreground backdrop-blur-xl transition-colors active:bg-muted md:bottom-6"
+        className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-border bg-background/85 text-foreground backdrop-blur-xl transition-colors active:bg-muted md:w-auto md:rounded-lg md:px-3.5 md:bottom-6"
       >
         <Sparkles className="h-4 w-4 text-primary" strokeWidth={1.5} aria-hidden />
-        <span className="label-xs text-foreground">Coach</span>
+        <span className="label-xs hidden text-foreground md:inline">Coach</span>
       </button>
       <Paywall open={pay} onOpenChange={setPay} />
       <Dialog open={open} onOpenChange={setOpen}>
@@ -344,11 +344,11 @@ export function AiCoach() {
                         <p className="truncate text-sm font-medium">{cardTitle(a)}</p>
                         {a.kind === "log_meal" &&
                           (done ? (
-                            <p className="telemetry text-[11px] text-muted-foreground">
+                            <p className="telemetry text-xs text-muted-foreground">
                               {a.kcal} KCAL · P {a.protein} · K {a.carbs} · F {a.fat}
                             </p>
                           ) : (
-                            <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
+                            <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                               {(["kcal", "protein", "carbs", "fat"] as const).map((f) => (
                                 <label key={f} className="flex items-center gap-1">
                                   <span className="label-xs">
@@ -379,7 +379,7 @@ export function AiCoach() {
                             {a.exercises.map((e, k) => (
                               <li
                                 key={k}
-                                className="telemetry flex justify-between gap-2 text-[11px] text-muted-foreground"
+                                className="telemetry flex justify-between gap-2 text-xs text-muted-foreground"
                               >
                                 <span className="truncate">{e.name}</span>
                                 {done ? (

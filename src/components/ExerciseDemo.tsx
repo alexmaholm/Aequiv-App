@@ -4461,7 +4461,7 @@ export function ExerciseDemo({
           </button>
         ))}
       </div>
-      <p className="px-3 pb-3 text-[11px] text-muted-foreground">
+      <p className="px-3 pb-3 text-xs text-muted-foreground">
         Primär muskel: <span className="font-semibold text-foreground">{su.primary}</span>
         {" · Muskeln lyser när den arbetar"}
       </p>

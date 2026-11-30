@@ -219,7 +219,7 @@ function Training() {
                 aria-pressed={sel}
                 className={`rounded-md border py-2 transition-colors ${sel ? "border-primary bg-primary/10" : d === today ? "border-border bg-secondary" : "border-transparent"}`}
               >
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
                   {WEEKDAYS[i]}
                 </p>
                 <p className={`telemetry font-semibold ${sel ? "text-primary" : ""}`}>
@@ -267,7 +267,7 @@ function Training() {
                       >
                         <div>
                           <p className="font-semibold">{w.title}</p>
-                          <p className="telemetry text-[11px] uppercase tracking-wider text-muted-foreground">
+                          <p className="telemetry text-xs uppercase tracking-wider text-muted-foreground">
                             {KIND_LABEL[w.kind]} · {w.durationMin} min · {w.exercises.length} moment
                             {w.status === "klart" ? ` · ${sets} set klara` : ""}
                           </p>
@@ -359,7 +359,7 @@ function Training() {
                     {w.date === today ? "Idag" : prettyDate(w.date)}
                   </p>
                   <h3 className="mt-1 text-xl font-semibold tracking-[-0.02em]">{w.title}</h3>
-                  <p className="telemetry mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <p className="telemetry mt-1 text-xs uppercase tracking-wider text-muted-foreground">
                     {KIND_LABEL[w.kind]} · {w.durationMin} min · {w.exercises.length} moment
                   </p>
                 </div>
@@ -890,7 +890,7 @@ function ActiveWorkout({
                   >
                     {e.name}
                   </span>
-                  <span className="telemetry text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <span className="telemetry text-xs uppercase tracking-wider text-muted-foreground">
                     {prev ? `Förra passet ${prev} kg` : null}
                     {e.restSec ? (
                       <>
