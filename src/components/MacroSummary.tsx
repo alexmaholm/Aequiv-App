@@ -26,11 +26,11 @@ export function MacroSummary({
             <div className="flex items-baseline justify-between text-sm">
               <span className="label-xs text-muted-foreground">{r.label}</span>
               <span className="telemetry text-xs">
-                {eaten[r.key]}
+                {eaten[r.key].toLocaleString("sv-SE")}
                 <span className="text-muted-foreground">
                   {" "}
-                  / {target[r.key]} {r.unit}
-                  {left > 0 ? ` · ${left} kvar` : " · nått"}
+                  / {target[r.key].toLocaleString("sv-SE")} {r.unit}
+                  {left > 0 ? ` · ${left.toLocaleString("sv-SE")} kvar` : " · nått"}
                 </span>
               </span>
             </div>
@@ -43,8 +43,8 @@ export function MacroSummary({
               aria-valuemax={100}
             >
               <div
-                className={`h-full ${r.color} transition-all duration-500`}
-                style={{ width: `${pct}%` }}
+                className={`h-full w-full origin-left ${r.color} transition-transform duration-500`}
+                style={{ transform: `scaleX(${pct / 100})` }}
               />
             </div>
           </div>

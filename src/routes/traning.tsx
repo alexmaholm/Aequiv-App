@@ -630,7 +630,7 @@ function RestTimer({
       setLeft((v) => {
         if (v === null || v <= 1) {
           stop();
-          if (v === 1) toast.success("Vilan är över – dags för nästa set! 💪");
+          if (v === 1) toast.success("Vilan är över. Dags för nästa set.");
           return null;
         }
         return v - 1;
@@ -819,7 +819,7 @@ function ActiveWorkout({
     if (ups.length)
       ups.forEach((u) =>
         toast.success(
-          `Nytt framsteg! +${u.diffKg} kg i ${u.name.toLowerCase()} sedan förra passet 🎉`,
+          `Nytt framsteg: +${u.diffKg} kg i ${u.name.toLowerCase()} sedan förra passet`,
         ),
       );
     else toast.success("Passet är loggat – bra jobbat!");
@@ -856,8 +856,8 @@ function ActiveWorkout({
         </div>
         <div className="mt-3 h-px w-full bg-border">
           <div
-            className="h-px bg-primary transition-all"
-            style={{ width: `${w.exercises.length ? (done / w.exercises.length) * 100 : 0}%` }}
+            className="h-px w-full origin-left bg-primary transition-transform duration-500"
+            style={{ transform: `scaleX(${w.exercises.length ? done / w.exercises.length : 0})` }}
           />
         </div>
       </header>

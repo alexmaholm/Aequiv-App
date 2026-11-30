@@ -111,8 +111,8 @@ export function DailyHabits({ date }: { date: string }) {
               aria-valuemax={100}
             >
               <div
-                className="h-full bg-primary motion-safe:transition-all"
-                style={{ width: `${progress * 100}%` }}
+                className="h-full w-full origin-left bg-primary motion-safe:transition-transform"
+                style={{ transform: `scaleX(${progress})` }}
               />
             </div>
             {label === "Frukt & grönt" && (

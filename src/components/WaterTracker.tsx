@@ -23,8 +23,8 @@ export function WaterTracker({ date }: { date: string }) {
           aria-hidden
         >
           <div
-            className="absolute inset-x-0 bottom-0 bg-mint transition-all duration-500"
-            style={{ height: `${pct}%` }}
+            className="absolute inset-0 origin-bottom bg-mint transition-transform duration-500"
+            style={{ transform: `scaleY(${Math.min(1, pct / 100)})` }}
           />
           <Droplets className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-primary" />
         </div>
@@ -34,7 +34,7 @@ export function WaterTracker({ date }: { date: string }) {
             {liters(h.water)} av {liters(goal)} liter · {h.water} glas
           </p>
           {h.water >= goal && (
-            <p className="mt-1 text-sm font-medium text-primary">Dagens mål nått – snyggt! 💧</p>
+            <p className="mt-1 text-sm font-medium text-primary">Dagens mål nått.</p>
           )}
         </div>
         <div className="flex items-center gap-2">
