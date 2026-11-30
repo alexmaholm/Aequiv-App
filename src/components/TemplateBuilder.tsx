@@ -28,9 +28,7 @@ function Stepper({
   const set = (n: number) => onChange(Math.max(min, Math.min(max, n)));
   return (
     <div className="flex flex-col items-center gap-1">
-      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-xs font-semibold text-muted-foreground">{label}</span>
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -163,9 +161,7 @@ export function TemplateBuilder({
               suffix=" min"
             />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Övningar · {exs.length}
-          </p>
+          <p className="text-xs font-semibold text-muted-foreground">Övningar · {exs.length}</p>
           <ul className="space-y-2">
             {exs.map((e, i) => (
               <li key={`${e.name}-${i}`} className="card-soft space-y-3 p-3">

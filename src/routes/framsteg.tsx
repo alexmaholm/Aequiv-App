@@ -80,7 +80,7 @@ function Progress() {
         </p>
         <div className="mt-4 h-px w-full bg-border">
           <div
-            className="glow-primary h-px bg-primary"
+            className="h-px bg-primary"
             style={{ width: `${Math.min(100, (streak / 7) * 100)}%` }}
           />
         </div>
@@ -153,11 +153,11 @@ function Progress() {
                     />
                   </div>
                   <div
-                    className={`h-1 w-full ${w ? "glow-primary bg-primary" : "bg-border"}`}
+                    className={`h-1 w-full ${w ? "bg-primary" : "bg-border"}`}
                     title={w ? "Pass klart" : "Inget pass"}
                   />
                   <span
-                    className={`telemetry text-xs uppercase ${d === today ? "text-foreground" : "text-muted-foreground"}`}
+                    className={`telemetry text-xs ${d === today ? "text-foreground" : "text-muted-foreground"}`}
                   >
                     {WEEKDAYS[weekdayIndex(d)]}
                   </span>

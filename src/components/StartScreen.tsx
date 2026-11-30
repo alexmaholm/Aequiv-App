@@ -88,11 +88,7 @@ export function StartScreen() {
           onChange={(e) => setName(e.target.value)}
           placeholder="Ditt namn (valfritt)"
         />
-        <Button
-          type="submit"
-          size="lg"
-          className="h-14 rounded-md text-base font-semibold glow-primary"
-        >
+        <Button type="submit" size="lg" className="h-14 rounded-md text-base font-semibold">
           Starta Aequiv <ArrowRight className="h-4 w-4" aria-hidden />
         </Button>
         <Button
