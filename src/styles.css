@@ -230,3 +230,21 @@
 :root[data-theme="warm"] .text-primary {
   color: var(--foreground);
 }
+
+/* Pekare på allt som klickas, och respektera användare som valt reducerad rörelse. */
+button:not(:disabled),
+[role="button"],
+summary {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
