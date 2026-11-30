@@ -70,7 +70,7 @@ export function DailyHabits({ date }: { date: string }) {
             : "Ny dag. Börja logga för att bygga dagens poäng."}
       </p>
       <div className="flex items-center gap-3 rounded-md border border-border p-4">
-        <Flame className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+        <Flame className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
             {streak} {streak === 1 ? "dag" : "dagar"} i rad
@@ -97,7 +97,7 @@ export function DailyHabits({ date }: { date: string }) {
         {rows.map(({ label, icon: Icon, value, progress }) => (
           <div key={label} className="rounded-md border border-border p-4">
             <div className="flex items-center gap-2">
-              <Icon className="h-4 w-4 text-primary" />
+              <Icon className="h-4 w-4 text-muted-foreground" />
               <h3 className="label-xs">{label}</h3>
               {progress === 1 && <Check className="ml-auto h-4 w-4 text-primary" />}
             </div>

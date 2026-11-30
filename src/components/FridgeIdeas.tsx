@@ -68,7 +68,7 @@ export function FridgeIdeas({ profile }: { profile: Profile }) {
   return (
     <section className="rounded-lg border border-border bg-card p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <Refrigerator className="h-5 w-5 text-primary" />
+        <Refrigerator className="h-5 w-5 text-muted-foreground" />
         <h2 className="font-semibold">Töm kylen</h2>
       </div>
       <p className="text-sm text-muted-foreground">

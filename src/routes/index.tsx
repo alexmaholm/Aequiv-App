@@ -223,7 +223,7 @@ function Today() {
       >
         <span className="flex items-center gap-3">
           <span className="flex h-7 w-7 items-center justify-center rounded-md border">
-            <Plus className="h-4 w-4 text-primary" aria-hidden />
+            <Plus className="h-4 w-4 text-muted-foreground" aria-hidden />
           </span>
           <span className="text-sm font-medium">Logga måltid</span>
         </span>

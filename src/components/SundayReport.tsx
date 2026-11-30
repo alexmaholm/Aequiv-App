@@ -84,7 +84,7 @@ export function SundayReport({ workouts, days, restDays, streak, waterAvg, mealD
           <span className="label-xs block">Veckorapport</span>
           <span className="mt-1 block text-lg font-semibold tracking-[-0.02em]">Se din vecka</span>
         </span>
-        <span className="telemetry text-sm text-primary">{r.workouts} pass →</span>
+        <span className="telemetry text-sm text-foreground">{r.workouts} pass →</span>
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-sm overflow-hidden rounded-lg border border-border bg-background p-0">
