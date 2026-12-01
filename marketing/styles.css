@@ -7,21 +7,8 @@
   --accent: #d4ff00;
   --accent-ink: #0a0a0a;
   --link: #d4ff00;
+  --focus: #d4ff00;
   color-scheme: dark;
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #fafafa;
-    --surface: #ffffff;
-    --border: #e5e5e5;
-    --text: #0a0a0a;
-    --muted: #525252;
-    --accent: #a3d900;
-    --accent-ink: #0a0a0a;
-    --link: #3f6200;
-    color-scheme: light;
-  }
 }
 
 * {
@@ -97,15 +84,125 @@ nav.site a:hover {
 
 .hero {
   padding: 48px 0 40px;
+  display: grid;
+  gap: 40px;
+  align-items: center;
 }
 
-.eyebrow {
-  color: var(--link);
-  font-size: 13px;
+@media (min-width: 880px) {
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+  }
+}
+
+/* Example of the app's day view. Shows the product next to the claim. */
+.preview {
+  margin: 0;
+}
+
+.preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+  max-width: 420px;
+}
+
+.pv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  margin: 0 0 12px;
+}
+
+.pv-muted {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-kcal {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-kcal strong {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.pv-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  overflow: hidden;
+}
+
+.pv-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.pv-bar.small {
+  height: 6px;
+  margin-top: 6px;
+}
+
+.pv-macros {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.pv-macros div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+}
+
+.pv-macros dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pv-macros dd {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-macros .pv-bar {
+  grid-column: 1 / -1;
+}
+
+.pv-meal {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.pv-meal > div {
+  display: grid;
+  gap: 2px;
+}
+
+.pv-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex: 0 0 auto;
 }
 
 h1 {
@@ -148,9 +245,14 @@ h1 {
   border-color: transparent;
 }
 
+/* Not yet available: shown as inactive without fading the text, so the label stays readable. */
 .store[aria-disabled="true"] {
-  opacity: 0.6;
   cursor: default;
+  border-style: dashed;
+}
+
+.store.primary[aria-disabled="true"] {
+  border-style: solid;
 }
 
 .hint {
@@ -170,23 +272,19 @@ section.block h2 {
   margin: 0 0 20px;
 }
 
+/* Features are a plain list of rows, not a grid of identical boxes. */
 .grid {
   display: grid;
-  gap: 16px;
+  gap: 0;
   grid-template-columns: 1fr;
 }
 
-@media (min-width: 640px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: 20px 0;
 }
 
 .card h3 {
@@ -248,7 +346,7 @@ footer.site nav a {
 /* Legal pages */
 article.legal {
   padding: 32px 0 48px;
-  max-width: 68ch;
+  max-width: 58ch;
 }
 
 article.legal h1 {
@@ -277,7 +375,25 @@ article.legal a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* Browser defaults for selection are themed from the palette, not left at the system blue. */
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Avoid a single word alone on the last line of body copy. */
+p,
+li {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }

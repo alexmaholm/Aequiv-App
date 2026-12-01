@@ -1,6 +1,6 @@
 import { AequivLogo } from "@/components/AequivLogo";
 import { Link } from "@tanstack/react-router";
-import { Home, Utensils, Dumbbell, LineChart, User } from "lucide-react";
+import { Home, Utensils, Dumbbell, LineChart, User, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { AiCoach } from "@/components/AiCoach";
 import { AppTour } from "@/components/AppTour";
@@ -38,6 +38,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           Aequiv ger generell inspiration och ersätter inte vård eller individuell kostrådgivning.
         </p>
       </aside>
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-background/85 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl md:hidden">
+        <div className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
+          <AequivLogo className="h-5 w-5 text-primary" /> Aequiv
+        </div>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("aequiv:open-coach"))}
+          aria-label="Öppna AI-coach"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+        </button>
+      </header>
       <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] md:px-8 md:pb-12">
         {children}
       </main>
