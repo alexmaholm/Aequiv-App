@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import type { PlateAnalysis } from "./photolog";
+import { PHOTO_COOLDOWN_MS, PHOTO_DAILY_LIMIT } from "./fairuse";
 
 const itemSchema = z.object({
   name: z.string(),
@@ -46,10 +47,41 @@ export const analyzePlate = createServerFn({ method: "POST" })
   .handler(
     async ({
       data,
+      context,
     }): Promise<{ ok: true; result: PlateAnalysis } | { ok: false; error: string }> => {
       const { geminiModel } = await import("./gemini.server");
       const model = await geminiModel();
       if (!model) return { ok: false, error: "AI-analysen är inte konfigurerad." };
+      // Fair use is enforced on the server (REVIEW.md K1). Follow-up answers on the same photo
+      // do not count as a new analysis, so only a first request claims a slot.
+      if (!data.answers?.length) {
+        // The generated Database types do not list this function yet, so the call is typed here.
+        const client = context.supabase as unknown as {
+          rpc: (
+            fn: string,
+            args: Record<string, number>,
+          ) => Promise<{ data: unknown; error: { message: string } | null }>;
+        };
+        const { data: claim, error: claimError } = await client.rpc("claim_photo_analysis", {
+          p_limit: PHOTO_DAILY_LIMIT,
+          p_cooldown_seconds: Math.ceil(PHOTO_COOLDOWN_MS / 1000),
+        });
+        if (claimError || !claim) {
+          // Fail closed: without a confirmed claim, do not call the paid model.
+          console.error("claim_photo_analysis", claimError?.message);
+          return { ok: false, error: "Det går inte att kontrollera analysgränsen just nu." };
+        }
+        const status = claim as { ok: boolean; reason?: string; waitS?: number };
+        if (!status.ok) {
+          if (status.reason === "limit")
+            return { ok: false, error: "Du har använt dagens fotoanalyser. Försök igen i morgon." };
+          return {
+            ok: false,
+            error: `Vänta ${status.waitS ?? 15} sekunder innan nästa foto.`,
+          };
+        }
+      }
+
       const { streamText, Output } = await import("ai");
       const extra = [
         data.diet ? `Användarens kost: ${data.diet}.` : "",
