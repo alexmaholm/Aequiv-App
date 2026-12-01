@@ -14,7 +14,7 @@ Granskad version: `main` efter PR #1–#6 (commit `7ac3fe0` och senare).
 | V1 Inloggning ersätter lokal data | **Åtgärdat.** Vid inloggning sammanfogas lokal och molndata per id/datum i stället för att ersätta. Uppladdning sker villkorat på `updated_at`, så två enheter inte skriver över varandra. Känd begränsning: borttagningar återkommer om den andra enheten fortfarande har posten. |
 | Inloggning via Apple/Google | **Åtgärdat i kod.** Går nu via Supabases egen OAuth i stället för Lovables brygga. Providerna måste aktiveras i Supabase (Authentication → Providers). |
 | V5 Odokumenterade konstanter i `macroTargets` | **Öppet.** Kräver svar på frågan om avsikt. |
-| V6 Offline-kontroll i FridgeIdeas | Öppet. |
+| V6 Offline-kontroll i FridgeIdeas | Borttagen. Funktionen (kylskåpsidéer) är borttagen ur koden. |
 | Ny: "Nytt pass" kräver konto | Observation. Uppmaning om konto dyker upp när man vill starta ett pass. Produktbeslut. |
 
 Testat i webbläsaren efter åtgärderna: startflödet, hemskärmen, Mat (meny för måltid, även via `?ny=true`), Träning (kalender och knappar), Framsteg, Profil, Inställningar, Integritet, Villkor, Nytt lösenord och 404. Inga konsolfel i de nya laddningarna och ingen horisontell scroll.
@@ -42,7 +42,7 @@ Allvarlighetsgrad: **kritiskt** = dataförlust, kostnad eller att appen inte gå
 ### Kritiskt
 
 **K1. AI-endpoints saknar autentisering. Anyone can spend the owner's Gemini budget.**
-- Filer: `src/lib/photo.functions.ts:31` (`analyzePlate`), `src/lib/textlog.functions.ts:22` (`estimateText`), `src/lib/coach.functions.ts:65` (`askCoach`), `src/lib/fridge.functions.ts:22` (`fridgeIdeas`).
+- Filer: `src/lib/photo.functions.ts:31` (`analyzePlate`), `src/lib/textlog.functions.ts:22` (`estimateText`), `src/lib/coach.functions.ts:65` (`askCoach`).
 - Endast `src/lib/account.functions.ts` använder `requireSupabaseAuth`. De fyra AI-funktionerna saknar middleware.
 - Återskapa: anropa en `createServerFn`-endpoint utan session. Gemini-anropet görs med projektets `GEMINI_API_KEY`.
 - Daglig gräns för fotoanalyser finns bara i klienten: `src/lib/fairuse.ts:3-4, 23` och `localStorage` (`fairuse.ts:40-52`). Den kan kringgås direkt.
@@ -81,8 +81,7 @@ Allvarlighetsgrad: **kritiskt** = dataförlust, kostnad eller att appen inte gå
 - Fråga: vad är `31` och varför `150` vid 4 träningsdagar?
 - Om `protein * 4 + fat * 9` är större än `kcal` klampas kolhydraterna till 0 (`balans.ts:1139`). Då stämmer inte summan av makron mot kaloritarget. Det händer för "forma" med låg kcal och hög vikt.
 
-**V6. Offline-kontroll saknas i AI-kortet för fridge.**
-- `src/components/FridgeIdeas.tsx:20` anropar `fridgeIdeas` utan `isOffline()`-kontroll, till skillnad från `AiCoach.tsx:239`, `PhotoLog.tsx:87` och `mat.tsx:386`.
+**V6. Borttagen.** Kylskåpsidéer (`FridgeIdeas`) togs bort eftersom funktionen inte ska finnas kvar. Ingen sida använde den.
 
 ### Mindre
 
@@ -110,7 +109,7 @@ Förslagen är inte genomförda. Designdelen är delvis: jag kunde bara granska 
 
 6. **Onboarding först**: kontrollera hela "Starta Aequiv"-flödet med variabler satta, eftersom detta är första upplevelsen.
 7. **Svensk felsida** i `__root.tsx`, med "Försök igen" och "Till startsidan".
-8. **Offline-kontroll** i FridgeIdeas, och samma meddelande som i övriga AI-funktioner.
+8. *(Borttagen: kylskåpsidéer.)*
 9. **Tomma tillstånd**: kontrollera vilka skärmar som visar en tom lista utan vägledning. Det gick inte att kontrollera fullt ut här.
 
 ### Prioritet 3: design och tillgänglighet
