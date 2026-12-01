@@ -17,6 +17,7 @@ export function RecoveryWeek() {
 
   useEffect(() => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
     let next = 0;
     const step = () => {
       setDay(next);
@@ -25,8 +26,18 @@ export function RecoveryWeek() {
         timer = window.setTimeout(step, 520);
       }
     };
-    let timer = window.setTimeout(step, 600);
-    return () => clearTimeout(timer);
+    timer = window.setTimeout(step, 600);
+    // Never play unseen: a hidden app settles in the resting state.
+    const settle = () => {
+      if (!document.hidden) return;
+      clearTimeout(timer);
+      setDay(LAST);
+    };
+    document.addEventListener("visibilitychange", settle);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", settle);
+    };
   }, []);
 
   const trained = demoTrained(day).map((m) => nameOf(m).toLowerCase());
@@ -49,9 +60,7 @@ export function RecoveryWeek() {
                 <span>{nameOf(m)}</span>
                 <span className="flex items-center gap-2 text-muted-foreground">
                   {LABEL[tone]}
-                  <span
-                    className={`h-2 w-2 rounded-full transition-colors duration-400 ${TONE[tone].dot}`}
-                  />
+                  <span className={`h-2 w-2 rounded-full ${TONE[tone].dot}`} />
                 </span>
               </li>
             );

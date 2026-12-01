@@ -43,9 +43,19 @@ export const BACK: Region[] = [
 
 /** Full class names, so Tailwind finds them. "ny" is a muscle that has not been trained yet. */
 export const TONE = {
-  ny: { fill: "fill-secondary", dot: "bg-secondary" },
+  ny: { fill: "fill-figure-idle", dot: "bg-figure-idle" },
   redo: { fill: "fill-primary", dot: "bg-primary" },
   snart: { fill: "fill-amber", dot: "bg-amber" },
   vila: { fill: "fill-coral", dot: "bg-coral" },
 } as const;
 export type Tone = keyof typeof TONE;
+
+/** A change travels down the body instead of switching everywhere at once. Full class names for Tailwind. */
+export const FLOW: Partial<Record<Muscle, string>> = {
+  bröst: "motion-safe:delay-50",
+  rygg: "motion-safe:delay-50",
+  armar: "motion-safe:delay-50",
+  bål: "motion-safe:delay-100",
+  rumpa: "motion-safe:delay-100",
+  ben: "motion-safe:delay-150",
+};

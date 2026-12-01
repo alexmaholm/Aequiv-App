@@ -44,7 +44,7 @@ export function StrengthProgress({ workouts }: { workouts: Workout[] }) {
         {names.map((n) => (
           <button
             key={n}
-            className="label-xs min-h-11 shrink-0 rounded-md border border-border px-3 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            className="label-xs min-h-11 shrink-0 rounded-md border border-border px-3 aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
             aria-pressed={n === name}
             onClick={() => setSel(n)}
           >
@@ -63,8 +63,14 @@ export function StrengthProgress({ workouts }: { workouts: Workout[] }) {
         <div className="py-3 pl-3">
           <p className="label-xs">Sedan start</p>
           <p className={`telemetry mt-1 text-2xl font-semibold ${diff > 0 ? "text-primary" : ""}`}>
-            {`${diff > 0 ? "+" : ""}${diff.toLocaleString("sv-SE")}`}
-            <span className="ml-1 text-xs text-muted-foreground">kg</span>
+            {pts.length < 2 ? (
+              "–"
+            ) : (
+              <>
+                {`${diff > 0 ? "+" : ""}${diff.toLocaleString("sv-SE")}`}
+                <span className="ml-1 text-xs text-muted-foreground">kg</span>
+              </>
+            )}
           </p>
         </div>
       </div>

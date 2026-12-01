@@ -194,7 +194,7 @@ h1 {
   align-items: center;
   min-height: 48px;
   padding: 0 20px;
-  border: 1px dashed oklch(1 0 0 / 0.22);
+  border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--muted);
   font-weight: 500;
@@ -235,7 +235,21 @@ h1 {
   stroke: var(--body);
   stroke-width: 1;
   stroke-linejoin: round;
-  transition: fill 420ms var(--ease);
+  transition: fill 600ms var(--ease);
+}
+
+/* A change travels down the body. */
+.m[data-m="bröst"],
+.m[data-m="armar"] {
+  transition-delay: 50ms;
+}
+
+.m[data-m="bål"] {
+  transition-delay: 100ms;
+}
+
+.m[data-m="ben"] {
+  transition-delay: 150ms;
 }
 
 .m[data-tone="snart"] {
@@ -259,7 +273,7 @@ h1 {
 }
 
 .what {
-  min-height: 3.2em;
+  min-height: 1.6em;
   color: var(--muted);
 }
 
@@ -280,7 +294,6 @@ h1 {
 
 .states span {
   color: var(--accent);
-  transition: color 420ms var(--ease);
 }
 
 .states [data-tone="snart"] span {
@@ -376,7 +389,6 @@ h1 {
   display: flex;
   justify-content: center;
   width: 24px;
-  transition: color 200ms;
 }
 
 .ticks .on {
@@ -507,6 +519,68 @@ article.legal a {
   color: var(--accent);
 }
 
+@media (max-width: 379px) {
+  .what {
+    min-height: 3.2em;
+  }
+}
+
+/* Phones: the figure is on the first screen, so the moment plays where it can be seen. */
+@media (max-width: 899px) {
+  .hero {
+    gap: 0;
+    padding-top: 16px;
+  }
+
+  .hero-text {
+    display: contents;
+  }
+
+  h1 {
+    margin-bottom: 16px;
+  }
+
+  .hero .lead {
+    margin-bottom: 24px;
+  }
+
+  .week {
+    order: 1;
+    margin-bottom: 40px;
+  }
+
+  .body {
+    max-height: 340px;
+  }
+
+  .stores {
+    order: 2;
+  }
+
+  .hero .hint {
+    order: 3;
+  }
+
+  .shots {
+    display: flex;
+    gap: 16px;
+    margin-inline: -24px;
+    padding-inline: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .shots img {
+    flex: 0 0 78%;
+    scroll-snap-align: center;
+  }
+
+  .shots img + img {
+    margin-top: 0;
+  }
+}
+
 @media (min-width: 900px) {
   .hero {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
@@ -517,9 +591,24 @@ article.legal a {
   }
 
   .features {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 80px;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 56px;
     align-items: center;
+  }
+
+  section.block:not(#funktioner) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 56px;
+  }
+
+  section.block:not(#funktioner) > h2 {
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  section.block:not(#funktioner) > :not(h2) {
+    grid-column: 2;
   }
 }
 
@@ -527,6 +616,22 @@ article.legal a {
   h1 {
     font-size: 60px;
   }
+}
+
+/* The disclaimer stays readable without being the loudest thing on the page. */
+section.block.fine {
+  padding: 32px 0;
+}
+
+section.block.fine h2 {
+  margin-bottom: 8px;
+  font-size: 17px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.fine .hint {
+  margin: 0;
 }
 
 /* Moving between pages keeps the header still and crossfades the rest. */
@@ -538,8 +643,9 @@ header.site {
   view-transition-name: site-header;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
   animation-duration: 200ms;
 }
 
@@ -549,9 +655,9 @@ header.site {
     scroll-behavior: auto;
   }
 
-  .m,
-  .states span {
+  .m[data-m] {
     transition-duration: 120ms;
+    transition-delay: 0s;
   }
 
   @view-transition {

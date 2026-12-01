@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { Meter } from "@/components/Meter";
 import { ChevronDown } from "lucide-react";
 import { DietaryPreferences } from "@/components/DietaryPreferences";
@@ -64,13 +65,8 @@ function Progress() {
   const { streak, restDays } = streakInfo(s, today, addDays);
 
   return (
-    <div className="space-y-5">
-      <header className="pt-2">
-        <p className="label-xs telemetry">Veckoöversikt · 7 dagar</p>
-        <h1 className="mt-2 text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em]">
-          Framsteg
-        </h1>
-      </header>
+    <div className="space-y-4">
+      <PageHeader title="Framsteg" sub="Senaste 7 dagarna" />
 
       <section className="panel p-5" aria-label="Aktiva dagar i rad">
         <p className="label-xs">Aktiva dagar i rad</p>

@@ -2,10 +2,10 @@ import { Meter } from "@/components/Meter";
 import type { MacroTargets } from "@/lib/balans";
 
 const ROWS: { key: keyof MacroTargets; label: string; unit: string; color: string }[] = [
-  { key: "kcal", label: "Energi", unit: "kcal", color: "bg-primary" },
-  { key: "protein", label: "Protein", unit: "g", color: "bg-primary" },
-  { key: "carbs", label: "Kolhydrater", unit: "g", color: "bg-foreground/70" },
-  { key: "fat", label: "Fett", unit: "g", color: "bg-foreground/40" },
+  { key: "kcal", label: "Energi", unit: "kcal", color: "bg-foreground/90" },
+  { key: "protein", label: "Protein", unit: "g", color: "bg-foreground/60" },
+  { key: "carbs", label: "Kolhydrater", unit: "g", color: "bg-foreground/60" },
+  { key: "fat", label: "Fett", unit: "g", color: "bg-foreground/60" },
 ];
 
 export function MacroSummary({

@@ -3,7 +3,7 @@ export function Meter({
   value,
   label,
   className = "h-1",
-  color = "bg-primary",
+  color = "bg-foreground/80",
 }: {
   /** 0 to 1 */
   value: number;

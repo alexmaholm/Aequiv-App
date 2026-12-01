@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Camera, ChevronRight, PlayCircle, Settings } from "lucide-react";
 import { useRef, useState } from "react";
@@ -127,20 +128,8 @@ function Profile() {
     update((st) => (st.profile ? { ...st, profile: { ...st.profile, ...patch } } : st));
 
   return (
-    <div className="space-y-6">
-      <header className="flex items-end justify-between">
-        <div>
-          <p className="label-xs telemetry text-muted-foreground">Konto · Profil</p>
-          <h1 className="mt-1 text-[2rem] font-semibold tracking-[-0.03em]">Profil</h1>
-        </div>
-        <Link
-          to="/installningar"
-          aria-label="Inställningar"
-          className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
-        >
-          <Settings className="h-5 w-5" strokeWidth={1.5} aria-hidden />
-        </Link>
-      </header>
+    <div className="space-y-4">
+      <PageHeader title="Profil" />
 
       <section className="panel flex items-center gap-4 p-5">
         <button
@@ -267,8 +256,7 @@ function WeightLog() {
     <section className="panel p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="label-xs text-muted-foreground">Frivilligt</p>
-          <h2 className="mt-1 font-semibold">Vikt</h2>
+          <h2 className="font-semibold">Vikt</h2>
         </div>
         <Button variant="outline" className="h-11 rounded-md" onClick={() => setShow(!show)}>
           {show ? "Dölj" : "Visa"}

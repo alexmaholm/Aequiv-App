@@ -33,8 +33,7 @@ export function StartScreen() {
           <ArrowLeft />
         </Button>
         <div className="mt-6 flex-1">
-          <p className="label-xs telemetry">Återställ profil</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Välkommen tillbaka.</h1>
+          <h1 className="text-3xl font-semibold tracking-[-0.03em]">Välkommen tillbaka.</h1>
           <p className="mt-2 text-muted-foreground">
             Logga in så synkas dina pass, måltider och din rad.
           </p>
@@ -50,10 +49,9 @@ export function StartScreen() {
     <div className="mx-auto grid min-h-screen max-w-lg content-between gap-8 px-6 pb-8 pt-[max(1.75rem,env(safe-area-inset-top))] lg:max-w-5xl lg:grid-cols-2 lg:content-center lg:items-center lg:gap-x-20">
       <div>
         <AequivLogo className="h-9 w-9" />
-        <h1 className="mt-6 text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] lg:text-5xl">
+        <h1 className="mt-6 text-[2.25rem] font-semibold leading-[1.12] tracking-[-0.035em] lg:text-5xl">
           Träning. Nutrition. Återhämtning.
-          <br />
-          <span className="text-primary">I jämvikt.</span>
+          <br />I jämvikt.
         </h1>
         <p className="mt-3 text-base text-muted-foreground">
           Precision för din kropp – utan friktion.

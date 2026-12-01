@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { BodyToday } from "@/components/BodyToday";
 import { Meter } from "@/components/Meter";
 import { RecoveryMeals } from "@/components/RecoveryMeals";
@@ -84,12 +85,11 @@ function Today() {
 
   return (
     <div className="space-y-4">
-      <header className="pt-4 pb-2">
-        <p className="label-xs telemetry">{prettyDate(today)}</p>
-        <h1 className="mt-2 text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em]">Idag</h1>
-      </header>
+      <PageHeader title="Idag" sub={prettyDate(today)} />
 
-      <EnergyToday eaten={eaten} target={target} today={today} />
+      <BodyToday workouts={s.workouts} today={today} pro={isPro(s)} />
+
+      <EnergyToday eaten={eaten} target={target} today={today} showKcal={!p.hideCalories} />
 
       <section className="panel p-5" aria-label="Dagens pass">
         <div className="flex items-center justify-between">
@@ -111,9 +111,13 @@ function Today() {
         <Link
           to="/traning"
           search={{ starta: workout?.id }}
-          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-primary-foreground"
+          className={`mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg font-semibold ${
+            workout?.status === "klart"
+              ? "border border-border text-foreground"
+              : "bg-primary text-primary-foreground"
+          }`}
         >
-          {workout ? (
+          {workout?.status === "klart" ? null : workout ? (
             <Play className="h-4 w-4" aria-hidden />
           ) : (
             <Dumbbell className="h-4 w-4" aria-hidden />
@@ -121,8 +125,6 @@ function Today() {
           {workout ? (workout.status === "klart" ? "Visa pass" : "Starta pass") : "Logga pass"}
         </Link>
       </section>
-
-      <BodyToday workouts={s.workouts} today={today} pro={isPro(s)} />
 
       <RecoveryMeals profile={p} workout={finished} date={today} />
 
@@ -183,28 +185,36 @@ function EnergyToday({
   eaten,
   target,
   today,
+  showKcal,
 }: {
   eaten: MacroTargets;
   target: MacroTargets;
   today: string;
+  showKcal: boolean;
 }) {
   const kcalLeft = Math.max(0, target.kcal - eaten.kcal);
   const kcalPct = Math.min(100, Math.round((eaten.kcal / Math.max(1, target.kcal)) * 100));
   const kcalShown = useTweenNumber(kcalLeft, `kcal-${today}`);
   return (
-    <section className="panel p-5" aria-label="Energi idag">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="label-xs">Kvar idag</p>
-          <p className="telemetry mt-1 text-5xl font-semibold">
-            {kcalShown.toLocaleString("sv-SE")}
-            <span className="ml-1 text-base font-normal text-muted-foreground">kcal</span>
-          </p>
-        </div>
-        <p className="telemetry text-sm text-muted-foreground">{kcalPct}%</p>
-      </div>
-      <Meter value={1 - kcalShown / Math.max(1, target.kcal)} className="mt-4 h-1.5" />
-      <dl className="mt-5 grid grid-cols-3 gap-4">
+    <section className="panel p-5" aria-label={showKcal ? "Energi idag" : "Näring idag"}>
+      {showKcal ? (
+        <>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="label-xs">Kvar idag</p>
+              <p className="telemetry mt-1 text-5xl font-semibold">
+                {kcalShown.toLocaleString("sv-SE")}
+                <span className="ml-1 text-base font-normal text-muted-foreground">kcal</span>
+              </p>
+            </div>
+            <p className="telemetry text-sm text-muted-foreground">{kcalPct} %</p>
+          </div>
+          <Meter value={1 - kcalShown / Math.max(1, target.kcal)} className="mt-4 h-1.5" />
+        </>
+      ) : (
+        <p className="label-xs">Dagens näring</p>
+      )}
+      <dl className={`grid grid-cols-3 gap-4 ${showKcal ? "mt-5" : "mt-3"}`}>
         {(
           [
             ["Protein", eaten.protein, target.protein],
@@ -216,7 +226,7 @@ function EnergyToday({
             <dt className="label-xs">{l}</dt>
             <dd className="telemetry mt-1 text-lg">
               {v}
-              <span className="text-muted-foreground">/{t}g</span>
+              <span className="text-muted-foreground">/{t} g</span>
             </dd>
             <Meter value={v / Math.max(1, t)} className="mt-2 h-1" color="bg-foreground/70" />
           </div>

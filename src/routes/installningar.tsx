@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
@@ -98,7 +99,7 @@ function SettingsPage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-2">
-      <h2 className="label-xs px-1 text-muted-foreground">{title}</h2>
+      <h2 className="label-xs text-muted-foreground">{title}</h2>
       <div className="panel space-y-4 p-5">{children}</div>
     </section>
   );
@@ -115,18 +116,15 @@ function Settings() {
 
   return (
     <div className="space-y-5">
-      <header className="space-y-3">
+      <div>
         <Link
           to="/profil"
           className="-ml-1 inline-flex h-11 items-center pr-3 gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden /> Profil
         </Link>
-        <div>
-          <p className="label-xs telemetry text-muted-foreground">Konto · Inställningar</p>
-          <h1 className="mt-1 text-[2rem] font-semibold tracking-[-0.03em]">Inställningar</h1>
-        </div>
-      </header>
+        <PageHeader title="Inställningar" />
+      </div>
 
       <Section title="Ditt fokus">
         <div className="flex flex-wrap gap-2">
@@ -134,7 +132,7 @@ function Settings() {
             <Button
               key={f.value}
               variant="outline"
-              className="h-11 rounded-md aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              className="h-11 rounded-md aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
               aria-pressed={focus === f.value}
               onClick={() => set({ nutritionFocus: f.value })}
             >
@@ -162,15 +160,27 @@ function Settings() {
             toast.success("Vikten är sparad");
           }}
         >
-          <Input
-            aria-label="Vikt i kilo"
-            inputMode="decimal"
-            placeholder="Kilo"
-            className="h-11 rounded-md telemetry"
-            value={weight}
-            onChange={(e) => setWeight(e.target.value)}
-          />
-          <Button type="submit" className="h-11 rounded-md">
+          <div className="relative flex-1">
+            <Input
+              aria-label="Vikt i kilo"
+              inputMode="decimal"
+              className="h-11 rounded-md pr-10 telemetry"
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground"
+            >
+              kg
+            </span>
+          </div>
+          <Button
+            type="submit"
+            variant="outline"
+            className="h-11 rounded-md"
+            disabled={!weight.trim() || Number(weight.replace(",", ".")) === latest?.weight}
+          >
             Spara
           </Button>
         </form>
@@ -192,7 +202,7 @@ function Settings() {
                   days: p.days.includes(i) ? p.days.filter((x) => x !== i) : [...p.days, i].sort(),
                 })
               }
-              className="label-xs h-11 rounded-md border border-border text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              className="label-xs h-11 rounded-md border border-border text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
             >
               {d}
             </button>
