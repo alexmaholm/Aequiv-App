@@ -1120,20 +1120,32 @@ export function nutritionFocusOf(p: Profile): NutritionFocus {
     (p.goal === "styrka" ? "muskler" : p.goal === "energi" ? "energi" : "balans")
   );
 }
+/**
+ * Per-focus targets. Protein follows common sports-nutrition guidance (about 1.4–2.2 g/kg):
+ * muscle gain 2.0 g/kg, and a deficit uses 2.2 g/kg to protect lean mass. Energy and balance
+ * keep 1.4 g/kg. Calorie adjustments: +250 kcal for a surplus, −300 kcal for a gentle deficit.
+ */
 const FOCUS_RULES: Record<
   NutritionFocus,
   { kcalAdj: number; proteinPerKg: number; fatShare: number }
 > = {
-  muskler: { kcalAdj: 250, proteinPerKg: 1.8, fatShare: 0.25 },
-  forma: { kcalAdj: -300, proteinPerKg: 1.8, fatShare: 0.3 },
+  muskler: { kcalAdj: 250, proteinPerKg: 2.0, fatShare: 0.25 },
+  forma: { kcalAdj: -300, proteinPerKg: 2.2, fatShare: 0.3 },
   energi: { kcalAdj: 0, proteinPerKg: 1.4, fatShare: 0.25 },
   balans: { kcalAdj: 0, proteinPerKg: 1.4, fatShare: 0.3 },
 };
-/** Daily targets from latest weight (default 70 kg), training days and nutrition focus. */
+/** Lowest daily calorie target the app will set, so a deficit never goes below this floor. */
+const MIN_KCAL = 1500;
+/**
+ * Daily targets from latest weight (default 70 kg), training days and nutrition focus.
+ * Base need is about 31 kcal per kg body weight (a rough estimate; age, sex and activity are not
+ * in the profile). Four or more training days add 150 kcal.
+ */
 export function macroTargets(profile: Profile, weightKg?: number): MacroTargets {
   const w = weightKg && weightKg > 30 ? weightKg : 70;
   const rule = FOCUS_RULES[nutritionFocusOf(profile)];
-  const kcal = Math.round((w * 31 + (profile.days.length >= 4 ? 150 : 0) + rule.kcalAdj) / 10) * 10;
+  const raw = w * 31 + (profile.days.length >= 4 ? 150 : 0) + rule.kcalAdj;
+  const kcal = Math.max(MIN_KCAL, Math.round(raw / 10) * 10);
   const protein = Math.round(w * rule.proteinPerKg);
   const fat = Math.round((kcal * rule.fatShare) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));

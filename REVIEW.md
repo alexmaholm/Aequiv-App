@@ -13,7 +13,7 @@ Granskad version: `main` efter PR #1–#6 (commit `7ac3fe0` och senare).
 | K1 AI-endpoints utan inloggning | **Åtgärdat.** Alla fyra AI-funktioner kräver inloggning på servern (`requireSupabaseAuth`). Klienten öppnar en inloggningsdialog i stället för att anropa AI. |
 | V1 Inloggning ersätter lokal data | **Åtgärdat.** Vid inloggning sammanfogas lokal och molndata per id/datum i stället för att ersätta. Uppladdning sker villkorat på `updated_at`, så två enheter inte skriver över varandra. Känd begränsning: borttagningar återkommer om den andra enheten fortfarande har posten. |
 | Inloggning via Apple/Google | **Åtgärdat i kod.** Går nu via Supabases egen OAuth i stället för Lovables brygga. Providerna måste aktiveras i Supabase (Authentication → Providers). |
-| V5 Odokumenterade konstanter i `macroTargets` | **Öppet.** Kräver svar på frågan om avsikt. |
+| V5 Odokumenterade konstanter i `macroTargets` | **Åtgärdat.** Proteinmål per fokus är nu 2,0 g/kg (muskler) och 2,2 g/kg (forma). Kalorigolv på 1 500 kcal är inlagt. `31` och `150` är dokumenterade i koden som grova uppskattningar. Källan är okänd eftersom de kom från en tidig generering. Tester uppdaterade. |
 | V6 Offline-kontroll i FridgeIdeas | Borttagen. Funktionen (kylskåpsidéer) är borttagen ur koden. |
 | Ny: "Nytt pass" kräver konto | Observation. Uppmaning om konto dyker upp när man vill starta ett pass. Produktbeslut. |
 
