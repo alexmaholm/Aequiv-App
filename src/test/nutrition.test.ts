@@ -114,7 +114,7 @@ describe("livsmedelsbas", () => {
       ).grams,
     ).toBe(110);
   });
-  it("styrkemål ger 1,8 g protein per kg", () => {
-    expect(macroTargets({ ...profile, goal: "styrka" }, 80).protein).toBe(144);
+  it("styrkemål ger 2,0 g protein per kg", () => {
+    expect(macroTargets({ ...profile, goal: "styrka" }, 80).protein).toBe(160);
   });
 });
