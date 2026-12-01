@@ -1,3 +1,5 @@
+import { Meter } from "@/components/Meter";
+import { ChevronDown } from "lucide-react";
 import { DietaryPreferences } from "@/components/DietaryPreferences";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -74,16 +76,11 @@ function Progress() {
         <p className="label-xs">Aktiva dagar i rad</p>
         <p className="telemetry mt-2 text-6xl font-semibold leading-none tracking-[-0.04em]">
           {streak}
-          <span className="ml-2 text-base font-normal text-muted-foreground">
+          <span className="ml-2 text-base font-normal tracking-normal text-muted-foreground">
             {streak === 1 ? "dag" : "dagar"}
           </span>
         </p>
-        <div className="mt-4 h-px w-full bg-border">
-          <div
-            className="h-px w-full origin-left bg-primary"
-            style={{ transform: `scaleX(${Math.min(1, streak / 7)})` }}
-          />
-        </div>
+        <Meter value={streak / 7} className="mt-4 h-1.5" />
         <p className="mt-3 text-sm text-muted-foreground">
           {streak >= 3 ? "Rutinen sitter." : "Bygg din rad dag för dag."}
           {restDays ? ` ${restDays} vilodag${restDays > 1 ? "ar" : ""} ingår i din rad.` : ""}
@@ -101,7 +98,7 @@ function Progress() {
         <Box label="Vatten" value={waterAvg.toFixed(1).replace(".", ",")} unit="glas" />
         <Box
           label="Sömn"
-          value={sleepAvg ? sleepAvg.toFixed(1) : "–"}
+          value={sleepAvg ? sleepAvg.toFixed(1).replace(".", ",") : "–"}
           unit={sleepAvg ? "h" : undefined}
         />
       </section>
@@ -120,9 +117,10 @@ function Progress() {
       <details className="panel group">
         <summary className="label-xs flex min-h-11 cursor-pointer list-none items-center justify-between p-5">
           Veckomatris{" "}
-          <span aria-hidden className="text-muted-foreground transition group-open:rotate-180">
-            ⌄
-          </span>
+          <ChevronDown
+            aria-hidden
+            className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180"
+          />
         </summary>
         <div className="px-5 pb-5">
           <div className="flex items-baseline justify-between">
@@ -171,7 +169,9 @@ function Progress() {
       <section className="panel p-5">
         <h2 className="label-xs">Genomförda pass</h2>
         {workoutsDone.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">–</p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Inga pass klara de senaste sju dagarna.
+          </p>
         ) : (
           <ul className="mt-2 divide-y divide-border">
             {workoutsDone.map((w) => (

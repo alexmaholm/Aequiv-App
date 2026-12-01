@@ -176,13 +176,6 @@ function Mat() {
         <Plus className="h-5 w-5" /> Logga måltid
       </button>
 
-      <RecoveryMeals
-        profile={p}
-        workout={[...s.workouts]
-          .reverse()
-          .find((w) => w.date === date && w.status === "klart" && w.kind !== "vila")}
-        date={date}
-      />
       <section className="panel space-y-4 p-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="label-xs text-muted-foreground">Dagens näring</h2>
@@ -247,68 +240,83 @@ function Mat() {
         </details>
       </section>
 
-      {MEAL_TYPES.map((t) => {
-        const list = meals.filter((m) => m.type === t);
-        return (
-          <section key={t} className="panel p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="label-xs text-muted-foreground">{MEAL_LABEL[t]}</h2>
-              <button
-                aria-label={`Lägg till ${MEAL_LABEL[t]}`}
-                onClick={() => {
-                  setType(t);
-                  setOpen(true);
-                }}
-                className="grid h-11 w-11 place-items-center rounded-md border border-border text-muted-foreground hover:bg-muted"
-              >
-                <Plus className="h-5 w-5" />
-              </button>
-            </div>
-            {list.length === 0 ? (
-              <p className="telemetry mt-2 text-xs text-muted-foreground">—</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-border">
-                {list.map((m) => {
-                  const fav = s.favorites.some((f) => f.name === m.name);
-                  return (
-                    <li key={m.id} className="flex items-center gap-2 py-3">
-                      <div className="flex-1">
-                        <p className="font-medium">{m.name}</p>
-                        <p className="telemetry text-xs text-muted-foreground">
-                          {[
-                            m.amount,
-                            m.protein ? `${m.protein} g P` : "",
-                            m.carbs ? `${m.carbs} g K` : "",
-                            m.fat ? `${m.fat} g F` : "",
-                            showKcal && m.kcal ? `${m.kcal} kcal` : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                      <button
-                        aria-label={fav ? "Ta bort favorit" : "Spara som favorit"}
-                        aria-pressed={fav}
-                        onClick={() => toggleFav(m)}
-                        className="grid h-11 w-11 place-items-center rounded-md hover:bg-muted"
-                      >
-                        <Star className={`h-5 w-5 ${fav ? "fill-primary text-primary" : ""}`} />
-                      </button>
-                      <button
-                        aria-label={`Ta bort ${m.name}`}
-                        onClick={() => remove(m.id)}
-                        className="grid h-11 w-11 place-items-center rounded-md hover:bg-muted"
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
+      <div className="panel divide-y divide-border">
+        {MEAL_TYPES.map((t) => {
+          const list = meals.filter((m) => m.type === t);
+          return (
+            <section key={t} className="px-5 py-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-medium">
+                  {MEAL_LABEL[t]}
+                  {showKcal && list.length > 0 && (
+                    <span className="telemetry ml-2 font-normal text-muted-foreground">
+                      {sumMacros(list).kcal.toLocaleString("sv-SE")} kcal
+                    </span>
+                  )}
+                </h2>
+                <button
+                  aria-label={`Lägg till ${MEAL_LABEL[t]}`}
+                  onClick={() => {
+                    setType(t);
+                    setOpen(true);
+                  }}
+                  className="grid h-11 w-11 place-items-center rounded-md border border-border text-muted-foreground hover:bg-muted"
+                >
+                  <Plus className="h-5 w-5" />
+                </button>
+              </div>
+              {list.length > 0 && (
+                <ul className="mt-2 divide-y divide-border">
+                  {list.map((m) => {
+                    const fav = s.favorites.some((f) => f.name === m.name);
+                    return (
+                      <li key={m.id} className="flex items-center gap-2 py-3">
+                        <div className="flex-1">
+                          <p className="font-medium">{m.name}</p>
+                          <p className="telemetry text-xs text-muted-foreground">
+                            {[
+                              m.amount,
+                              m.protein ? `${m.protein} g P` : "",
+                              m.carbs ? `${m.carbs} g K` : "",
+                              m.fat ? `${m.fat} g F` : "",
+                              showKcal && m.kcal ? `${m.kcal} kcal` : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        </div>
+                        <button
+                          aria-label={fav ? "Ta bort favorit" : "Spara som favorit"}
+                          aria-pressed={fav}
+                          onClick={() => toggleFav(m)}
+                          className="grid h-11 w-11 place-items-center rounded-md hover:bg-muted"
+                        >
+                          <Star className={`h-5 w-5 ${fav ? "fill-primary text-primary" : ""}`} />
+                        </button>
+                        <button
+                          aria-label={`Ta bort ${m.name}`}
+                          onClick={() => remove(m.id)}
+                          className="grid h-11 w-11 place-items-center rounded-md hover:bg-muted"
+                        >
+                          <Trash2 className="h-5 w-5" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <RecoveryMeals
+        profile={p}
+        workout={[...s.workouts]
+          .reverse()
+          .find((w) => w.date === date && w.status === "klart" && w.kind !== "vila")}
+        date={date}
+      />
 
       <AddMealDialog
         open={open}

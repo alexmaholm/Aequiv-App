@@ -18,7 +18,7 @@ const TABS = [
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:flex">
-      <aside className="hidden md:flex md:w-60 md:flex-col md:gap-2 md:border-r md:bg-card md:p-5 md:sticky md:top-0 md:h-screen">
+      <aside className="[view-transition-name:app-sidebar] hidden md:flex md:w-60 md:flex-col md:gap-2 md:border-r md:bg-card md:p-5 md:sticky md:top-0 md:h-screen">
         <div className="mb-6 flex items-center gap-2 font-display text-xl font-semibold text-foreground">
           <AequivLogo className="h-6 w-6 text-primary" /> Aequiv
         </div>
@@ -28,9 +28,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={to}
               to={to}
               activeOptions={{ exact: true }}
-              className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-secondary data-[status=active]:text-foreground"
+              className="flex min-h-11 items-center gap-3 relative rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"
             >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden /> {label}
+              <span className="tab-pill rounded-md" aria-hidden />
+              <Icon className="relative h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />{" "}
+              <span className="relative">{label}</span>
             </Link>
           ))}
         </nav>
@@ -38,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           Aequiv ger generell inspiration och ersätter inte vård eller individuell kostrådgivning.
         </p>
       </aside>
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-background/85 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl md:hidden">
+      <header className="[view-transition-name:app-header] sticky top-0 z-30 flex items-center justify-between bg-background/85 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl md:hidden">
         <div className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
           <AequivLogo className="h-5 w-5 text-primary" /> Aequiv
         </div>
@@ -60,7 +62,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <AccountGate />
       <nav
         aria-label="Huvudmeny"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="[view-transition-name:app-nav] fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
         <ul className="mx-auto grid max-w-md grid-cols-5">
           {TABS.map(({ to, label, icon: Icon }) => (
@@ -68,10 +70,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 to={to}
                 activeOptions={{ exact: true }}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-secondary data-[status=active]:text-foreground"
+                className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />
-                {label}
+                <span className="tab-pill rounded-xl" aria-hidden />
+                <Icon className="relative h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />
+                <span className="relative">{label}</span>
               </Link>
             </li>
           ))}

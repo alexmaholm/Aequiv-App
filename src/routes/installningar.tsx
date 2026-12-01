@@ -134,7 +134,7 @@ function Settings() {
             <Button
               key={f.value}
               variant="outline"
-              className="h-11 rounded-md aria-pressed:border-primary aria-pressed:text-primary"
+              className="h-11 rounded-md aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
               aria-pressed={focus === f.value}
               onClick={() => set({ nutritionFocus: f.value })}
             >
@@ -192,7 +192,7 @@ function Settings() {
                   days: p.days.includes(i) ? p.days.filter((x) => x !== i) : [...p.days, i].sort(),
                 })
               }
-              className="label-xs h-11 rounded-md border border-border text-muted-foreground aria-pressed:border-primary aria-pressed:text-primary"
+              className="label-xs h-11 rounded-md border border-border text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
             >
               {d}
             </button>

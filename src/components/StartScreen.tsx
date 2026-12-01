@@ -4,6 +4,7 @@ import { Activity, ArrowLeft, ArrowRight, Cpu, Mic, ScanLine } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SignInOptions } from "@/components/AccountCard";
+import { RecoveryWeek } from "@/components/RecoveryWeek";
 import { completeOnboarding, quickStartProfile } from "@/lib/balans";
 
 const POINTS = [
@@ -12,43 +13,6 @@ const POINTS = [
   { icon: Activity, label: "Återhämtning", text: "Muskelstatus i realtid" },
   { icon: Cpu, label: "AI-coach", text: "Anpassar passet efter din dagsform" },
 ];
-
-/** A small, code-built view of the home screen with plausible numbers. It is the one visual moment on this screen. */
-function StartPreview() {
-  const rows = [
-    { label: "Protein", value: "96 / 126 g", pct: 76 },
-    { label: "Kolhydrater", value: "210 / 328 g", pct: 64 },
-    { label: "Fett", value: "41 / 67 g", pct: 61 },
-  ];
-  return (
-    <div aria-hidden className="mt-8 rounded-xl border bg-card p-5">
-      <div className="flex items-baseline justify-between">
-        <p className="label-xs">Kvar idag</p>
-        <p className="telemetry text-xs text-muted-foreground">57%</p>
-      </div>
-      <p className="telemetry mt-1 text-4xl font-semibold">
-        1 040 <span className="text-base text-muted-foreground">kcal</span>
-      </p>
-      <div className="mt-4 h-1 overflow-hidden rounded-full bg-muted">
-        <div className="h-full w-[57%] rounded-full bg-primary" />
-      </div>
-      <ul className="mt-5 space-y-3">
-        {rows.map((r) => (
-          <li key={r.label} className="grid grid-cols-[6rem_1fr_auto] items-center gap-3 text-sm">
-            <span className="text-muted-foreground">{r.label}</span>
-            <span className="h-1 overflow-hidden rounded-full bg-muted">
-              <span
-                className="block h-full rounded-full bg-foreground/60"
-                style={{ width: `${r.pct}%` }}
-              />
-            </span>
-            <span className="telemetry text-xs">{r.value}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 /** First screen after install: one tap into the app with strong defaults, or sign in to restore data. */
 export function StartScreen() {
@@ -83,23 +47,55 @@ export function StartScreen() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-lg flex-col px-6 pb-8 pt-[max(2.5rem,env(safe-area-inset-top))]">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto grid min-h-screen max-w-lg content-between gap-8 px-6 pb-8 pt-[max(1.75rem,env(safe-area-inset-top))] lg:max-w-5xl lg:grid-cols-2 lg:content-center lg:items-center lg:gap-x-20">
+      <div>
         <AequivLogo className="h-9 w-9" />
-        <p className="label-xs telemetry">v1.0</p>
-      </div>
-      <div className="flex flex-1 flex-col justify-center py-10">
-        <h1 className="text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.04em]">
+        <h1 className="mt-6 text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.035em] lg:text-5xl">
           Träning. Nutrition. Återhämtning.
           <br />
           <span className="text-primary">I jämvikt.</span>
         </h1>
-        <p className="mt-4 text-base text-muted-foreground">
+        <p className="mt-3 text-base text-muted-foreground">
           Precision för din kropp – utan friktion.
         </p>
-        <ul className="mt-8 divide-y divide-border border-y">
+      </div>
+      <div className="lg:row-span-2">
+        <RecoveryWeek />
+      </div>
+      <div>
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            start();
+          }}
+        >
+          <label htmlFor="name" className="sr-only">
+            Ditt namn
+          </label>
+          <Input
+            id="name"
+            autoComplete="given-name"
+            className="h-14 rounded-md text-base"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Ditt namn (valfritt)"
+          />
+          <Button type="submit" size="lg" className="h-14 rounded-md text-base font-semibold">
+            Starta Aequiv <ArrowRight className="h-4 w-4" aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-12 rounded-md text-muted-foreground"
+            onClick={() => setView("login")}
+          >
+            Har du redan ett konto? Logga in
+          </Button>
+        </form>
+        <ul className="mt-6 divide-y divide-border border-y">
           {POINTS.map(({ icon: Icon, label, text }) => (
-            <li key={label} className="flex items-center gap-4 py-3.5">
+            <li key={label} className="flex items-center gap-4 py-3">
               <Icon
                 className="h-[18px] w-[18px] shrink-0 text-muted-foreground"
                 strokeWidth={1.5}
@@ -110,41 +106,10 @@ export function StartScreen() {
             </li>
           ))}
         </ul>
-      </div>
-      <form
-        className="flex flex-col gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          start();
-        }}
-      >
-        <label htmlFor="name" className="sr-only">
-          Ditt namn
-        </label>
-        <Input
-          id="name"
-          autoComplete="given-name"
-          className="h-14 rounded-md text-base"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Ditt namn (valfritt)"
-        />
-        <Button type="submit" size="lg" className="h-14 rounded-md text-base font-semibold">
-          Starta Aequiv <ArrowRight className="h-4 w-4" aria-hidden />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          className="h-12 rounded-md text-muted-foreground"
-          onClick={() => setView("login")}
-        >
-          Har du redan ett konto? Logga in
-        </Button>
-        <p className="mt-1 text-center text-xs text-muted-foreground">
+        <p className="mt-4 text-center text-xs text-muted-foreground">
           Mål, utrustning och kost finjusterar du när du vill i Inställningar.
         </p>
-      </form>
-      <StartPreview />
+      </div>
     </div>
   );
 }

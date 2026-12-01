@@ -1,3 +1,4 @@
+import { Meter } from "@/components/Meter";
 import type { MacroTargets } from "@/lib/balans";
 
 const ROWS: { key: keyof MacroTargets; label: string; unit: string; color: string }[] = [
@@ -34,19 +35,7 @@ export function MacroSummary({
                 </span>
               </span>
             </div>
-            <div
-              className="mt-2 h-[2px] overflow-hidden bg-border"
-              role="progressbar"
-              aria-label={r.label}
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className={`h-full w-full origin-left ${r.color} transition-transform duration-500`}
-                style={{ transform: `scaleX(${pct / 100})` }}
-              />
-            </div>
+            <Meter value={pct / 100} label={r.label} className="mt-2 h-1" color={r.color} />
           </div>
         );
       })}

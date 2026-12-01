@@ -1,7 +1,5 @@
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
-@import "@fontsource-variable/figtree";
-@import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/inter-tight";
 @source "../src";
@@ -58,6 +56,7 @@
 }
 
 :root[data-theme="warm"] {
+  color-scheme: light;
   --radius: 0.75rem;
   /* Ljust läge: titanvit bas, kolsvart text, neongul accent */
   --background: oklch(0.975 0.002 260);
@@ -104,6 +103,8 @@
 
 /* Nordic Stealth – default theme */
 :root {
+  color-scheme: dark;
+  accent-color: var(--primary);
   --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --radius: 0.75rem;
@@ -231,6 +232,32 @@
   color: var(--foreground);
 }
 
+/* Flikbyten: ramen står still, markören glider till nästa flik och innehållet tonar. */
+.tab-pill {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: var(--secondary);
+  view-transition-name: tab-active;
+}
+[data-status="active"] > .tab-pill {
+  display: block;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+::view-transition-group(tab-active) {
+  z-index: 1;
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Tryck bekräftas direkt på allt som går att trycka på. */
+button:not(:disabled, [role="switch"]):active {
+  scale: 0.98;
+}
+
 /* Pekare på allt som klickas, och respektera användare som valt reducerad rörelse. */
 button:not(:disabled),
 [role="button"],
@@ -246,5 +273,10 @@ summary {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
