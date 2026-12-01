@@ -12,7 +12,7 @@ export function Meter({
   className?: string | undefined;
   color?: string | undefined;
 }) {
-  const v = Math.min(1, Math.max(0, value));
+  const v = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
   return (
     <div
       className={`overflow-hidden rounded-full bg-foreground/10 ${className}`}

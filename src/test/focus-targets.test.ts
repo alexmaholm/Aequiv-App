@@ -12,7 +12,7 @@ const base: Profile = {
 };
 
 const FOCUSES = ["muskler", "forma", "energi", "balans"] as const;
-const WEIGHTS = [40, 45, 55, 70, 85, 100, 120, 150];
+const WEIGHTS = [31, 40, 45, 55, 70, 85, 100, 120, 150];
 const t = (nutritionFocus: (typeof FOCUSES)[number], w: number) =>
   macroTargets({ ...base, nutritionFocus }, w);
 
@@ -31,6 +31,7 @@ describe("målbaserade dagsmål", () => {
   it.each(WEIGHTS)("forma är alltid ett underskott men aldrig under vilobehovet (%i kg)", (w) => {
     expect(t("forma", w).kcal).toBeLessThan(t("balans", w).kcal);
     expect(t("forma", w).kcal).toBeGreaterThan(restingKcal(w));
+    expect(t("forma", w).kcal).toBeGreaterThanOrEqual(1200);
   });
   it("mer träning ger gradvis mer energi", () => {
     const kcal = (days: number[], sessionMin: number) =>

@@ -50,7 +50,7 @@ export async function claimPhotoCall(
   if (status.reason === "followups")
     return {
       ok: false,
-      error: "Inga fler följdfrågor idag. Justera värdena själv innan du sparar.",
+      error: "Inga fler följdfrågor för fotot. Justera värdena själv eller ta ett nytt foto.",
     };
   if (status.reason === "cooldown")
     return { ok: false, error: `Vänta ${status.waitS ?? 15} sekunder innan nästa foto.` };

@@ -1130,8 +1130,10 @@ export function nutritionFocusOf(p: Profile): NutritionFocus {
  * Training: 3.5 MET for strength work with 8–15 reps (2024 Adult Compendium, 02054), minus resting.
  * Protein: 1.4–2.0 g/kg for people who train (ISSN 2017), with no further muscle gain above about
  * 1.6 g/kg (Morton 2018). Capped at 30 % of energy, so high body weights do not get extreme targets.
- * Surplus: the low end of 1,500–2,000 kJ a day (Slater 2019). Deficit: 15 %, a gentle choice (assumption).
- * Fat and carbohydrates stay within NNR 2023: 25–40 % and 45–60 % of energy.
+ * Surplus: 15 %, about 1,400–1,700 kJ for 70–90 kg, at the low end of the 1,500–2,000 kJ that Slater
+ * 2019 reports (the paper says the exact surplus is unknown). Deficit: 15 %, a gentle choice (assumption).
+ * Fat and carbohydrates are chosen to stay within NNR 2023, 25–40 % and 45–60 % of energy. The tests
+ * check that, and that no target falls below 1,200 kcal.
  */
 const FOCUS_RULES: Record<
   NutritionFocus,
@@ -1139,7 +1141,7 @@ const FOCUS_RULES: Record<
 > = {
   muskler: { energy: 1.15, proteinPerKg: 1.8, fatShare: 0.27 },
   forma: { energy: 0.85, proteinPerKg: 2, fatShare: 0.25 },
-  energi: { energy: 1, proteinPerKg: 1.4, fatShare: 0.28 },
+  energi: { energy: 1, proteinPerKg: 1.4, fatShare: 0.29 },
   balans: { energy: 1, proteinPerKg: 1.4, fatShare: 0.3 },
 };
 const KCAL_PER_MJ = 239;

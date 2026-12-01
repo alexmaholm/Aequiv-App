@@ -1,5 +1,5 @@
 // Fair Use for AI photo analysis: daily cap + cooldown between new photos.
-// Follow-up answers on the same photo do not count as a new analysis.
+// Follow-up answers do not use up a photo, but the server counts them separately (photoClaim.ts).
 export const PHOTO_DAILY_LIMIT = 6;
 export const PHOTO_COOLDOWN_MS = 15_000;
 
