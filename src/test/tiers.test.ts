@@ -12,7 +12,7 @@ describe("Balans PRO", () => {
     const sub = startTrial("month", 0);
     expect(trialDaysLeft(sub, 0)).toBe(7);
     expect(status(sub, 6 * 86_400_000)).toBe("trial");
-    expect(status(sub, 8 * 86_400_000)).toBe("pro");
+    expect(status(sub, 8 * 86_400_000)).toBe("free");
   });
   it("avslutad blir gratis efter provperioden", () => {
     expect(status({ ...startTrial("year", 0), cancelled: true }, 8 * 86_400_000)).toBe("free");

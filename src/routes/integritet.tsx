@@ -21,7 +21,7 @@ export const Route = createFileRoute("/integritet")({
 
 function Privacy() {
   return (
-    <LegalPage title="Integritetspolicy" updated="4 november 2026">
+    <LegalPage title="Integritetspolicy" updated="1 december 2026">
       <p>
         Vi samlar bara in det som behövs för att appen ska fungera. Tar ungefär två minuter att
         läsa.
@@ -57,7 +57,8 @@ function Privacy() {
         <p>
           Molnlagring och inloggning (vår molntjänst), AI-analys (Google Gemini), produktdata vid
           sökning och streckkod (Open Food Facts – endast söktexten skickas), betalning (Apple App
-          Store / Google Play).
+          Store / Google Play) och hantering av PRO-köp (RevenueCat – köphistorik och, om du är
+          inloggad, ditt konto-id).
         </p>
       </LegalSection>
       <LegalSection title="Dina rättigheter (GDPR)">

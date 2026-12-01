@@ -17,6 +17,7 @@ import {
   perMonth,
   PLANS,
   savingPct,
+  canStartTrial,
   startTrial,
   TRIAL_DAYS,
   type PlanId,
@@ -50,6 +51,9 @@ export function Paywall({
         .catch(() => setPackages(null));
   }, [open, native]);
 
+  const trialUsed = !native && !canStartTrial(s?.subscription);
+  const hasIntro = packages?.[plan]?.product.introPrice?.price === 0;
+
   const buy = async () => {
     if (native) {
       const pkg = packages?.[plan];
@@ -59,7 +63,7 @@ export function Paywall({
       }
       setBusy(true);
       try {
-        const active = await buyPackage(pkg);
+        const active = await buyPackage(pkg, plan);
         if (active) {
           toast.success("Välkommen till Aequiv PRO.");
           onOpenChange(false);
@@ -72,7 +76,8 @@ export function Paywall({
       }
       return;
     }
-    // Web: simulated trial until the web payment flow exists.
+    // Web: a free trial, once. PRO is bought in the app until the web payment flow exists.
+    if (trialUsed) return;
     update((st) => ({ ...st, subscription: startTrial(plan) }));
     toast.success(`Provperioden har startat – ${TRIAL_DAYS} dagar gratis`);
     onOpenChange(false);
@@ -99,7 +104,13 @@ export function Paywall({
             <Sparkles className="h-5 w-5 text-primary" /> Aequiv PRO
           </DialogTitle>
           <DialogDescription>
-            Prova allt gratis i {TRIAL_DAYS} dagar. Ingen bindningstid.
+            {native
+              ? hasIntro
+                ? `Prova allt gratis i ${TRIAL_DAYS} dagar. Ingen bindningstid.`
+                : "Ingen bindningstid. Avsluta när du vill."
+              : trialUsed
+                ? "Din provperiod är använd. PRO köps i Aequiv-appen."
+                : `Prova allt gratis i ${TRIAL_DAYS} dagar. Inget betalkort behövs.`}
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2">
@@ -128,7 +139,9 @@ export function Paywall({
                 </span>
               </span>
               <span className="text-right">
-                <span className="block font-semibold">{p.price} kr</span>
+                <span className="block font-semibold">
+                  {packages?.[p.id]?.product.priceString ?? `${p.price} kr`}
+                </span>
                 {p.months > 1 && (
                   <span className="text-xs text-muted-foreground">ca {perMonth(p)} kr/mån</span>
                 )}
@@ -136,8 +149,8 @@ export function Paywall({
             </button>
           ))}
         </div>
-        <Button className="h-12 w-full rounded-md" onClick={buy} disabled={busy}>
-          {native ? "Fortsätt" : `Starta ${TRIAL_DAYS} dagar gratis`}
+        <Button className="h-12 w-full rounded-md" onClick={buy} disabled={busy || trialUsed}>
+          {native ? "Fortsätt" : trialUsed ? "Köp i appen" : `Starta ${TRIAL_DAYS} dagar gratis`}
         </Button>
         <Button
           variant="ghost"
@@ -147,8 +160,9 @@ export function Paywall({
           Återställ köp
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          Avsluta när du vill. Debiteras först efter provperioden och förnyas automatiskt tills du
-          avslutar.
+          {native
+            ? `${hasIntro ? "Debiteras först efter provperioden. " : ""}Förnyas automatiskt tills du avslutar i butikens inställningar.`
+            : "Inget dras. PRO låses när provperioden är slut."}
         </p>
         <p className="text-center text-xs text-muted-foreground">
           <Link to="/villkor" className="underline" onClick={() => onOpenChange(false)}>
