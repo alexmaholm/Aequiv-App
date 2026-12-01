@@ -22,6 +22,9 @@ export function habitSummary(habits: DayHabits, meals: Meal[], profile: Profile)
   };
 }
 
+const MAX_KCAL = 5000;
+const MAX_GRAMS = 500;
+
 export function parseNutrition(values: {
   kcal: string;
   protein: string;
@@ -39,6 +42,8 @@ export function parseNutrition(values: {
     if (!raw) continue;
     const value = Number(raw.replace(",", "."));
     if (!Number.isFinite(value) || value < 0) return null;
+    // Upper limits per entry: no single logged item should exceed these (catches typos like 1e9).
+    if (key === "kcal" ? value > MAX_KCAL : value > MAX_GRAMS) return null;
     result[key] = key === "kcal" ? Math.round(value) : round1(value);
   }
   return result;

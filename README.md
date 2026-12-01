@@ -4,13 +4,13 @@ Träning, nutrition och återhämtning i jämvikt. Lokal-först mobilapp byggd m
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Prefer working locally? You need Node.js (see `.nvmrc`, [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)) and [Bun](https://bun.sh). The lockfile is `bun.lock`, so install dependencies with Bun.
 
 ```sh
 git clone <this-repository-url>
 cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
 
 Node 24 LTS is pinned in `.nvmrc` (`nvm use`).

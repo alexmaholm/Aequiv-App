@@ -85,9 +85,9 @@ Allvarlighetsgrad: **kritiskt** = dataförlust, kostnad eller att appen inte gå
 
 ### Mindre
 
-**M1.** `parseNutrition` (`src/lib/habits.ts:25-45`) kontrollerar inte övre gräns. Värden som `1e9` godkänns.
+**M1. Åtgärdat.** `parseNutrition` (`src/lib/habits.ts`) har nu övre gränser per post: 5 000 kcal och 500 g per makro. Värden som `1e9` avvisas. Test tillagt.
 
-**M2.** `README.md` säger `npm i`, men projektet använder `bun.lock`. Lägg till en rad om vilken pakethanterare som gäller.
+**M2. Åtgärdat.** `README.md` anger nu `bun install` och `bun run dev`, eftersom `bun.lock` är projektets lockfil.
 
 **M3.** `.env` ligger kvar i git-historiken med Supabase-URL och publishable key. Publishable key är avsedd att vara publik, men om en hemlighet någon gång committats ska den roteras.
 
