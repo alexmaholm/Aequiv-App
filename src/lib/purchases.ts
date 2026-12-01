@@ -1,7 +1,6 @@
 /**
  * In-app purchases through RevenueCat. Only active inside the native iOS/Android shell;
  * the web app only has the free trial. The SDK keys are public (they are meant for apps).
- * The Test Store key is used until the App Store and Play keys exist.
  */
 import { Capacitor } from "@capacitor/core";
 import type { CustomerInfo, PurchasesPackage as Package } from "@revenuecat/purchases-capacitor";
@@ -11,9 +10,8 @@ import { subscriptionFromStore } from "@/lib/storeSubscription";
 import type { PlanId } from "@/lib/tiers";
 
 export const ENTITLEMENT = "aequiv_pro";
-const TEST_STORE_KEY = "test_yHCyiDFmyjFaPnOZBXGvVmSWwLl";
-const IOS_KEY: string | undefined = import.meta.env["VITE_REVENUECAT_IOS_KEY"];
-const ANDROID_KEY: string | undefined = import.meta.env["VITE_REVENUECAT_ANDROID_KEY"];
+const IOS_KEY = "appl_rEJQPbREIPWMcrtJtMTktephXOw";
+const ANDROID_KEY = "goog_YiATdKbvEhKwhGQDZVuwMsvJjZC";
 
 /** RevenueCat package types for each of our plans. */
 const PACKAGE_TYPE: Record<PlanId, string> = {
@@ -35,10 +33,7 @@ export const manageUrl = () =>
 // `then`, so resolving a promise with it would hang.
 const sdk = () => import("@revenuecat/purchases-capacitor");
 
-function apiKey() {
-  const key = Capacitor.getPlatform() === "android" ? ANDROID_KEY : IOS_KEY;
-  return key || TEST_STORE_KEY;
-}
+const apiKey = () => (Capacitor.getPlatform() === "android" ? ANDROID_KEY : IOS_KEY);
 
 let configured: Promise<void> | null = null;
 export function configurePurchases(): Promise<void> {
