@@ -10,6 +10,7 @@ import { streakInfo } from "@/lib/habits";
 import { weightTrend } from "@/lib/progress";
 import { ThemePicker } from "@/components/ThemePicker";
 import { Paywall } from "@/components/Paywall";
+import { isNativeShell, manageUrl } from "@/lib/purchases";
 import { PLANS, redeemCode, status, trialDaysLeft } from "@/lib/tiers";
 
 function WeightTrendChart({ body }: { body: { date: string; weight: number }[] }) {
@@ -368,25 +369,20 @@ function Membership() {
       {st !== "free" && plan && !sub?.lifetime && (
         <p className="text-sm text-muted-foreground">
           {sub?.cancelled
-            ? "Avslutad – PRO gäller provperioden ut."
-            : `Därefter ${plan.price} kr per ${plan.months === 1 ? "månad" : `${plan.months} mån`}.`}
+            ? "Avslutad – PRO gäller perioden ut."
+            : sub?.source !== "store"
+              ? "Inget dras. PRO låses när provperioden är slut."
+              : `Därefter ${plan.price} kr per ${plan.months === 1 ? "månad" : `${plan.months} mån`}.`}
         </p>
       )}
-      {st !== "free" && !sub?.cancelled && !sub?.lifetime && (
-        <Button
-          variant="ghost"
-          className="h-10 w-full rounded-md text-muted-foreground"
-          onClick={() => {
-            update((x) =>
-              x.subscription ? { ...x, subscription: { ...x.subscription, cancelled: true } } : x,
-            );
-            toast("Prenumerationen är avslutad");
-          }}
-        >
-          Avsluta prenumeration
+      {st !== "free" && sub?.source === "store" && (
+        <Button asChild variant="ghost" className="h-11 w-full rounded-md text-muted-foreground">
+          <a href={manageUrl()} target="_blank" rel="noreferrer">
+            Hantera prenumeration
+          </a>
         </Button>
       )}
-      {!sub?.lifetime && (
+      {!sub?.lifetime && !isNativeShell() && (
         <div className="flex gap-2 pt-1">
           <Input
             value={code}

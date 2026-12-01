@@ -24,6 +24,12 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Aequiv använder kameran när du fotar en måltid, skannar en streckkod eller väljer profilbild.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Aequiv använder mikrofonen när du loggar set eller pratar med coachen med rösten.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Aequiv gör om ditt tal till text när du loggar set eller pratar med coachen.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

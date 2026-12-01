@@ -1,4 +1,4 @@
-/** Aequiv PRO: plans, 7-day trial and membership status. Purchases are simulated until native StoreKit/Play Billing is wired in. */
+/** Aequiv PRO: plans, 7-day trial and membership status. Store purchases come from RevenueCat (see purchases.ts); the web only has the free trial. */
 import type { State } from "@/lib/balans";
 
 export type PlanId = "month" | "quarter" | "year";
@@ -25,6 +25,10 @@ export interface Subscription {
   trialEndsAt: number;
   cancelled?: boolean | undefined;
   lifetime?: boolean | undefined;
+  /** "store" = bought in the App Store or Google Play. */
+  source?: "store" | undefined;
+  /** When a store purchase ends unless it renews. */
+  expiresAt?: number | undefined;
   codeLabel?: string | undefined;
 }
 
@@ -37,12 +41,16 @@ export function startTrial(plan: PlanId, now = Date.now()): Subscription {
   return { plan, startedAt: now, trialEndsAt: now + TRIAL_DAYS * DAY };
 }
 
+/** The free trial can be started once. The old subscription stays saved after it ends. */
+export const canStartTrial = (sub: Subscription | undefined) => sub === undefined;
+
 export type Status = "free" | "trial" | "pro";
 export function status(sub: Subscription | undefined, now = Date.now()): Status {
   if (!sub) return "free";
   if (sub.lifetime) return "pro";
   if (now < sub.trialEndsAt) return "trial";
-  return sub.cancelled ? "free" : "pro";
+  // Only a store purchase gives PRO after the trial, and only until it expires.
+  return sub.source === "store" && now < (sub.expiresAt ?? 0) ? "pro" : "free";
 }
 
 export const isPro = (s: State | null | undefined, now = Date.now()) =>
@@ -50,6 +58,21 @@ export const isPro = (s: State | null | undefined, now = Date.now()) =>
 
 export function trialDaysLeft(sub: Subscription | undefined, now = Date.now()) {
   return sub ? Math.max(0, Math.ceil((sub.trialEndsAt - now) / DAY)) : 0;
+}
+
+/** Chooses the membership to keep when local and cloud data are merged. */
+export function pickSubscription(
+  local: Subscription | undefined,
+  remote: Subscription | undefined,
+  now = Date.now(),
+): Subscription | undefined {
+  if (!local || !remote) return remote ?? local;
+  if (remote.lifetime) return remote;
+  if (local.lifetime) return local;
+  // Only a real purchase on this device beats the cloud, so a trial cannot be restarted locally.
+  const localBought = local.source === "store" && status(local, now) !== "free";
+  const remoteEnd = status(remote, now) === "free" ? 0 : (remote.expiresAt ?? remote.trialEndsAt);
+  return localBought && (local.expiresAt ?? 0) > remoteEnd ? local : remote;
 }
 
 /** Redeemable codes, stored only as SHA-256 hashes so the real codes never appear in the app bundle. */

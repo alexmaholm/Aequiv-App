@@ -136,6 +136,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
     void import("@/lib/cloudsync").then((m) => m.startCloudSync());
+    void import("@/lib/purchases").then((m) => m.startPurchases());
   }, []);
 
   return (

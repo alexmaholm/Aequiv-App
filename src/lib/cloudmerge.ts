@@ -1,4 +1,5 @@
 import type { State } from "@/lib/balans";
+import { pickSubscription } from "@/lib/tiers";
 
 /**
  * Merges the local state with the cloud copy without losing entries on either side.
@@ -6,7 +7,7 @@ import type { State } from "@/lib/balans";
  * - Entries with an `id` (meals, workouts, favorites, templates, ...) are united by id.
  *   When the same id exists on both sides, the cloud copy wins.
  * - Day-keyed records (habits, health, body weight) are united by date, with the cloud copy winning.
- * - The profile and subscription come from the cloud when it has them.
+ * - The profile comes from the cloud when it has one. The subscription follows `pickSubscription`.
  *
  * Known trade-off: an entry deleted on one device is restored if the other device still has it,
  * because deletions are not stored. This never loses logged data.
@@ -50,6 +51,6 @@ export function mergeStates(local: State, remote: Partial<State>): State {
     body: unionByKey(remote.body, local.body, (b) => b.date),
     habits: mergeRecords(remote.habits, local.habits),
     health: remote.health || local.health ? mergeRecords(remote.health, local.health) : undefined,
-    subscription: remote.subscription ?? local.subscription,
+    subscription: pickSubscription(local.subscription, remote.subscription),
   };
 }
