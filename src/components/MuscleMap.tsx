@@ -43,7 +43,15 @@ const BACK: Region[] = [
   },
 ];
 
-const FILL = { redo: "fill-secondary", snart: "fill-amber", vila: "fill-coral" } as const;
+/** Full class names, so Tailwind finds them. Untrained muscles stay neutral; only trained ones get a colour. */
+const TONE = {
+  ny: { fill: "fill-secondary", dot: "bg-secondary" },
+  redo: { fill: "fill-primary", dot: "bg-primary" },
+  snart: { fill: "fill-amber", dot: "bg-amber" },
+  vila: { fill: "fill-coral", dot: "bg-coral" },
+} as const;
+const toneOf = (days: number | undefined) =>
+  TONE[days === undefined ? "ny" : recoveryStatus(days).tone];
 
 /** Front/back body map coloured by days since each muscle group was trained. */
 export function MuscleMap({ workouts, today }: { workouts: Workout[]; today: string }) {
@@ -81,7 +89,7 @@ export function MuscleMap({ workouts, today }: { workouts: Workout[]; today: str
             <path
               key={r.m}
               d={r.d}
-              className={`${FILL[recoveryStatus(days(r.m)).tone]} stroke-muted`}
+              className={`${toneOf(days(r.m)).fill} stroke-muted transition-[fill] duration-300`}
               strokeWidth="1"
               strokeLinejoin="round"
               opacity="0.92"
@@ -93,9 +101,7 @@ export function MuscleMap({ workouts, today }: { workouts: Workout[]; today: str
             const st = recoveryStatus(days(m));
             return (
               <li key={m} className="flex items-center gap-2">
-                <span
-                  className={`h-2.5 w-2.5 rounded-full ${FILL[st.tone].replace("fill-", "bg-")}`}
-                />
+                <span className={`h-2.5 w-2.5 rounded-full ${toneOf(days(m)).dot}`} aria-hidden />
                 <span className="font-medium">{MUSCLES.find((x) => x.value === m)?.label}</span>
                 <span className="ml-auto text-muted-foreground">{st.label}</span>
               </li>
@@ -105,15 +111,15 @@ export function MuscleMap({ workouts, today }: { workouts: Workout[]; today: str
       </div>
       <div className="mt-3 flex gap-3 text-xs text-muted-foreground">
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-secondary" />
+          <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
           Redo
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-amber" />
+          <span className="h-2 w-2 rounded-full bg-amber" aria-hidden />
           Återhämtar
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-coral" />
+          <span className="h-2 w-2 rounded-full bg-coral" aria-hidden />
           Vila
         </span>
       </div>

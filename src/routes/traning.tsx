@@ -1,3 +1,4 @@
+import { weekMonthLabel } from "@/lib/weekLabel";
 import { DecimalInput } from "@/components/DecimalInput";
 import { ProGate } from "@/components/Paywall";
 import { RecoveryMeals } from "@/components/RecoveryMeals";
@@ -194,10 +195,7 @@ function Training() {
             onClick={() => setMonthOpen(true)}
           >
             <CalendarDays className="h-4 w-4" />
-            {new Date(monday + "T12:00:00").toLocaleDateString("sv-SE", {
-              month: "long",
-              year: "numeric",
-            })}
+            {weekMonthLabel(monday, today)}
           </button>
           <button
             className="grid min-h-11 min-w-11 place-items-center rounded-md text-muted-foreground hover:bg-secondary"

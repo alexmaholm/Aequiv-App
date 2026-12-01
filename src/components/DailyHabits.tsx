@@ -144,7 +144,7 @@ export function DailyHabits({ date }: { date: string }) {
                 <DecimalInput
                   aria-label="Sömn i natt, timmar"
                   placeholder="Timmar"
-                  className="h-10"
+                  className="h-11"
                   value={habits.sleepH}
                   onValue={(value) => {
                     if (value === undefined || value <= 24) setHabit({ sleepH: value });

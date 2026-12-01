@@ -118,7 +118,7 @@ function Settings() {
       <header className="space-y-3">
         <Link
           to="/profil"
-          className="-ml-1 inline-flex h-9 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          className="-ml-1 inline-flex h-11 items-center pr-3 gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden /> Profil
         </Link>
@@ -134,7 +134,7 @@ function Settings() {
             <Button
               key={f.value}
               variant="outline"
-              className="h-10 rounded-md aria-pressed:border-primary aria-pressed:text-primary"
+              className="h-11 rounded-md aria-pressed:border-primary aria-pressed:text-primary"
               aria-pressed={focus === f.value}
               onClick={() => set({ nutritionFocus: f.value })}
             >

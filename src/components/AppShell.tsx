@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         </button>
       </header>
-      <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] md:px-8 md:pb-12">
+      <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 md:px-8 md:pb-12 md:pt-[max(1.5rem,env(safe-area-inset-top))]">
         {children}
       </main>
       <AiCoach />

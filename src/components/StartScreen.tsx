@@ -105,7 +105,7 @@ export function StartScreen() {
                 strokeWidth={1.5}
                 aria-hidden
               />
-              <span className="label-xs w-24 shrink-0">{label}</span>
+              <span className="w-28 shrink-0 text-sm font-medium text-foreground">{label}</span>
               <span className="text-sm text-muted-foreground">{text}</span>
             </li>
           ))}

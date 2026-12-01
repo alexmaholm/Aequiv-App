@@ -387,6 +387,7 @@ function Membership() {
           <Input
             value={code}
             onChange={(e) => setCode(e.target.value)}
+            aria-label="Kampanjkod"
             placeholder="Har du en kampanjkod?"
             autoCapitalize="characters"
             className="h-11 rounded-md"

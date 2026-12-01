@@ -44,7 +44,7 @@ export function StrengthProgress({ workouts }: { workouts: Workout[] }) {
         {names.map((n) => (
           <button
             key={n}
-            className="label-xs shrink-0 rounded-md border border-border px-3 py-1.5 aria-pressed:border-primary aria-pressed:text-primary"
+            className="label-xs min-h-11 shrink-0 rounded-md border border-border px-3 aria-pressed:border-primary aria-pressed:text-primary"
             aria-pressed={n === name}
             onClick={() => setSel(n)}
           >
