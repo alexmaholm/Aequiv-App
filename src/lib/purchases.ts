@@ -1,7 +1,7 @@
 /**
  * In-app purchases through RevenueCat. Only active inside the native iOS/Android shell;
  * the web app only has the free trial. The SDK keys are public (they are meant for apps).
- * The Test Store key is used until the App Store and Play keys exist.
+ * iOS uses the Test Store key until the App Store key exists.
  */
 import { Capacitor } from "@capacitor/core";
 import type { CustomerInfo, PurchasesPackage as Package } from "@revenuecat/purchases-capacitor";
@@ -13,7 +13,7 @@ import type { PlanId } from "@/lib/tiers";
 export const ENTITLEMENT = "aequiv_pro";
 const TEST_STORE_KEY = "test_yHCyiDFmyjFaPnOZBXGvVmSWwLl";
 const IOS_KEY: string | undefined = import.meta.env["VITE_REVENUECAT_IOS_KEY"];
-const ANDROID_KEY: string | undefined = import.meta.env["VITE_REVENUECAT_ANDROID_KEY"];
+const ANDROID_KEY = "goog_YiATdKbvEhKwhGQDZVuwMsvJjZC";
 
 /** RevenueCat package types for each of our plans. */
 const PACKAGE_TYPE: Record<PlanId, string> = {
