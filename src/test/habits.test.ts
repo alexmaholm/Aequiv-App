@@ -34,6 +34,14 @@ describe("Manual full nutrition logging", () => {
   it.each(["-1", "NaN", "Infinity"])("rejects invalid nutrition %s", (fat) => {
     expect(parseNutrition({ kcal: "", protein: "", carbs: "", fat })).toBeNull();
   });
+  it("rejects values above the per-entry limits (typos like 1e9)", () => {
+    expect(parseNutrition({ kcal: "1e9", protein: "", carbs: "", fat: "" })).toBeNull();
+    expect(parseNutrition({ kcal: "", protein: "501", carbs: "", fat: "" })).toBeNull();
+    expect(parseNutrition({ kcal: "5000", protein: "500", carbs: "", fat: "" })).toEqual({
+      kcal: 5000,
+      protein: 500,
+    });
+  });
 });
 
 describe("Daily habits", () => {
