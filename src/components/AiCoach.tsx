@@ -229,6 +229,12 @@ export function AiCoach() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  // The mobile toolbar opens the coach by event, so the button never floats over content.
+  useEffect(() => {
+    const open = () => (isPro(s) ? setOpen(true) : setPay(true));
+    window.addEventListener("aequiv:open-coach", open);
+    return () => window.removeEventListener("aequiv:open-coach", open);
+  }, [s]);
   const mic = useDictation(setQ);
   // `mic` is a new object each render, but stop() only touches a ref and a stable
   // state setter, so running the effect on `open` alone is intentional.
@@ -294,7 +300,7 @@ export function AiCoach() {
       <button
         onClick={() => (isPro(s) ? setOpen(true) : setPay(true))}
         aria-label="Öppna AI-coach"
-        className={`fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-11 w-11 items-center justify-center gap-2 rounded-full border border-border bg-background/85 text-foreground backdrop-blur-xl transition-[opacity,transform] duration-200 active:bg-muted md:w-auto md:bottom-20 md:left-4 md:right-auto md:rounded-lg md:px-3.5 ${hideFab ? "pointer-events-none translate-y-24 opacity-0" : "opacity-100"}`}
+        className={`hidden md:fixed md:bottom-20 md:left-4 md:z-40 md:flex md:h-11 md:items-center md:justify-center md:gap-2 md:rounded-lg md:border md:border-border md:bg-background/85 md:px-3.5 md:text-foreground md:backdrop-blur-xl md:transition-[opacity,transform] md:duration-200 md:active:bg-muted ${hideFab ? "md:pointer-events-none md:translate-y-24 md:opacity-0" : "md:opacity-100"}`}
       >
         <Sparkles className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden />
         <span className="label-xs hidden text-foreground md:inline">Coach</span>
