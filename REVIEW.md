@@ -89,7 +89,7 @@ Allvarlighetsgrad: **kritiskt** = dataförlust, kostnad eller att appen inte gå
 
 **M2. Åtgärdat.** `README.md` anger nu `bun install` och `bun run dev`, eftersom `bun.lock` är projektets lockfil.
 
-**M3.** `.env` ligger kvar i git-historiken med Supabase-URL och publishable key. Publishable key är avsedd att vara publik, men om en hemlighet någon gång committats ska den roteras.
+**M3. Accepterad.** `.env` ligger kvar i git-historiken med Supabase-URL och publishable key. Publishable key är avsedd att vara publik och skickas redan till webbläsaren. Commits med `.env` och `.env.local` innehåller inga värden för service role-nyckeln, Gemini-nyckeln eller cron-hemligheten, så ingen rotation görs.
 
 **M4.** 15 lint-varningar kvarstår, varav de flesta är `react-refresh/only-export-components` i shadcn-filer.
 
