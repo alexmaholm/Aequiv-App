@@ -1,4 +1,5 @@
 import { RecoveryMeals } from "@/components/RecoveryMeals";
+import { useTweenNumber } from "@/hooks/use-tween-number";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Droplets, Dumbbell, Plus, Play, ChevronRight } from "lucide-react";
@@ -90,7 +91,7 @@ function Today() {
           <div>
             <p className="label-xs">Kvar idag</p>
             <p className="telemetry mt-1 text-5xl font-semibold">
-              {kcalLeft.toLocaleString("sv-SE")}
+              <AnimatedKcal value={kcalLeft} />
               <span className="ml-1 text-base font-normal text-muted-foreground">kcal</span>
             </p>
           </div>
@@ -215,4 +216,10 @@ function Today() {
       </Link>
     </div>
   );
+}
+
+/** The calorie number counts to its new value when food is logged. */
+function AnimatedKcal({ value }: { value: number }) {
+  const shown = useTweenNumber(value);
+  return <>{shown.toLocaleString("sv-SE")}</>;
 }
