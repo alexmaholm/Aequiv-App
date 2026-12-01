@@ -7,7 +7,7 @@ Granskad version: `main` efter PR #1–#6 (commit `7ac3fe0` och senare).
 | Fynd | Status |
 | --- | --- |
 | K3 Krasch utan Supabase-variabler | **Åtgärdat.** Appen kör lokalt, startflödet verifierat utan variabler. |
-| K2 Synken kan skriva över molndata | **Åtgärdat.** Uppladdning först efter lyckad läsning. Fel görs om. |
+| K2 Synken kan skriva över molndata | **Åtgärdat och testat.** Uppladdning först efter lyckad läsning. Fel görs om. Test: `src/test/cloudsync.test.ts` (ingen uppladdning vid misslyckad läsning; testet fångar buggen om felkontrollen tas bort). |
 | V2 Last-write-wins, fel ignoreras, ingen flush | **Delvis åtgärdat.** Fel loggas och görs om, flush vid `pagehide` och när sidan döljs. Samtidiga ändringar på två enheter är fortfarande last-write-wins. |
 | V4 Engelska felsidor | **Åtgärdat.** 404 och fel-sidan är på svenska. |
 | K1 AI-endpoints utan inloggning | **Åtgärdat.** Alla fyra AI-funktioner kräver inloggning på servern (`requireSupabaseAuth`). Klienten öppnar en inloggningsdialog i stället för att anropa AI. |
