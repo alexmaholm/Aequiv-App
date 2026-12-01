@@ -1,13 +1,32 @@
+/* Same type and colour as the app (src/styles.css, "Nordic Stealth"). Fonts are self-hosted, OFL 1.1. */
+@font-face {
+  font-family: "Space Grotesk Variable";
+  src: url("fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter Tight Variable";
+  src: url("fonts/inter-tight-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
-  --bg: #0a0a0a;
-  --surface: #141414;
-  --border: #262626;
-  --text: #f5f5f5;
-  --muted: #a3a3a3;
-  --accent: #d4ff00;
-  --accent-ink: #0a0a0a;
-  --link: #d4ff00;
-  --focus: #d4ff00;
+  --display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --bg: oklch(0.11 0.003 260);
+  --surface: oklch(0.155 0.004 260);
+  --body: oklch(0.23 0.006 260);
+  --line: oklch(1 0 0 / 0.1);
+  --text: oklch(0.95 0.005 260);
+  --muted: oklch(0.68 0.01 260);
+  --accent: oklch(0.9 0.17 120);
+  --accent-ink: oklch(0.16 0.01 260);
+  --amber: oklch(0.82 0.15 85);
+  --coral: oklch(0.65 0.2 25);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
 }
 
@@ -15,17 +34,17 @@
   box-sizing: border-box;
 }
 
-html,
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+  font-family: var(--sans);
+  font-size: 17px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -38,15 +57,40 @@ svg {
 
 a {
   color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .wrap {
-  width: 100%;
-  max-width: 960px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
 }
 
+/* Header and footer */
 header.site {
   display: flex;
   align-items: center;
@@ -57,10 +101,11 @@ header.site {
 header.site .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  text-decoration: none;
+  gap: 12px;
+  min-height: 44px;
+  font-family: var(--display);
   font-weight: 600;
-  letter-spacing: 0.02em;
+  text-decoration: none;
 }
 
 header.site .brand svg {
@@ -68,156 +113,73 @@ header.site .brand svg {
   height: auto;
 }
 
-nav.site a {
-  color: var(--muted);
-  text-decoration: none;
-  margin-left: 18px;
-  font-size: 15px;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
+header.site .brand polygon:last-child {
+  fill: var(--accent);
 }
 
-nav.site a:hover {
+nav.site {
+  display: flex;
+  gap: 24px;
+}
+
+nav.site a,
+footer.site nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 150ms;
+}
+
+nav.site a:hover,
+footer.site nav a:hover {
   color: var(--text);
 }
 
-.hero {
-  padding: 48px 0 40px;
-  display: grid;
-  gap: 40px;
+footer.site {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-}
-
-@media (min-width: 880px) {
-  .hero {
-    grid-template-columns: 1fr 1fr;
-    gap: 56px;
-  }
-}
-
-/* Example of the app's day view. Shows the product next to the claim. */
-.preview {
-  margin: 0;
-}
-
-.preview-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 20px;
-  display: grid;
-  gap: 16px;
-  max-width: 420px;
-}
-
-.pv-head {
-  display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  font-weight: 600;
-}
-
-.pv-muted {
+  gap: 8px 24px;
+  padding: 32px 0 48px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
+  font-size: 15px;
 }
 
-.pv-kcal {
+footer.site nav {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+  gap: 0 24px;
 }
 
-.pv-kcal strong {
-  font-size: 32px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.pv-bar {
-  height: 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  overflow: hidden;
-}
-
-.pv-bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-}
-
-.pv-bar.small {
-  height: 6px;
-  margin-top: 6px;
-}
-
-.pv-macros {
+footer.site p {
   margin: 0;
+}
+
+/* Hero */
+.hero {
   display: grid;
-  gap: 12px;
-}
-
-.pv-macros div {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-}
-
-.pv-macros dt {
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.pv-macros dd {
-  margin: 0;
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-}
-
-.pv-macros .pv-bar {
-  grid-column: 1 / -1;
-}
-
-.pv-meal {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-}
-
-.pv-meal > div {
-  display: grid;
-  gap: 2px;
-}
-
-.pv-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: 7px;
-  border-radius: 999px;
-  background: var(--accent);
-  flex: 0 0 auto;
+  gap: 56px;
+  padding: 40px 0 72px;
 }
 
 h1 {
-  font-size: clamp(36px, 7vw, 64px);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  margin: 0 0 18px;
-  max-width: 14ch;
+  margin: 0 0 24px;
+  font-size: clamp(44px, 7.2vw, 84px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 
 .lead {
-  font-size: clamp(17px, 2.4vw, 20px);
+  max-width: 44ch;
+  margin: 0 0 32px;
   color: var(--muted);
-  max-width: 52ch;
-  margin: 0 0 28px;
+  font-size: clamp(18px, 1.6vw, 20px);
 }
 
 .stores {
@@ -226,174 +188,373 @@ h1 {
   gap: 12px;
 }
 
+/* Not available yet, so they read as status and not as buttons that do nothing. */
 .store {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
   padding: 0 20px;
+  border: 1px dashed oklch(1 0 0 / 0.22);
   border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.store.primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: transparent;
-}
-
-/* Not yet available: shown as inactive without fading the text, so the label stays readable. */
-.store[aria-disabled="true"] {
+  color: var(--muted);
+  font-weight: 500;
   cursor: default;
-  border-style: dashed;
-}
-
-.store.primary[aria-disabled="true"] {
-  border-style: solid;
 }
 
 .hint {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 10px;
-}
-
-section.block {
-  padding: 40px 0;
-  border-top: 1px solid var(--border);
-}
-
-section.block h2 {
-  font-size: 24px;
-  letter-spacing: -0.01em;
-  margin: 0 0 20px;
-}
-
-/* Features are a plain list of rows, not a grid of identical boxes. */
-.grid {
-  display: grid;
-  gap: 0;
-  grid-template-columns: 1fr;
-}
-
-.card {
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-radius: 0;
-  padding: 20px 0;
-}
-
-.card h3 {
-  margin: 0 0 6px;
-  font-size: 17px;
-}
-
-.card p {
-  margin: 0;
+  max-width: 62ch;
+  margin: 16px 0 0;
   color: var(--muted);
   font-size: 15px;
 }
 
-.steps {
-  counter-reset: step;
-  list-style: none;
-  padding: 0;
+/* The week: the one authored moment. Colour carries the state, as in the app's muscle map. */
+.week {
+  min-width: 0;
   margin: 0;
+}
+
+.stage {
   display: grid;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+}
+
+.body {
+  width: 100%;
+  max-height: min(62vh, 560px);
+}
+
+.torso {
+  fill: var(--body);
+}
+
+.m {
+  fill: var(--accent);
+  stroke: var(--body);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  transition: fill 420ms var(--ease);
+}
+
+.m[data-tone="snart"] {
+  fill: var(--amber);
+}
+
+.m[data-tone="vila"] {
+  fill: var(--coral);
+}
+
+.readout p {
+  margin: 0;
+}
+
+.day {
+  font-family: var(--display);
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.what {
+  min-height: 3.2em;
+  color: var(--muted);
+}
+
+.states {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.states li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.states span {
+  color: var(--accent);
+  transition: color 420ms var(--ease);
+}
+
+.states [data-tone="snart"] span {
+  color: var(--amber);
+}
+
+.states [data-tone="vila"] span {
+  color: var(--coral);
+}
+
+.scrub {
+  margin-top: 24px;
+}
+
+.scrub[hidden] {
+  display: none;
+}
+
+.scrub input {
+  --p: 1;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+}
+
+.scrub input:active {
+  cursor: grabbing;
+}
+
+/* The ring goes on the thumb, which is the part that moves. */
+.scrub input:focus-visible {
+  outline: none;
+}
+
+.scrub input:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 6px var(--accent);
+}
+
+.scrub input:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 6px var(--accent);
+}
+
+.scrub input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(var(--text), var(--text)) 0 / calc(var(--p) * 100%) 100% no-repeat
+    oklch(1 0 0 / 0.18);
+}
+
+.scrub input::-moz-range-track {
+  height: 2px;
+  background: oklch(1 0 0 / 0.18);
+}
+
+.scrub input::-moz-range-progress {
+  height: 2px;
+  background: var(--text);
+}
+
+.scrub input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.scrub input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Each label is as wide as the thumb, so it sits centred under its stop. */
+.ticks span {
+  display: flex;
+  justify-content: center;
+  width: 24px;
+  transition: color 200ms;
+}
+
+.ticks .on {
+  color: var(--text);
+}
+
+.week figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Sections */
+section.block {
+  padding: 72px 0;
+  border-top: 1px solid var(--line);
+}
+
+section.block h2 {
+  margin: 0 0 32px;
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.features {
+  display: grid;
+  gap: 56px;
+}
+
+.card {
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+
+.card:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.card h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.card p {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Real screens from the app */
+.shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(12px, 2vw, 24px);
+  align-items: start;
+}
+
+.shots img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: clamp(18px, 2.6vw, 32px);
+}
+
+.shots img + img {
+  margin-top: 56px;
+}
+
+.steps {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
 }
 
 .steps li {
-  counter-increment: step;
   display: flex;
-  gap: 14px;
+  gap: 16px;
   color: var(--muted);
+  counter-increment: step;
 }
 
 .steps li::before {
+  flex: 0 0 1.5ch;
+  color: var(--text);
+  font-family: var(--display);
+  font-weight: 600;
   content: counter(step);
-  flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 14px;
-}
-
-footer.site {
-  border-top: 1px solid var(--border);
-  padding: 28px 0 40px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-footer.site nav a {
-  margin-right: 16px;
-  color: var(--muted);
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
 }
 
 /* Legal pages */
 article.legal {
-  padding: 32px 0 48px;
-  max-width: 58ch;
+  max-width: 62ch;
+  padding: 32px 0 64px;
 }
 
 article.legal h1 {
-  font-size: clamp(28px, 5vw, 40px);
-  max-width: none;
+  margin-bottom: 16px;
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1.08;
 }
 
 article.legal .updated {
+  margin: 0 0 32px;
   color: var(--muted);
-  font-size: 14px;
-  margin: 0 0 28px;
+  font-size: 15px;
 }
 
 article.legal h2 {
-  font-size: 18px;
-  margin: 28px 0 8px;
+  margin: 36px 0 8px;
+  font-size: 20px;
+  line-height: 1.3;
 }
 
 article.legal p {
-  color: var(--muted);
   margin: 0 0 12px;
+  color: var(--muted);
 }
 
 article.legal a {
-  color: var(--link);
+  color: var(--accent);
 }
 
-:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: 4px;
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: center;
+    min-height: min(780px, calc(100vh - 84px));
+    padding: 24px 0 64px;
+  }
+
+  .features {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 80px;
+    align-items: center;
+  }
 }
 
-/* Browser defaults for selection are themed from the palette, not left at the system blue. */
-::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+@media (min-width: 900px) and (max-width: 1080px) {
+  h1 {
+    font-size: 60px;
+  }
 }
 
-/* Avoid a single word alone on the last line of body copy. */
-p,
-li {
-  text-wrap: pretty;
+/* Moving between pages keeps the header still and crossfades the rest. */
+@view-transition {
+  navigation: auto;
 }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
+header.site {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* Reduced motion: the week never plays by itself, and colour still changes to show state. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .m,
+  .states span {
+    transition-duration: 120ms;
+  }
+
+  @view-transition {
+    navigation: none;
+  }
 }
