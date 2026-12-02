@@ -210,7 +210,7 @@ function Training() {
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
-        <div className="grid grid-cols-7 text-center">
+        <div className="-mx-3 grid grid-cols-7 text-center">
           {week.map((d, i) => {
             const ws = s.workouts.filter((x) => x.date === d);
             const w = ws.find((x) => x.status === "klart") ?? ws[0];
@@ -946,11 +946,11 @@ function ActiveWorkout({
                 aria-hidden
               >
                 <span className="w-11 shrink-0 text-center">Set</span>
-                <span className="min-w-0 flex-1 text-center">{timed ? "Sek" : "Reps"}</span>
+                <span className="min-w-11 flex-1 text-center">{timed ? "Sek" : "Reps"}</span>
                 {showKg && (
                   <>
                     <span className="w-11 shrink-0" />
-                    <span className="min-w-0 flex-[1.3] text-center">
+                    <span className="min-w-11 flex-[1.3] text-center">
                       {isDumbbell(e.name) ? "kg/hantel" : "kg"}
                     </span>
                     <span className="w-11 shrink-0" />
@@ -990,7 +990,7 @@ function ActiveWorkout({
                           type="text"
                           inputMode="numeric"
                           pattern="[0-9]*"
-                          className="telemetry h-11 min-w-0 flex-1 rounded-md px-1 text-center"
+                          className="telemetry h-11 min-w-11 flex-1 rounded-md px-1 text-center"
                           value={(timed ? r.timeSec : r.reps) ?? ""}
                           onChange={(ev) =>
                             setRow(
@@ -1015,7 +1015,7 @@ function ActiveWorkout({
                             <DecimalInput
                               aria-label={`Vikt set ${s + 1}, ${isDumbbell(e.name) ? "kg per hantel" : "kg"}`}
                               placeholder="–"
-                              className="telemetry h-11 min-w-0 flex-[1.3] rounded-md px-1 text-center"
+                              className="telemetry h-11 min-w-11 flex-[1.3] rounded-md px-1 text-center"
                               value={r.kg}
                               onValue={(n) => setRow(i, s, "kg", n === undefined ? "" : String(n))}
                             />

@@ -195,7 +195,7 @@ function Settings() {
       </Section>
 
       <Section title="Träningsdagar">
-        <div className="-mx-1 grid grid-cols-7 gap-0.5">
+        <div className="-mx-3 grid grid-cols-7">
           {WEEKDAYS.map((d, i) => (
             <button
               key={d}
@@ -206,7 +206,7 @@ function Settings() {
                   days: p.days.includes(i) ? p.days.filter((x) => x !== i) : [...p.days, i].sort(),
                 })
               }
-              className="label-xs h-11 rounded-md border border-border text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
+              className="label-xs h-11 rounded-md border border-transparent text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
             >
               {d}
             </button>
