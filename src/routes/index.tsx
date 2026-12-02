@@ -1,3 +1,6 @@
+import { PageHeader } from "@/components/PageHeader";
+import { BodyToday } from "@/components/BodyToday";
+import { Meter } from "@/components/Meter";
 import { RecoveryMeals } from "@/components/RecoveryMeals";
 import { useTweenNumber } from "@/hooks/use-tween-number";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -5,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Droplets, Dumbbell, Plus, Play, ChevronRight } from "lucide-react";
 import { AppShell, PageLoading } from "@/components/AppShell";
 import { StartScreen } from "@/components/StartScreen";
+import { isPro } from "@/lib/tiers";
 import {
   dateKey,
   GLASS_ML,
@@ -14,6 +18,7 @@ import {
   sumMacros,
   update,
   useBalans,
+  type MacroTargets,
 } from "@/lib/balans";
 
 export const Route = createFileRoute("/")({
@@ -68,65 +73,23 @@ function Today() {
     }));
   const target = macroTargets(p, s.body.at(-1)?.weight);
   const eaten = sumMacros(meals);
-  const kcalLeft = Math.max(0, target.kcal - eaten.kcal);
-  const kcalPct = Math.min(100, Math.round((eaten.kcal / Math.max(1, target.kcal)) * 100));
   const waterL = (h.water * GLASS_ML) / 1000;
   const waterGoalL = (p.waterGoal * GLASS_ML) / 1000;
   const doneEx = workout?.exercises.filter((e) => e.done).length ?? 0;
   const finished = [...s.workouts]
     .reverse()
     .find((w) => w.date === today && w.status === "klart" && w.kind !== "vila");
-  const fmt = (n: number, d = 1) =>
-    n.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
+  // A glass is 0,25 l, so one decimal would round 0,75 up to 0,8.
+  const fmt = (n: number) =>
+    n.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
   return (
     <div className="space-y-4">
-      <header className="pt-4 pb-2">
-        <p className="label-xs telemetry">{prettyDate(today)}</p>
-        <h1 className="mt-2 text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em]">Idag</h1>
-      </header>
+      <PageHeader title="Idag" sub={prettyDate(today)} />
 
-      <section className="panel p-5" aria-label="Energi idag">
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="label-xs">Kvar idag</p>
-            <p className="telemetry mt-1 text-5xl font-semibold">
-              <AnimatedKcal value={kcalLeft} />
-              <span className="ml-1 text-base font-normal text-muted-foreground">kcal</span>
-            </p>
-          </div>
-          <p className="telemetry text-sm text-muted-foreground">{kcalPct}%</p>
-        </div>
-        <div className="mt-4 h-px w-full bg-border">
-          <div
-            className="h-px w-full origin-left bg-primary transition-transform duration-500"
-            style={{ transform: `scaleX(${kcalPct / 100})` }}
-          />
-        </div>
-        <dl className="mt-5 grid grid-cols-3 gap-4">
-          {(
-            [
-              ["Protein", eaten.protein, target.protein],
-              ["Kolhydrater", eaten.carbs, target.carbs],
-              ["Fett", eaten.fat, target.fat],
-            ] as const
-          ).map(([l, v, t]) => (
-            <div key={l}>
-              <dt className="label-xs">{l}</dt>
-              <dd className="telemetry mt-1 text-lg">
-                {v}
-                <span className="text-muted-foreground">/{t}g</span>
-              </dd>
-              <div className="mt-2 h-px bg-border">
-                <div
-                  className="h-px w-full origin-left bg-foreground/70 transition-transform duration-500"
-                  style={{ transform: `scaleX(${Math.min(1, v / Math.max(1, t))})` }}
-                />
-              </div>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <BodyToday workouts={s.workouts} today={today} pro={isPro(s)} />
+
+      <EnergyToday eaten={eaten} target={target} today={today} showKcal={!p.hideCalories} />
 
       <section className="panel p-5" aria-label="Dagens pass">
         <div className="flex items-center justify-between">
@@ -148,9 +111,13 @@ function Today() {
         <Link
           to="/traning"
           search={{ starta: workout?.id }}
-          className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-primary-foreground"
+          className={`mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg font-semibold ${
+            workout?.status === "klart"
+              ? "border border-border text-foreground"
+              : "bg-primary text-primary-foreground"
+          }`}
         >
-          {workout ? (
+          {workout?.status === "klart" ? null : workout ? (
             <Play className="h-4 w-4" aria-hidden />
           ) : (
             <Dumbbell className="h-4 w-4" aria-hidden />
@@ -172,12 +139,7 @@ function Today() {
             <span className="text-muted-foreground"> / {fmt(waterGoalL)} L</span>
           </p>
         </div>
-        <div className="mt-3 h-px bg-border">
-          <div
-            className="h-px w-full origin-left bg-chart-3"
-            style={{ transform: `scaleX(${Math.min(1, h.water / Math.max(1, p.waterGoal))})` }}
-          />
-        </div>
+        <Meter value={h.water / Math.max(1, p.waterGoal)} className="mt-3 h-1" color="bg-chart-3" />
         <div className="mt-4 grid grid-cols-3 gap-2">
           <button
             onClick={() => setWater(h.water - 1)}
@@ -218,8 +180,58 @@ function Today() {
   );
 }
 
-/** The calorie number counts to its new value when food is logged. */
-function AnimatedKcal({ value }: { value: number }) {
-  const shown = useTweenNumber(value);
-  return <>{shown.toLocaleString("sv-SE")}</>;
+/** Energy left today. The number and the bar count on from what was last shown, also after logging on another tab. */
+function EnergyToday({
+  eaten,
+  target,
+  today,
+  showKcal,
+}: {
+  eaten: MacroTargets;
+  target: MacroTargets;
+  today: string;
+  showKcal: boolean;
+}) {
+  const kcalLeft = Math.max(0, target.kcal - eaten.kcal);
+  const kcalPct = Math.min(100, Math.round((eaten.kcal / Math.max(1, target.kcal)) * 100));
+  const kcalShown = useTweenNumber(kcalLeft, `kcal-${today}`);
+  return (
+    <section className="panel p-5" aria-label={showKcal ? "Energi idag" : "Näring idag"}>
+      {showKcal ? (
+        <>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="label-xs">Kvar idag</p>
+              <p className="telemetry mt-1 text-5xl font-semibold">
+                {kcalShown.toLocaleString("sv-SE")}
+                <span className="ml-1 text-base font-normal text-muted-foreground">kcal</span>
+              </p>
+            </div>
+            <p className="telemetry text-sm text-muted-foreground">{kcalPct} %</p>
+          </div>
+          <Meter value={1 - kcalShown / Math.max(1, target.kcal)} className="mt-4 h-1.5" />
+        </>
+      ) : (
+        <p className="label-xs">Dagens näring</p>
+      )}
+      <dl className={`grid grid-cols-3 gap-4 ${showKcal ? "mt-5" : "mt-3"}`}>
+        {(
+          [
+            ["Protein", eaten.protein, target.protein],
+            ["Kolhydrater", eaten.carbs, target.carbs],
+            ["Fett", eaten.fat, target.fat],
+          ] as const
+        ).map(([l, v, t]) => (
+          <div key={l}>
+            <dt className="label-xs">{l}</dt>
+            <dd className="telemetry mt-1 text-lg">
+              {v}
+              <span className="text-muted-foreground">/{t} g</span>
+            </dd>
+            <Meter value={v / Math.max(1, t)} className="mt-2 h-1" color="bg-foreground/70" />
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
 }

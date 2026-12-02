@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/PageHeader";
+import { weekMonthLabel } from "@/lib/weekLabel";
 import { DecimalInput } from "@/components/DecimalInput";
 import { ProGate } from "@/components/Paywall";
 import { RecoveryMeals } from "@/components/RecoveryMeals";
@@ -167,18 +169,16 @@ function Training() {
   }
 
   return (
-    <div className="space-y-5">
-      <header className="flex items-end justify-between pt-4 pb-2">
-        <div>
-          <p className="label-xs telemetry">{prettyDate(today)}</p>
-          <h1 className="mt-2 text-[2rem] font-semibold leading-[1.05] tracking-[-0.03em]">
-            Träning
-          </h1>
-        </div>
-        <Button className="h-11 rounded-md px-4" onClick={() => setCreating(true)}>
-          <Plus /> Nytt pass
-        </Button>
-      </header>
+    <div className="space-y-4">
+      <PageHeader
+        title="Träning"
+        sub={prettyDate(today)}
+        action={
+          <Button className="h-11 rounded-md px-4" onClick={() => setCreating(true)}>
+            <Plus /> Nytt pass
+          </Button>
+        }
+      />
 
       <section className="panel p-4" aria-label="Veckan">
         <div className="mb-2 flex items-center justify-between">
@@ -194,10 +194,7 @@ function Training() {
             onClick={() => setMonthOpen(true)}
           >
             <CalendarDays className="h-4 w-4" />
-            {new Date(monday + "T12:00:00").toLocaleDateString("sv-SE", {
-              month: "long",
-              year: "numeric",
-            })}
+            {weekMonthLabel(monday, today)}
           </button>
           <button
             className="grid min-h-11 min-w-11 place-items-center rounded-md text-muted-foreground hover:bg-secondary"
@@ -353,12 +350,10 @@ function Training() {
             <li key={w.id} className="panel p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="label-xs telemetry">
-                    {w.date === today ? "Idag" : prettyDate(w.date)}
-                  </p>
-                  <h3 className="mt-1 text-xl font-semibold tracking-[-0.02em]">{w.title}</h3>
-                  <p className="telemetry mt-1 text-xs text-muted-foreground">
-                    {KIND_LABEL[w.kind]} · {w.durationMin} min · {w.exercises.length} moment
+                  <h3 className="text-xl font-semibold tracking-[-0.02em]">{w.title}</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {w.date === today ? "Idag" : prettyDate(w.date)} · {KIND_LABEL[w.kind]} ·{" "}
+                    {w.durationMin} min · {w.exercises.length} moment
                   </p>
                 </div>
                 {w.status === "klart" && (
@@ -839,12 +834,10 @@ function ActiveWorkout({
         <ArrowLeft className="h-4 w-4" /> Alla pass
       </button>
       <header className="panel p-5">
-        <p className="label-xs telemetry">
+        <h1 className="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em]">{w.title}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           {KIND_LABEL[w.kind]} · {w.durationMin} min
         </p>
-        <h1 className="mt-2 text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em]">
-          {w.title}
-        </h1>
         <div className="mt-4 flex items-baseline justify-between">
           <p className="telemetry text-3xl font-semibold">
             {done}

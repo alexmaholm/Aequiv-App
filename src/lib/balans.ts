@@ -1121,32 +1121,50 @@ export function nutritionFocusOf(p: Profile): NutritionFocus {
   );
 }
 /**
- * Per-focus targets. Protein follows common sports-nutrition guidance (about 1.4–2.2 g/kg):
- * muscle gain 2.0 g/kg, and a deficit uses 2.2 g/kg to protect lean mass. Energy and balance
- * keep 1.4 g/kg. Calorie adjustments: +250 kcal for a surplus, −300 kcal for a gentle deficit.
+ * Daily targets. Every number has a source, or is marked as an assumption. See REVIEW.md V5.
+ *
+ * Resting energy: Henry 2005 (the equations NNR 2023 uses), weight only, 30–60 years. The profile has
+ * no sex or age, so the men's and women's equations are averaged (assumption).
+ * Daily life: NNR 2023 gives 1.4 for a sedentary and 1.6 for a moderately active day. Training is
+ * added separately, so the middle value 1.5 is used (assumption).
+ * Training: 3.5 MET for strength work with 8–15 reps (2024 Adult Compendium, 02054), minus resting.
+ * Protein: 1.4–2.0 g/kg for people who train (ISSN 2017), with no further muscle gain above about
+ * 1.6 g/kg (Morton 2018). Capped at 30 % of energy, so high body weights do not get extreme targets.
+ * Surplus: 15 %, about 1,400–1,700 kJ for 70–90 kg, at the low end of the 1,500–2,000 kJ that Slater
+ * 2019 reports (the paper says the exact surplus is unknown). Deficit: 15 %, a gentle choice (assumption).
+ * Fat and carbohydrates are chosen to stay within NNR 2023, 25–40 % and 45–60 % of energy. The tests
+ * check that, and that no target falls below 1,200 kcal.
  */
 const FOCUS_RULES: Record<
   NutritionFocus,
-  { kcalAdj: number; proteinPerKg: number; fatShare: number }
+  { energy: number; proteinPerKg: number; fatShare: number }
 > = {
-  muskler: { kcalAdj: 250, proteinPerKg: 2.0, fatShare: 0.25 },
-  forma: { kcalAdj: -300, proteinPerKg: 2.2, fatShare: 0.3 },
-  energi: { kcalAdj: 0, proteinPerKg: 1.4, fatShare: 0.25 },
-  balans: { kcalAdj: 0, proteinPerKg: 1.4, fatShare: 0.3 },
+  muskler: { energy: 1.15, proteinPerKg: 1.8, fatShare: 0.27 },
+  forma: { energy: 0.85, proteinPerKg: 2, fatShare: 0.25 },
+  energi: { energy: 1, proteinPerKg: 1.4, fatShare: 0.29 },
+  balans: { energy: 1, proteinPerKg: 1.4, fatShare: 0.3 },
 };
-/** Lowest daily calorie target the app will set, so a deficit never goes below this floor. */
-const MIN_KCAL = 1500;
-/**
- * Daily targets from latest weight (default 70 kg), training days and nutrition focus.
- * Base need is about 31 kcal per kg body weight (a rough estimate; age, sex and activity are not
- * in the profile). Four or more training days add 150 kcal.
- */
+const KCAL_PER_MJ = 239;
+const DAILY_LIFE_PAL = 1.5;
+const TRAINING_NET_MET = 2.5;
+const MAX_PROTEIN_SHARE = 0.3;
+
+/** Estimated resting energy in kcal per day: the mean of Henry's equations for men and women. */
+export function restingKcal(weightKg: number): number {
+  const men = 0.0592 * weightKg + 2.48;
+  const women = 0.0407 * weightKg + 2.9;
+  return ((men + women) / 2) * KCAL_PER_MJ;
+}
+
+/** Daily targets from latest weight (default 70 kg), planned training and nutrition focus. */
 export function macroTargets(profile: Profile, weightKg?: number): MacroTargets {
   const w = weightKg && weightKg > 30 ? weightKg : 70;
   const rule = FOCUS_RULES[nutritionFocusOf(profile)];
-  const raw = w * 31 + (profile.days.length >= 4 ? 150 : 0) + rule.kcalAdj;
-  const kcal = Math.max(MIN_KCAL, Math.round(raw / 10) * 10);
-  const protein = Math.round(w * rule.proteinPerKg);
+  const trainingHours = (profile.days.length * profile.sessionMin) / 60;
+  const training = (TRAINING_NET_MET * w * trainingHours) / 7;
+  const need = restingKcal(w) * DAILY_LIFE_PAL + training;
+  const kcal = Math.round((need * rule.energy) / 10) * 10;
+  const protein = Math.round(Math.min(w * rule.proteinPerKg, (kcal * MAX_PROTEIN_SHARE) / 4));
   const fat = Math.round((kcal * rule.fatShare) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
   return { kcal, protein, carbs, fat };

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import type { PlateAnalysis } from "./photolog";
-import { PHOTO_COOLDOWN_MS, PHOTO_DAILY_LIMIT } from "./fairuse";
+import { checkAnswers, claimPhotoCall } from "./photoClaim";
 
 const itemSchema = z.object({
   name: z.string(),
@@ -41,6 +41,7 @@ export const analyzePlate = createServerFn({ method: "POST" })
       if (typeof input?.image !== "string" || !input.image.startsWith("data:image/"))
         throw new Error("Ogiltig bild");
       if (input.image.length > 8_000_000) throw new Error("Bilden är för stor");
+      checkAnswers(input.answers);
       return input;
     },
   )
@@ -52,35 +53,13 @@ export const analyzePlate = createServerFn({ method: "POST" })
       const { geminiModel } = await import("./gemini.server");
       const model = await geminiModel();
       if (!model) return { ok: false, error: "AI-analysen är inte konfigurerad." };
-      // Fair use is enforced on the server (REVIEW.md K1). Follow-up answers on the same photo
-      // do not count as a new analysis, so only a first request claims a slot.
-      if (!data.answers?.length) {
-        // The generated Database types do not list this function yet, so the call is typed here.
-        const client = context.supabase as unknown as {
-          rpc: (
-            fn: string,
-            args: Record<string, number>,
-          ) => Promise<{ data: unknown; error: { message: string } | null }>;
-        };
-        const { data: claim, error: claimError } = await client.rpc("claim_photo_analysis", {
-          p_limit: PHOTO_DAILY_LIMIT,
-          p_cooldown_seconds: Math.ceil(PHOTO_COOLDOWN_MS / 1000),
-        });
-        if (claimError || !claim) {
-          // Fail closed: without a confirmed claim, do not call the paid model.
-          console.error("claim_photo_analysis", claimError?.message);
-          return { ok: false, error: "Det går inte att kontrollera analysgränsen just nu." };
-        }
-        const status = claim as { ok: boolean; reason?: string; waitS?: number };
-        if (!status.ok) {
-          if (status.reason === "limit")
-            return { ok: false, error: "Du har använt dagens fotoanalyser. Försök igen i morgon." };
-          return {
-            ok: false,
-            error: `Vänta ${status.waitS ?? 15} sekunder innan nästa foto.`,
-          };
-        }
-      }
+      // Fair use is enforced on the server for every paid call, follow-ups included (REVIEW.md K1).
+      // The generated Database types do not list these functions yet, so the client is typed here.
+      const claim = await claimPhotoCall(
+        context.supabase as unknown as Parameters<typeof claimPhotoCall>[0],
+        Boolean(data.answers?.length),
+      );
+      if (!claim.ok) return claim;
 
       const { streamText, Output } = await import("ai");
       const extra = [

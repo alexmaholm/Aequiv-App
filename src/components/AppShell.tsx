@@ -1,7 +1,7 @@
 import { AequivLogo } from "@/components/AequivLogo";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Home, Utensils, Dumbbell, LineChart, User, Sparkles } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AiCoach } from "@/components/AiCoach";
 import { AppTour } from "@/components/AppTour";
 import { WelcomeAccount } from "@/components/WelcomeAccount";
@@ -15,22 +15,45 @@ const TABS = [
   { to: "/profil", label: "Profil", icon: User },
 ] as const;
 
+/** Tab the marker was on when the previous shell was shown. Only set in the browser. */
+let lastTab: number | undefined;
+
 export function AppShell({ children }: { children: ReactNode }) {
+  const path = useLocation({ select: (l) => l.pathname });
+  // Each route mounts its own shell, so the tab is fixed for this one and the marker starts where
+  // the previous shell left it.
+  const [tab] = useState(() => TABS.findIndex((t) => t.to === path));
+  const [entered] = useState(() => lastTab !== undefined);
+  const [marker, setMarker] = useState(() => lastTab ?? tab);
+  useEffect(() => {
+    lastTab = tab >= 0 ? tab : lastTab;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setMarker(tab));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [tab]);
   return (
     <div className="min-h-screen md:flex">
       <aside className="hidden md:flex md:w-60 md:flex-col md:gap-2 md:border-r md:bg-card md:p-5 md:sticky md:top-0 md:h-screen">
         <div className="mb-6 flex items-center gap-2 font-display text-xl font-semibold text-foreground">
-          <AequivLogo className="h-6 w-6 text-primary" /> Aequiv
+          <AequivLogo className="h-6 w-6" /> Aequiv
         </div>
-        <nav aria-label="Huvudmeny" className="flex flex-col gap-1">
+        <nav aria-label="Huvudmeny" className="relative flex flex-col gap-1">
+          <span
+            className="tab-pill inset-x-0 top-0 h-11 rounded-md"
+            data-on={tab >= 0}
+            style={{ translate: `0 calc(${Math.max(0, marker)} * 3rem)` }}
+            aria-hidden
+          />
           {TABS.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
               activeOptions={{ exact: true }}
-              className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-secondary data-[status=active]:text-foreground"
+              className="flex min-h-11 items-center gap-3 relative rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"
             >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden /> {label}
+              <Icon className="relative h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />{" "}
+              <span className="relative">{label}</span>
             </Link>
           ))}
         </nav>
@@ -40,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
       <header className="sticky top-0 z-30 flex items-center justify-between bg-background/85 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl md:hidden">
         <div className="flex items-center gap-2 font-display text-lg font-semibold text-foreground">
-          <AequivLogo className="h-5 w-5 text-primary" /> Aequiv
+          <AequivLogo className="h-5 w-5" /> Aequiv
         </div>
         <button
           type="button"
@@ -51,7 +74,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden />
         </button>
       </header>
-      <main className="mx-auto w-full max-w-3xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] md:px-8 md:pb-12">
+      <main
+        className={`mx-auto w-full max-w-3xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 md:px-8 md:pb-12 md:pt-[max(1.5rem,env(safe-area-inset-top))] ${entered ? "tab-enter" : ""}`}
+      >
         {children}
       </main>
       <AiCoach />
@@ -62,16 +87,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Huvudmeny"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
-        <ul className="mx-auto grid max-w-md grid-cols-5">
+        <ul className="relative mx-auto grid max-w-md grid-cols-5">
+          <li
+            className="tab-pill inset-y-0 left-0 w-1/5 px-1.5 py-1"
+            data-on={tab >= 0}
+            style={{ translate: `${Math.max(0, marker) * 100}% 0` }}
+            role="presentation"
+            aria-hidden
+          >
+            <span className="block h-full rounded-xl bg-secondary" />
+          </li>
           {TABS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link
                 to={to}
                 activeOptions={{ exact: true }}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:bg-secondary data-[status=active]:text-foreground"
+                className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />
-                {label}
+                <Icon className="relative h-[18px] w-[18px]" strokeWidth={1.5} aria-hidden />
+                <span className="relative">{label}</span>
               </Link>
             </li>
           ))}

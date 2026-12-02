@@ -44,7 +44,7 @@ export function StrengthProgress({ workouts }: { workouts: Workout[] }) {
         {names.map((n) => (
           <button
             key={n}
-            className="label-xs shrink-0 rounded-md border border-border px-3 py-1.5 aria-pressed:border-primary aria-pressed:text-primary"
+            className="label-xs min-h-11 shrink-0 rounded-md border border-border px-3 aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
             aria-pressed={n === name}
             onClick={() => setSel(n)}
           >
@@ -56,46 +56,60 @@ export function StrengthProgress({ workouts }: { workouts: Workout[] }) {
         <div className="py-3 pr-3">
           <p className="label-xs">Personbästa</p>
           <p className="telemetry mt-1 text-2xl font-semibold">
-            {max}
+            {max.toLocaleString("sv-SE")}
             <span className="ml-1 text-xs text-muted-foreground">kg</span>
           </p>
         </div>
         <div className="py-3 pl-3">
           <p className="label-xs">Sedan start</p>
           <p className={`telemetry mt-1 text-2xl font-semibold ${diff > 0 ? "text-primary" : ""}`}>
-            {diff > 0 ? `+${diff}` : diff}
-            <span className="ml-1 text-xs text-muted-foreground">kg</span>
+            {pts.length < 2 ? (
+              "–"
+            ) : (
+              <>
+                {`${diff > 0 ? "+" : ""}${diff.toLocaleString("sv-SE")}`}
+                <span className="ml-1 text-xs text-muted-foreground">kg</span>
+              </>
+            )}
           </p>
         </div>
       </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="mt-4 h-32 w-full"
-        role="img"
-        aria-label={`Styrkegraf för ${name}`}
-      >
-        <polyline
-          points={xy.map((p) => p.join(",")).join(" ")}
-          fill="none"
-          className="stroke-primary"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-        {xy.map(([x, y], i) => (
-          <circle
-            key={i}
-            cx={x}
-            cy={y}
-            r={pts[i]!.kg === max ? 4 : 2.5}
-            className={pts[i]!.kg === max ? "fill-primary" : "fill-background stroke-primary"}
-            strokeWidth="1.5"
-          />
-        ))}
-      </svg>
-      <div className="telemetry flex justify-between text-xs text-muted-foreground">
-        <span>{prettyDate(first.date)}</span>
-        <span>{prettyDate(last.date)}</span>
-      </div>
+      {pts.length < 2 ? (
+        <p className="mt-4 text-sm text-muted-foreground">
+          Logga övningen en gång till så ritas kurvan.
+        </p>
+      ) : (
+        <>
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            className="mt-4 h-32 w-full"
+            role="img"
+            aria-label={`Styrkegraf för ${name}`}
+          >
+            <polyline
+              points={xy.map((p) => p.join(",")).join(" ")}
+              fill="none"
+              className="stroke-primary"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+            {xy.map(([x, y], i) => (
+              <circle
+                key={i}
+                cx={x}
+                cy={y}
+                r={pts[i]!.kg === max ? 4 : 2.5}
+                className={pts[i]!.kg === max ? "fill-primary" : "fill-background stroke-primary"}
+                strokeWidth="1.5"
+              />
+            ))}
+          </svg>
+          <div className="telemetry flex justify-between text-xs text-muted-foreground">
+            <span>{prettyDate(first.date)}</span>
+            <span>{prettyDate(last.date)}</span>
+          </div>
+        </>
+      )}
     </section>
   );
 }

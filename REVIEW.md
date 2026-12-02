@@ -11,9 +11,11 @@ Granskad version: `main` efter PR #1–#6 (commit `7ac3fe0` och senare).
 | V2 Last-write-wins, fel ignoreras, ingen flush | **Delvis åtgärdat.** Fel loggas och görs om, flush vid `pagehide` och när sidan döljs. Samtidiga ändringar på två enheter är fortfarande last-write-wins. |
 | V4 Engelska felsidor | **Åtgärdat.** 404 och fel-sidan är på svenska. |
 | K1 AI-endpoints utan inloggning | **Åtgärdat.** Alla fyra AI-funktioner kräver inloggning på servern (`requireSupabaseAuth`). Klienten öppnar en inloggningsdialog i stället för att anropa AI. |
+| K1 Fotogräns på servern | **Åtgärdat i kod, kräver migrering.** Följdfrågor hoppade över gränsen, så påhittade svar gav obegränsade anrop. De räknas nu också (`claim_photo_followup`, högst två per foto). Kör `drizzle/migrations/0002_photo_followups.sql` **innan** koden deployas, annars nekas följdfrågor. Test: `src/test/photo-claim.test.ts`. |
+| Ny: textlogg och coach saknar daglig gräns på servern | **Öppet.** De kräver inloggning och begränsar textlängden, men inte antalet anrop per dag. |
 | V1 Inloggning ersätter lokal data | **Åtgärdat.** Vid inloggning sammanfogas lokal och molndata per id/datum i stället för att ersätta. Uppladdning sker villkorat på `updated_at`, så två enheter inte skriver över varandra. Känd begränsning: borttagningar återkommer om den andra enheten fortfarande har posten. |
 | Inloggning via Apple/Google | **Åtgärdat i kod.** Går nu via Supabases egen OAuth i stället för Lovables brygga. Providerna måste aktiveras i Supabase (Authentication → Providers). |
-| V5 Odokumenterade konstanter i `macroTargets` | **Åtgärdat.** Proteinmål per fokus är nu 2,0 g/kg (muskler) och 2,2 g/kg (forma). Kalorigolv på 1 500 kcal är inlagt. `31` och `150` är dokumenterade i koden som grova uppskattningar. Källan är okänd eftersom de kom från en tidig generering. Tester uppdaterade. |
+| V5 Odokumenterade konstanter i `macroTargets` | **Åtgärdat med källor.** Se V5 nedan. `31`, `150` och det tidigare golvet på 1 500 kcal är borttagna. Golvet gav 45 kg ett överskott i "forma". Test för fyra fokus och åtta vikter: `src/test/focus-targets.test.ts`. |
 | V6 Offline-kontroll i FridgeIdeas | Borttagen. Funktionen (kylskåpsidéer) är borttagen ur koden. |
 | Ny: "Nytt pass" kräver konto | Observation. Uppmaning om konto dyker upp när man vill starta ett pass. Produktbeslut. |
 
@@ -75,11 +77,14 @@ Allvarlighetsgrad: **kritiskt** = dataförlust, kostnad eller att appen inte gå
 - Fil: `src/routes/__root.tsx:112` (`errorComponent: ErrorComponent`).
 - Texten "This page didn't load / Try again / Go home" visas för användaren.
 
-**V5. Beräkningarna har konstanter som inte är dokumenterade.**
-- Fil: `src/lib/balans.ts:1125-1140` (`macroTargets`).
-- `w * 31` som basenergi, `+150 kcal` när användaren har minst 4 träningsdagar, och `FOCUS_RULES` (kcalAdj och protein per kg). Formlerna är rimliga, men källa och avsikt står inte i AGENTS.md, README eller roadmap.
-- Fråga: vad är `31` och varför `150` vid 4 träningsdagar?
-- Om `protein * 4 + fat * 9` är större än `kcal` klampas kolhydraterna till 0 (`balans.ts:1139`). Då stämmer inte summan av makron mot kaloritarget. Det händer för "forma" med låg kcal och hög vikt.
+**V5. Näringsmålen (`macroTargets` i `src/lib/balans.ts`). Åtgärdat.**
+- Vilobehov: Henry 2005, viktbaserad, medelvärde av män och kvinnor. Källa: [Public Health Nutrition](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/61A9EA486ABFA478FEF2FCE1E70D5BEE/S1368980005001394a.pdf/basal_metabolic_rate_studies_in_humans_measurement_and_development_of_new_equations.pdf).
+- Vardag: faktor 1,5, mellan NNR 2023:s 1,4 (stillasittande) och 1,6 (måttlig). Källa: [NNR 2023, energi](https://pmc.ncbi.nlm.nih.gov/articles/PMC10710868/) och [bilaga](https://pub.norden.org/nord2023-003/appendix.html).
+- Träning: 3,5 MET minus vila. Källa: [2024 Adult Compendium](https://pacompendium.com/conditioning-exercise/).
+- Protein: 1,4–2,0 g/kg. Källa: [ISSN 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153) och [Morton 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5867436/).
+- Överskott: 15 %, i nivå med 1 500 kJ per dag. Källa: [Slater 2019](https://www.frontiersin.org/articles/10.3389/fnut.2019.00131/full), som också säger att exakt överskott är okänt.
+- Fett 25–40 E% och kolhydrater 45–60 E%. Källa: [Livsmedelsverket](https://www.livsmedelsverket.se/livsmedel-och-innehall/naringsamne/energi-kalorier/). Proteinet ligger över NNR:s 10–20 E% i flera fall, eftersom målen gäller personer som tränar.
+- Antaganden utan källa: könsmedelvärdet, faktorn 1,5, underskottet på 15 % och taket på 30 E% protein. Ålder, kön och längd saknas i profilen. Läs igenom med dietist före lansering.
 
 **V6. Borttagen.** Kylskåpsidéer (`FridgeIdeas`) togs bort eftersom funktionen inte ska finnas kvar. Ingen sida använde den.
 
@@ -128,5 +133,4 @@ Förslagen är inte genomförda. Designdelen är delvis: jag kunde bara granska 
 ## 4. Frågor innan vi går vidare
 
 - **V1:** ska molndata alltid vinna vid inloggning, även när lokal data är nyare?
-- **V5:** vad är `31` och `150` i `macroTargets`? Vilken källa ligger bakom dem?
 - **K3:** `.env` togs bort lokalt av misstag. Får jag återställa den från git-historiken (`git show 7ac3fe0:.env > .env`)? Det ändrar en fil du har sagt att jag inte ska ändra utan att fråga.

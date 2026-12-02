@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { ProGate } from "@/components/Paywall";
 import { RecoveryMeals } from "@/components/RecoveryMeals";
 import { MacroSummary } from "@/components/MacroSummary";
@@ -108,6 +109,9 @@ function Mat() {
   const eaten = sumMacros(meals);
   const target = macroTargets(p, s.body.at(-1)?.weight);
   const isToday = date === dateKey();
+  const tip = (["protein", "carbs", "fat"] as const)
+    .map((k) => macroFeedback(k, eaten[k], target[k]))
+    .find(Boolean);
 
   const addMeal = (m: Omit<Meal, "id" | "date">) => {
     update((st) => ({ ...st, meals: [...st.meals, { ...m, id: uid(), date }] }));
@@ -139,13 +143,11 @@ function Mat() {
   };
 
   return (
-    <div className="space-y-5">
-      <header className="space-y-1">
-        <p className="label-xs text-muted-foreground">
-          Näring · {isToday ? "Idag" : prettyDate(date)}
-        </p>
-        <div className="flex items-end justify-between gap-3">
-          <h1 className="text-4xl font-semibold tracking-tight">Mat</h1>
+    <div className="space-y-4">
+      <PageHeader
+        title="Mat"
+        sub={isToday ? "Idag" : prettyDate(date)}
+        action={
           <div className="flex items-center gap-1">
             <button
               aria-label="Föregående dag"
@@ -163,8 +165,8 @@ function Mat() {
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <button
         onClick={() => {
@@ -176,18 +178,11 @@ function Mat() {
         <Plus className="h-5 w-5" /> Logga måltid
       </button>
 
-      <RecoveryMeals
-        profile={p}
-        workout={[...s.workouts]
-          .reverse()
-          .find((w) => w.date === date && w.status === "klart" && w.kind !== "vila")}
-        date={date}
-      />
       <section className="panel space-y-4 p-5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="-mt-2 flex items-center justify-between gap-3">
           <h2 className="label-xs text-muted-foreground">Dagens näring</h2>
           <button
-            className="flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground hover:bg-muted"
+            className="-mr-3 flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-muted-foreground hover:bg-muted"
             onClick={() =>
               update((st) =>
                 st.profile
@@ -200,21 +195,10 @@ function Mat() {
             {showKcal ? "Dölj kalorier" : "Visa kalorier"}
           </button>
         </div>
-        <p className="text-xs text-muted-foreground">
-          {NUTRITION_FOCUS.find((f) => f.value === nutritionFocusOf(p))?.label} · Vägledande
-          uppskattning, inte medicinsk rådgivning.
-        </p>
         <MacroSummary eaten={eaten} target={target} showKcal={showKcal} />
-        {(["protein", "carbs", "fat"] as const).map((k) => {
-          const t = macroFeedback(k, eaten[k], target[k]);
-          return t ? (
-            <p key={k} className="text-sm text-primary">
-              {t}
-            </p>
-          ) : null;
-        })}
-        <details className="group rounded-lg bg-muted px-4 py-2">
-          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between text-sm font-medium">
+        {tip && <p className="text-sm text-muted-foreground">{tip}</p>}
+        <details className="group border-t border-border pt-2">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-medium">
             Fler näringsämnen{" "}
             <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
           </summary>
@@ -245,70 +229,89 @@ function Mat() {
             );
           })()}
         </details>
+        <p className="text-xs text-muted-foreground">
+          {NUTRITION_FOCUS.find((f) => f.value === nutritionFocusOf(p))?.label} · Vägledande
+          uppskattning, inte medicinsk rådgivning.
+        </p>
       </section>
 
-      {MEAL_TYPES.map((t) => {
-        const list = meals.filter((m) => m.type === t);
-        return (
-          <section key={t} className="panel p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="label-xs text-muted-foreground">{MEAL_LABEL[t]}</h2>
-              <button
-                aria-label={`Lägg till ${MEAL_LABEL[t]}`}
-                onClick={() => {
-                  setType(t);
-                  setOpen(true);
-                }}
-                className="grid h-11 w-11 place-items-center rounded-md border border-border text-muted-foreground hover:bg-muted"
-              >
-                <Plus className="h-5 w-5" />
-              </button>
-            </div>
-            {list.length === 0 ? (
-              <p className="telemetry mt-2 text-xs text-muted-foreground">—</p>
-            ) : (
-              <ul className="mt-2 divide-y divide-border">
-                {list.map((m) => {
-                  const fav = s.favorites.some((f) => f.name === m.name);
-                  return (
-                    <li key={m.id} className="flex items-center gap-2 py-3">
-                      <div className="flex-1">
-                        <p className="font-medium">{m.name}</p>
-                        <p className="telemetry text-xs text-muted-foreground">
-                          {[
-                            m.amount,
-                            m.protein ? `${m.protein} g P` : "",
-                            m.carbs ? `${m.carbs} g K` : "",
-                            m.fat ? `${m.fat} g F` : "",
-                            showKcal && m.kcal ? `${m.kcal} kcal` : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                      <button
-                        aria-label={fav ? "Ta bort favorit" : "Spara som favorit"}
-                        aria-pressed={fav}
-                        onClick={() => toggleFav(m)}
-                        className="grid h-11 w-11 place-items-center rounded-md hover:bg-muted"
-                      >
-                        <Star className={`h-5 w-5 ${fav ? "fill-primary text-primary" : ""}`} />
-                      </button>
-                      <button
-                        aria-label={`Ta bort ${m.name}`}
-                        onClick={() => remove(m.id)}
-                        className="grid h-11 w-11 place-items-center rounded-md hover:bg-muted"
-                      >
-                        <Trash2 className="h-5 w-5" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-        );
-      })}
+      <div className="panel divide-y divide-border">
+        {MEAL_TYPES.map((t) => {
+          const list = meals.filter((m) => m.type === t);
+          return (
+            <section key={t} className="px-5 py-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-medium">
+                  {MEAL_LABEL[t]}
+                  {showKcal && list.length > 0 && (
+                    <span className="telemetry ml-2 font-normal text-muted-foreground">
+                      {sumMacros(list).kcal.toLocaleString("sv-SE")} kcal
+                    </span>
+                  )}
+                </h2>
+                <button
+                  aria-label={`Lägg till ${MEAL_LABEL[t]}`}
+                  onClick={() => {
+                    setType(t);
+                    setOpen(true);
+                  }}
+                  className="grid h-11 w-11 place-items-center rounded-md border border-border text-muted-foreground hover:bg-muted"
+                >
+                  <Plus className="h-5 w-5" />
+                </button>
+              </div>
+              {list.length > 0 && (
+                <ul className="mt-2 divide-y divide-border">
+                  {list.map((m) => {
+                    const fav = s.favorites.some((f) => f.name === m.name);
+                    return (
+                      <li key={m.id} className="flex items-center gap-2 py-3">
+                        <div className="flex-1">
+                          <p className="font-medium">{m.name}</p>
+                          <p className="telemetry text-xs text-muted-foreground">
+                            {[
+                              m.amount,
+                              m.protein ? `${m.protein} g P` : "",
+                              m.carbs ? `${m.carbs} g K` : "",
+                              m.fat ? `${m.fat} g F` : "",
+                              showKcal && m.kcal ? `${m.kcal} kcal` : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        </div>
+                        <button
+                          aria-label={fav ? "Ta bort favorit" : "Spara som favorit"}
+                          aria-pressed={fav}
+                          onClick={() => toggleFav(m)}
+                          className="grid h-11 w-11 place-items-center rounded-md hover:bg-muted"
+                        >
+                          <Star className={`h-5 w-5 ${fav ? "fill-primary text-primary" : ""}`} />
+                        </button>
+                        <button
+                          aria-label={`Ta bort ${m.name}`}
+                          onClick={() => remove(m.id)}
+                          className="grid h-11 w-11 place-items-center rounded-md hover:bg-muted"
+                        >
+                          <Trash2 className="h-5 w-5" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <RecoveryMeals
+        profile={p}
+        workout={[...s.workouts]
+          .reverse()
+          .find((w) => w.date === date && w.status === "klart" && w.kind !== "vila")}
+        date={date}
+      />
 
       <AddMealDialog
         open={open}

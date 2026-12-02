@@ -1,5 +1,6 @@
 import { DecimalInput } from "@/components/DecimalInput";
 import { Apple, Check, Flame, Leaf, Minus, Moon, Plus, Utensils, Droplets } from "lucide-react";
+import { Meter } from "@/components/Meter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { addDays, update, useBalans, type DayHabits } from "@/lib/balans";
@@ -36,7 +37,7 @@ export function DailyHabits({ date }: { date: string }) {
     {
       label: "Sömn",
       icon: Moon,
-      value: `${habits.sleepH ?? "–"}/${SLEEP_GOAL} timmar`,
+      value: `${habits.sleepH?.toLocaleString("sv-SE") ?? "–"}/${SLEEP_GOAL} timmar`,
       progress: parts.sleep,
     },
     {
@@ -69,7 +70,7 @@ export function DailyHabits({ date }: { date: string }) {
             ? "Över halvvägs. Fortsätt logga."
             : "Ny dag. Börja logga för att bygga dagens poäng."}
       </p>
-      <div className="flex items-center gap-3 rounded-md border border-border p-4">
+      <div className="flex items-center gap-3 border-t pt-4">
         <Flame className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="font-semibold">
@@ -93,28 +94,16 @@ export function DailyHabits({ date }: { date: string }) {
           <Leaf className="h-4 w-4" /> {habits.restDay ? "Vilodag" : "Vila idag"}
         </Button>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="divide-y divide-border border-y">
         {rows.map(({ label, icon: Icon, value, progress }) => (
-          <div key={label} className="rounded-md border border-border p-4">
+          <div key={label} className="py-4">
             <div className="flex items-center gap-2">
               <Icon className="h-4 w-4 text-muted-foreground" />
-              <h3 className="label-xs">{label}</h3>
-              {progress === 1 && <Check className="ml-auto h-4 w-4 text-primary" />}
+              <h3 className="text-sm font-medium">{label}</h3>
+              <p className="telemetry ml-auto text-sm">{value}</p>
+              {progress === 1 && <Check className="h-4 w-4 text-primary" aria-label="Klart" />}
             </div>
-            <p className="telemetry mt-2 text-sm">{value}</p>
-            <div
-              className="mt-3 h-px overflow-hidden bg-border"
-              role="progressbar"
-              aria-label={`${label}, vana`}
-              aria-valuenow={Math.round(progress * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="h-full w-full origin-left bg-primary motion-safe:transition-transform"
-                style={{ transform: `scaleX(${progress})` }}
-              />
-            </div>
+            <Meter value={progress} label={`${label}, vana`} className="mt-3 h-1" />
             {label === "Frukt & grönt" && (
               <div className="mt-3 flex items-center justify-between gap-2">
                 <Button
@@ -144,7 +133,7 @@ export function DailyHabits({ date }: { date: string }) {
                 <DecimalInput
                   aria-label="Sömn i natt, timmar"
                   placeholder="Timmar"
-                  className="h-10"
+                  className="h-11"
                   value={habits.sleepH}
                   onValue={(value) => {
                     if (value === undefined || value <= 24) setHabit({ sleepH: value });
