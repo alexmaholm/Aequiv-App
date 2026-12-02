@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { weekMonthLabel } from "@/lib/weekLabel";
 import { DecimalInput } from "@/components/DecimalInput";
 import { ProGate } from "@/components/Paywall";
+import { isPro } from "@/lib/tiers";
 import { RecoveryMeals } from "@/components/RecoveryMeals";
 import { ExercisePicker, useExerciseLibrary } from "@/components/ExercisePicker";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -18,10 +19,9 @@ import {
   Minus,
   X,
   Play,
-  ArrowLeft,
   Timer,
   Dumbbell,
-  Info,
+  PlayCircle,
   Bookmark,
   Trash2,
 } from "lucide-react";
@@ -140,6 +140,7 @@ function Training() {
   const upcoming = s.workouts
     .filter((w) => w.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date));
+  const nextIdx = upcoming.findIndex((w) => w.status !== "klart");
   const active = s.workouts.find((w) => w.id === activeId);
 
   const patch = (id: string, fn: (w: Workout) => Workout) =>
@@ -175,7 +176,11 @@ function Training() {
         title="Träning"
         sub={prettyDate(today)}
         action={
-          <Button className="h-11 rounded-md px-4" onClick={() => setCreating(true)}>
+          <Button
+            variant={nextIdx === -1 ? "default" : "outline"}
+            className="h-11 rounded-md px-4"
+            onClick={() => setCreating(true)}
+          >
             <Plus /> Nytt pass
           </Button>
         }
@@ -205,7 +210,7 @@ function Training() {
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center">
+        <div className="-mx-3 grid grid-cols-7 text-center">
           {week.map((d, i) => {
             const ws = s.workouts.filter((x) => x.date === d);
             const w = ws.find((x) => x.status === "klart") ?? ws[0];
@@ -347,7 +352,7 @@ function Training() {
         </div>
       ) : (
         <ul className="space-y-3">
-          {upcoming.map((w) => (
+          {upcoming.map((w, idx) => (
             <li key={w.id} className="panel p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -364,7 +369,12 @@ function Training() {
                 )}
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button className="h-11 rounded-md" onClick={() => setActiveId(w.id)}>
+                {/* One prominent action per screen: only the next session to do is lime. */}
+                <Button
+                  variant={idx === nextIdx ? "default" : "outline"}
+                  className="h-11 rounded-md"
+                  onClick={() => setActiveId(w.id)}
+                >
                   <Play /> {w.status === "klart" ? "Visa" : "Starta"}
                 </Button>
                 <Button variant="outline" className="h-11 rounded-md" onClick={() => setMoving(w)}>
@@ -648,7 +658,7 @@ function RestTimer({
         <button
           type="button"
           aria-label="Minska vila 15 sekunder"
-          className="telemetry h-9 rounded-md border border-border px-3 text-sm font-semibold"
+          className="telemetry h-11 shrink-0 rounded-md border border-border px-3 text-sm font-semibold"
           onClick={() => adjust(-REST_STEP)}
         >
           −15s
@@ -657,35 +667,33 @@ function RestTimer({
           <Button
             variant="outline"
             size="sm"
-            className="telemetry h-9 flex-1 rounded-md"
+            className="telemetry h-11 min-w-0 flex-1 rounded-md"
             onClick={() => start()}
             disabled={seconds <= 0}
           >
             <Timer className="h-4 w-4" /> {seconds > 0 ? `Vila ${fmt(seconds)}` : "Ingen vila"}
           </Button>
         ) : (
-          <span
-            className="flex h-9 flex-1 items-center justify-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-3 text-sm font-semibold text-primary telemetry"
-            role="timer"
-            aria-label="Vilotimer"
+          <button
+            type="button"
+            className="telemetry flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-3 text-sm font-semibold text-primary"
+            aria-label={`Vila ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} kvar. Tryck för att hoppa över`}
+            onClick={() => {
+              stop();
+              setLeft(null);
+            }}
           >
-            <Timer className="h-4 w-4" aria-hidden /> {Math.floor(left / 60)}:
-            {String(left % 60).padStart(2, "0")}
-            <button
-              className="text-xs underline"
-              onClick={() => {
-                stop();
-                setLeft(null);
-              }}
-            >
-              Hoppa över
-            </button>
-          </span>
+            <Timer className="h-4 w-4" aria-hidden />
+            <span role="timer">
+              {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+            </span>
+            <span className="font-medium opacity-80">· Hoppa över</span>
+          </button>
         )}
         <button
           type="button"
           aria-label="Öka vila 15 sekunder"
-          className="telemetry h-9 rounded-md border border-border px-3 text-sm font-semibold"
+          className="telemetry h-11 shrink-0 rounded-md border border-border px-3 text-sm font-semibold"
           onClick={() => adjust(REST_STEP)}
         >
           +15s
@@ -694,7 +702,7 @@ function RestTimer({
           type="button"
           aria-label="Välj vilotid"
           aria-expanded={menu}
-          className="grid h-9 w-9 place-items-center rounded-md border border-border"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border"
           onClick={() => setMenu((m) => !m)}
         >
           <Clock className="h-4 w-4" />
@@ -742,7 +750,9 @@ function ActiveWorkout({
   onBack: () => void;
   onPatch: (fn: (w: Workout) => Workout) => void;
 }) {
-  const all = useBalans()?.workouts ?? [];
+  const state = useBalans();
+  const all = state?.workouts ?? [];
+  const pro = state ? isPro(state) : false;
   const [feeling, setFeeling] = useState(w.feeling);
   const [note, setNote] = useState(w.note ?? "");
   const [picking, setPicking] = useState(w.exercises.length === 0 && w.status !== "klart");
@@ -824,16 +834,11 @@ function ActiveWorkout({
   };
   return (
     <div className="space-y-5">
-      {w.status !== "klart" && w.exercises.length > 0 && (
-        <ProGate title="Röstloggning">
-          <VoiceLog onCommand={voice} />
-        </ProGate>
-      )}
       <button
         onClick={onBack}
-        className="label-xs flex min-h-11 items-center gap-2 text-muted-foreground hover:text-foreground"
+        className="-ml-1 flex min-h-11 items-center gap-1 pr-3 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Alla pass
+        <ChevronLeft className="h-4 w-4" aria-hidden /> Alla pass
       </button>
       <header className="panel p-5">
         <h1 className="text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.03em]">{w.title}</h1>
@@ -856,6 +861,7 @@ function ActiveWorkout({
           />
         </div>
       </header>
+      {pro && w.status !== "klart" && w.exercises.length > 0 && <VoiceLog onCommand={voice} />}
       <ul className="space-y-3">
         {w.exercises.map((e, i) => {
           const prev = lastWeight(e.name, w.id, all);
@@ -863,6 +869,9 @@ function ActiveWorkout({
           const rows = setRows(e);
           const labels = setLabels(rows);
           const timed = !e.reps && !!e.timeSec;
+          // Bodyweight exercises show the weight column only once a weight has been entered.
+          const bodyweight = EXERCISES.find((x) => x.name === e.name)?.track === "reps";
+          const showKg = !timed && (!bodyweight || rows.some((r) => !!r.kg));
           return (
             <li key={i} className="panel p-4">
               <button
@@ -895,9 +904,10 @@ function ActiveWorkout({
               {EXERCISES.some((x) => x.name === e.name) && (
                 <button
                   onClick={() => setDemo(e.name)}
-                  className="mt-1 flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary"
+                  className="mt-2 flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-foreground transition-colors active:bg-muted"
                 >
-                  <Info className="h-4 w-4" /> Se hur övningen går till
+                  <PlayCircle className="h-4 w-4 text-muted-foreground" aria-hidden /> Se hur
+                  övningen går till
                 </button>
               )}
               <div className="mt-3 flex items-center justify-between">
@@ -906,7 +916,7 @@ function ActiveWorkout({
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-10 w-10 rounded-md"
+                    className="h-11 w-11 rounded-md"
                     aria-label="Ta bort set"
                     disabled={rows.length <= 1}
                     onClick={() => patchEx(i, (x) => changeSetCount(x, -1))}
@@ -922,7 +932,7 @@ function ActiveWorkout({
                   <Button
                     variant="outline"
                     size="icon"
-                    className="h-10 w-10 rounded-md"
+                    className="h-11 w-11 rounded-md"
                     aria-label="Lägg till set"
                     onClick={() => patchEx(i, (x) => changeSetCount(x, 1))}
                   >
@@ -930,15 +940,35 @@ function ActiveWorkout({
                   </Button>
                 </div>
               </div>
-              <ol className="mt-3 space-y-2">
+              {/* Column headings once, like a gym log, so every control in a row can be 44 px. */}
+              <div
+                className="mt-4 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
+                aria-hidden
+              >
+                <span className="w-11 shrink-0 text-center">Set</span>
+                <span className="min-w-11 flex-1 text-center">{timed ? "Sek" : "Reps"}</span>
+                {showKg && (
+                  <>
+                    <span className="w-11 shrink-0" />
+                    <span className="min-w-11 flex-[1.3] text-center">
+                      {isDumbbell(e.name) ? "kg/hantel" : "kg"}
+                    </span>
+                    <span className="w-11 shrink-0" />
+                  </>
+                )}
+                <span className="w-11 shrink-0 text-center">Klar</span>
+              </div>
+              <ol className="mt-1.5 space-y-2">
                 {rows.map((r, s) => {
                   const pt = prevSetText(prevRows?.[s]);
                   return (
                     <li key={s}>
                       {pt && (
-                        <p className="mb-0.5 pl-10 text-xs text-muted-foreground">Förra: {pt}</p>
+                        <p className="mb-0.5 pl-[50px] text-xs text-muted-foreground">
+                          Förra: {pt}
+                        </p>
                       )}
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <button
                           aria-label={`Set ${s + 1}: ${SET_TYPE_NAME[r.type ?? "normal"]}. Tryck för att byta typ`}
                           onClick={() =>
@@ -951,89 +981,67 @@ function ActiveWorkout({
                               ),
                             )
                           }
-                          className={`telemetry grid h-8 w-8 shrink-0 place-items-center rounded-md text-sm font-semibold transition-colors ${SET_TYPE_CLASS[r.type ?? "normal"]}`}
+                          className={`telemetry grid h-11 w-11 shrink-0 place-items-center rounded-md text-sm font-semibold transition-colors ${SET_TYPE_CLASS[r.type ?? "normal"]}`}
                         >
                           {labels[s]}
                         </button>
                         <Input
                           aria-label={`${timed ? "Sekunder" : "Reps"} set ${s + 1}`}
-                          type="number"
+                          type="text"
                           inputMode="numeric"
-                          min={0}
-                          className="telemetry h-10 w-16 rounded-md px-2 text-center"
+                          pattern="[0-9]*"
+                          className="telemetry h-11 min-w-11 flex-1 rounded-md px-1 text-center"
                           value={(timed ? r.timeSec : r.reps) ?? ""}
                           onChange={(ev) =>
-                            setRow(i, s, timed ? "timeSec" : "reps", ev.target.value)
+                            setRow(
+                              i,
+                              s,
+                              timed ? "timeSec" : "reps",
+                              ev.target.value.replace(/\D/g, ""),
+                            )
                           }
                         />
-                        <span className="text-xs text-muted-foreground">
-                          {timed ? "sek" : "reps"}
-                        </span>
-                        {!timed && (
+                        {showKg && (
                           <>
                             <button
                               aria-label={`Minska vikt set ${s + 1}`}
                               onClick={() =>
                                 setRow(i, s, "kg", String(Math.max(0, (r.kg ?? 0) - 2.5)))
                               }
-                              className="grid h-10 w-7 place-items-center rounded-md border border-border text-lg leading-none"
+                              className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors active:bg-muted"
                             >
-                              −
+                              <Minus className="h-4 w-4" aria-hidden />
                             </button>
                             <DecimalInput
-                              aria-label={`Vikt set ${s + 1}, kg`}
+                              aria-label={`Vikt set ${s + 1}, ${isDumbbell(e.name) ? "kg per hantel" : "kg"}`}
                               placeholder="–"
-                              className="telemetry h-10 w-14 rounded-md px-1 text-center"
+                              className="telemetry h-11 min-w-11 flex-[1.3] rounded-md px-1 text-center"
                               value={r.kg}
                               onValue={(n) => setRow(i, s, "kg", n === undefined ? "" : String(n))}
                             />
                             <button
                               aria-label={`Öka vikt set ${s + 1}`}
                               onClick={() => setRow(i, s, "kg", String((r.kg ?? 0) + 2.5))}
-                              className="grid h-10 w-7 place-items-center rounded-md border border-border text-lg leading-none"
+                              className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors active:bg-muted"
                             >
-                              +
+                              <Plus className="h-4 w-4" aria-hidden />
                             </button>
-                            <span className="text-xs leading-tight text-muted-foreground">
-                              {isDumbbell(e.name) ? (
-                                <>
-                                  kg/hantel
-                                  {r.kg ? (
-                                    <>
-                                      <br />= {totalLoadKg(e.name, r.kg)} kg
-                                    </>
-                                  ) : null}
-                                </>
-                              ) : (
-                                "kg"
-                              )}
-                            </span>
                           </>
                         )}
                         <button
                           aria-label={`Set ${s + 1} klart`}
                           aria-pressed={r.done}
                           onClick={() => toggleSet(i, s)}
-                          className={`ml-auto grid h-10 w-10 place-items-center rounded-md border ${r.done ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
+                          className={`grid h-11 w-11 shrink-0 place-items-center rounded-md border transition-colors ${r.done ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
                         >
-                          <Check className="h-4 w-4" />
-                        </button>
-                        <button
-                          aria-label={`Ta bort set ${s + 1}`}
-                          disabled={rows.length <= 1}
-                          onClick={() =>
-                            patchEx(i, (x) =>
-                              withRows(
-                                x,
-                                setRows(x).filter((_, k) => k !== s),
-                              ),
-                            )
-                          }
-                          className="grid h-10 w-8 place-items-center text-muted-foreground disabled:opacity-30"
-                        >
-                          <X className="h-4 w-4" />
+                          <Check className="h-5 w-5" aria-hidden />
                         </button>
                       </div>
+                      {showKg && isDumbbell(e.name) && r.kg ? (
+                        <p className="mt-0.5 pl-[50px] text-xs text-muted-foreground">
+                          {totalLoadKg(e.name, r.kg)} kg totalt
+                        </p>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -1052,6 +1060,11 @@ function ActiveWorkout({
       <Button variant="outline" className="h-12 w-full rounded-md" onClick={() => setPicking(true)}>
         <Plus /> Lägg till övning
       </Button>
+      {!pro && w.status !== "klart" && w.exercises.length > 0 && (
+        <ProGate title="Röstloggning">
+          <VoiceLog onCommand={voice} />
+        </ProGate>
+      )}
       <Button
         variant="ghost"
         className="h-11 w-full rounded-md"
@@ -1151,8 +1164,9 @@ function MinutesInput({ value, onChange }: { value: number; onChange: (m: number
       </Button>
       <Input
         aria-label="Tid i minuter"
-        type="number"
+        type="text"
         inputMode="numeric"
+        pattern="[0-9]*"
         min={1}
         max={600}
         className="h-11 w-20 text-center text-lg font-semibold"

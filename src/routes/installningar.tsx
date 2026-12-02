@@ -30,6 +30,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyAccount } from "@/lib/account.functions";
 import { BackLink } from "@/components/BackLink";
+import { Stepper } from "@/components/Stepper";
 import { exportFilename, exportPayload } from "@/lib/export";
 
 async function exportData() {
@@ -194,7 +195,7 @@ function Settings() {
       </Section>
 
       <Section title="Träningsdagar">
-        <div className="grid grid-cols-7 gap-1">
+        <div className="-mx-3 grid grid-cols-7">
           {WEEKDAYS.map((d, i) => (
             <button
               key={d}
@@ -205,45 +206,42 @@ function Settings() {
                   days: p.days.includes(i) ? p.days.filter((x) => x !== i) : [...p.days, i].sort(),
                 })
               }
-              className="label-xs h-11 rounded-md border border-border text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
+              className="label-xs h-11 rounded-md border border-transparent text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
             >
               {d}
             </button>
           ))}
         </div>
-        <label className="flex items-center justify-between gap-3 text-sm">
-          Passlängd (minuter)
-          <Input
-            type="number"
+        <div className="flex min-h-11 items-center justify-between gap-3 text-sm">
+          Passlängd
+          <Stepper
+            label="Passlängd"
+            value={p.sessionMin}
             min={10}
             max={120}
-            className="h-11 w-24 rounded-md telemetry text-right"
-            value={p.sessionMin}
-            onChange={(e) =>
-              set({ sessionMin: Math.min(120, Math.max(10, Number(e.target.value) || 30)) })
-            }
+            step={5}
+            unit="min"
+            onChange={(v) => set({ sessionMin: v })}
           />
-        </label>
+        </div>
       </Section>
 
       <Section title="Upplevelse">
-        <label className="flex items-center justify-between gap-3 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm">
           Dölj kalorier
           <Switch checked={p.hideCalories} onCheckedChange={(v) => set({ hideCalories: v })} />
         </label>
-        <label className="flex items-center justify-between gap-3 text-sm">
-          Vattenmål (glas/dag)
-          <Input
-            type="number"
+        <div className="flex min-h-11 items-center justify-between gap-3 text-sm">
+          Vattenmål per dag
+          <Stepper
+            label="Vattenmål"
+            value={p.waterGoal}
             min={1}
             max={20}
-            className="h-11 w-24 rounded-md telemetry text-right"
-            value={p.waterGoal}
-            onChange={(e) =>
-              set({ waterGoal: Math.min(20, Math.max(1, Number(e.target.value) || 1)) })
-            }
+            unit="glas"
+            onChange={(v) => set({ waterGoal: v })}
           />
-        </label>
+        </div>
       </Section>
 
       {/* Shown only where the native health plugin is installed, so no switch promises a sync that cannot happen. */}

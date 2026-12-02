@@ -200,7 +200,7 @@ export function ExercisePicker({
               <Button
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 shrink-0"
+                className="h-11 w-11 shrink-0"
                 aria-label={`Info om ${e.name}`}
                 onClick={() => setDetail(e)}
               >

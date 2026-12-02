@@ -75,7 +75,7 @@ export function TechniqueCoach({ ex: start }: { ex: ExercisePreset }) {
               <button
                 key={s.id}
                 onClick={() => setEx(s)}
-                className="min-h-10 rounded-md border border-border px-3 text-sm"
+                className="min-h-11 rounded-md border border-border px-3 text-sm"
               >
                 {s.name}
               </button>

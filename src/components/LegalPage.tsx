@@ -12,7 +12,7 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto max-w-xl space-y-6 px-5 pb-16 pt-6">
+    <main className="mx-auto max-w-xl space-y-6 px-5 pb-[calc(env(safe-area-inset-bottom)+4rem)] pt-[calc(env(safe-area-inset-top)+1.5rem)]">
       <BackLink
         to="/installningar"
         className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground"

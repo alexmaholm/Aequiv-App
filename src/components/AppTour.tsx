@@ -7,30 +7,32 @@ import { ScanLine, Mic, Activity, Cpu } from "lucide-react";
 const SLIDES = [
   {
     icon: ScanLine,
-    title: "Optisk makroanalys",
-    text: "Fota, skanna streckkod eller skriv. AI:n beräknar makron på sekunder.",
+    title: "Logga mat på sekunder",
+    text: "Fota tallriken, skanna en streckkod eller skriv vad du åt. Du ser makron direkt.",
   },
   {
     icon: Mic,
-    title: "Handsfree set-telemetri",
-    text: "Säg set, reps och vikt. Progressionen mot förra passet visas direkt.",
+    title: "Logga passet med rösten",
+    text: "Säg vikt, reps och set medan du tränar. Du ser direkt hur det gick förra gången.",
   },
   {
     icon: Activity,
-    title: "Programmerad återhämtning",
-    text: "Vilodagar är en del av systemet och bryter aldrig din rad.",
+    title: "Vila räknas",
+    text: "Vilodagar ingår i planen och bryter aldrig din rad.",
   },
   {
     icon: Cpu,
-    title: "Kontextmedveten AI-coach",
-    text: "Fråga vad som helst. Svaren kalibreras mot ditt fokus, din kost och din dag.",
+    title: "Fråga coachen",
+    text: "Coachen svarar utifrån ditt mål, din mat och din dag.",
   },
 ];
 
 export function AppTour() {
   const s = useBalans();
   const [i, setI] = useState(0);
-  const open = !!s?.profile && !s.profile.tourSeen;
+  // Only when someone asks for it (Profil → Visa introduktion sets tourSeen to false). The start
+  // screen already introduces the app, so first launch goes straight to Hem.
+  const open = s?.profile?.tourSeen === false;
   const done = () => {
     setI(0);
     update((st) => (st.profile ? { ...st, profile: { ...st.profile, tourSeen: true } } : st));
