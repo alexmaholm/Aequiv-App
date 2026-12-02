@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- drawing helpers shared by the figures, not a component module */
 /**
  * Shared drawing kit for the exercise figures (side view and front view): geometry along a bone,
  * the light, the clay colours, hands, and how a body mass and a glowing muscle are drawn.
