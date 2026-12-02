@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { claimAiCall } from "./aiClaim";
 import { round1 } from "@/lib/utils";
 
 const schema = z.object({
@@ -31,10 +32,17 @@ export const estimateText = createServerFn({ method: "POST" })
   .handler(
     async ({
       data,
+      context,
     }): Promise<{ ok: true; result: TextEstimate } | { ok: false; error: string }> => {
       const { geminiModel } = await import("./gemini.server");
       const model = await geminiModel();
       if (!model) return { ok: false, error: "AI-beräkningen är inte konfigurerad." };
+      // Counted on the server per user and day, so the paid model cannot be called without limit.
+      const claim = await claimAiCall(
+        context.supabase as unknown as Parameters<typeof claimAiCall>[0],
+        "text",
+      );
+      if (!claim.ok) return claim;
       const { streamText, Output } = await import("ai");
       try {
         const result = streamText({
