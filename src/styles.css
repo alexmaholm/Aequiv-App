@@ -275,6 +275,16 @@ input[type="number"] {
   appearance: textfield;
 }
 
+/* Markering och markör i appens egen färg, inte webbläsarens blå. */
+::selection {
+  background-color: color-mix(in oklab, var(--primary) 35%, transparent);
+  color: var(--foreground);
+}
+input,
+textarea {
+  caret-color: var(--primary);
+}
+
 /* Inga grå blinkningar vid tryck: knapparna har egna tryck-lägen. */
 html {
   -webkit-tap-highlight-color: transparent;

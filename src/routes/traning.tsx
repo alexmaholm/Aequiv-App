@@ -210,7 +210,7 @@ function Training() {
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
-        <div className="-mx-3 grid grid-cols-7 text-center">
+        <div className="-mx-4 grid grid-cols-7 text-center">
           {week.map((d, i) => {
             const ws = s.workouts.filter((x) => x.date === d);
             const w = ws.find((x) => x.status === "klart") ?? ws[0];
@@ -653,12 +653,12 @@ function RestTimer({
     if (left !== null) setLeft((v) => (v === null ? v : Math.max(1, v + d)));
   };
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2">
+    <div className="@container space-y-2">
+      <div className="grid grid-cols-3 gap-2 @min-[18rem]:grid-cols-[auto_minmax(0,1fr)_auto_auto]">
         <button
           type="button"
           aria-label="Minska vila 15 sekunder"
-          className="telemetry h-11 shrink-0 rounded-md border border-border px-3 text-sm font-semibold"
+          className="telemetry order-2 h-11 rounded-md border border-border px-3 text-sm font-semibold @min-[18rem]:order-none"
           onClick={() => adjust(-REST_STEP)}
         >
           −15s
@@ -667,7 +667,7 @@ function RestTimer({
           <Button
             variant="outline"
             size="sm"
-            className="telemetry h-11 min-w-0 flex-1 rounded-md"
+            className="telemetry order-1 col-span-3 h-11 min-w-0 rounded-md @min-[18rem]:order-none @min-[18rem]:col-span-1"
             onClick={() => start()}
             disabled={seconds <= 0}
           >
@@ -676,7 +676,7 @@ function RestTimer({
         ) : (
           <button
             type="button"
-            className="telemetry flex h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-3 text-sm font-semibold text-primary"
+            className="telemetry order-1 col-span-3 flex h-11 min-w-0 items-center justify-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-3 text-sm font-semibold text-primary @min-[18rem]:order-none @min-[18rem]:col-span-1"
             aria-label={`Vila ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} kvar. Tryck för att hoppa över`}
             onClick={() => {
               stop();
@@ -693,7 +693,7 @@ function RestTimer({
         <button
           type="button"
           aria-label="Öka vila 15 sekunder"
-          className="telemetry h-11 shrink-0 rounded-md border border-border px-3 text-sm font-semibold"
+          className="telemetry order-3 h-11 rounded-md border border-border px-3 text-sm font-semibold @min-[18rem]:order-none"
           onClick={() => adjust(REST_STEP)}
         >
           +15s
@@ -702,7 +702,7 @@ function RestTimer({
           type="button"
           aria-label="Välj vilotid"
           aria-expanded={menu}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-border"
+          className="order-4 grid h-11 place-items-center rounded-md border border-border @min-[18rem]:order-none @min-[18rem]:w-11"
           onClick={() => setMenu((m) => !m)}
         >
           <Clock className="h-4 w-4" />
@@ -873,7 +873,7 @@ function ActiveWorkout({
           const bodyweight = EXERCISES.find((x) => x.name === e.name)?.track === "reps";
           const showKg = !timed && (!bodyweight || rows.some((r) => !!r.kg));
           return (
-            <li key={i} className="panel p-4">
+            <li key={i} className="panel @container p-4">
               <button
                 onClick={() => toggle(i)}
                 aria-pressed={e.done}
@@ -942,19 +942,15 @@ function ActiveWorkout({
               </div>
               {/* Column headings once, like a gym log, so every control in a row can be 44 px. */}
               <div
-                className="mt-4 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
+                className="mt-4 flex items-center gap-1.5 text-[0.6875rem] font-medium text-muted-foreground"
                 aria-hidden
               >
                 <span className="w-11 shrink-0 text-center">Set</span>
-                <span className="min-w-11 flex-1 text-center">{timed ? "Sek" : "Reps"}</span>
+                <span className="w-0 min-w-11 flex-1 text-center">{timed ? "Sek" : "Reps"}</span>
                 {showKg && (
-                  <>
-                    <span className="w-11 shrink-0" />
-                    <span className="min-w-11 flex-[1.3] text-center">
-                      {isDumbbell(e.name) ? "kg/hantel" : "kg"}
-                    </span>
-                    <span className="w-11 shrink-0" />
-                  </>
+                  <span className="hidden w-0 min-w-[9rem] flex-[1.3] text-center @min-[18.375rem]:block">
+                    {isDumbbell(e.name) ? "kg/hantel" : "kg"}
+                  </span>
                 )}
                 <span className="w-11 shrink-0 text-center">Klar</span>
               </div>
@@ -964,11 +960,13 @@ function ActiveWorkout({
                   return (
                     <li key={s}>
                       {pt && (
-                        <p className="mb-0.5 pl-[50px] text-xs text-muted-foreground">
+                        <p className="mb-0.5 pl-[3.125rem] text-xs text-muted-foreground">
                           Förra: {pt}
                         </p>
                       )}
-                      <div className="flex items-center gap-1.5">
+                      {/* One line when the card is wide enough; at large text sizes the weight goes
+                          on its own line under the reps. */}
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <button
                           aria-label={`Set ${s + 1}: ${SET_TYPE_NAME[r.type ?? "normal"]}. Tryck för att byta typ`}
                           onClick={() =>
@@ -990,7 +988,7 @@ function ActiveWorkout({
                           type="text"
                           inputMode="numeric"
                           pattern="[0-9]*"
-                          className="telemetry h-11 min-w-11 flex-1 rounded-md px-1 text-center"
+                          className="telemetry h-11 w-0 min-w-11 flex-1 rounded-md px-1 text-center"
                           value={(timed ? r.timeSec : r.reps) ?? ""}
                           onChange={(ev) =>
                             setRow(
@@ -1002,7 +1000,13 @@ function ActiveWorkout({
                           }
                         />
                         {showKg && (
-                          <>
+                          <div className="order-last flex min-w-0 basis-full items-center gap-1.5 @min-[18.375rem]:order-none @min-[18.375rem]:w-0 @min-[18.375rem]:min-w-[9rem] @min-[18.375rem]:flex-[1.3] @min-[18.375rem]:basis-auto">
+                            <span
+                              className="w-11 shrink-0 text-center text-[0.6875rem] font-medium text-muted-foreground @min-[18.375rem]:hidden"
+                              aria-hidden
+                            >
+                              {isDumbbell(e.name) ? "kg/h" : "kg"}
+                            </span>
                             <button
                               aria-label={`Minska vikt set ${s + 1}`}
                               onClick={() =>
@@ -1015,7 +1019,7 @@ function ActiveWorkout({
                             <DecimalInput
                               aria-label={`Vikt set ${s + 1}, ${isDumbbell(e.name) ? "kg per hantel" : "kg"}`}
                               placeholder="–"
-                              className="telemetry h-11 min-w-11 flex-[1.3] rounded-md px-1 text-center"
+                              className="telemetry h-11 w-0 min-w-11 flex-1 rounded-md px-1 text-center"
                               value={r.kg}
                               onValue={(n) => setRow(i, s, "kg", n === undefined ? "" : String(n))}
                             />
@@ -1026,7 +1030,7 @@ function ActiveWorkout({
                             >
                               <Plus className="h-4 w-4" aria-hidden />
                             </button>
-                          </>
+                          </div>
                         )}
                         <button
                           aria-label={`Set ${s + 1} klart`}
@@ -1038,7 +1042,7 @@ function ActiveWorkout({
                         </button>
                       </div>
                       {showKg && isDumbbell(e.name) && r.kg ? (
-                        <p className="mt-0.5 pl-[50px] text-xs text-muted-foreground">
+                        <p className="mt-0.5 pl-[3.125rem] text-xs text-muted-foreground">
                           {totalLoadKg(e.name, r.kg)} kg totalt
                         </p>
                       ) : null}
