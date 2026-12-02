@@ -1,3 +1,4 @@
+import { haptic } from "@/lib/haptics";
 import { PageHeader } from "@/components/PageHeader";
 import { BodyToday } from "@/components/BodyToday";
 import { Meter } from "@/components/Meter";
@@ -66,11 +67,13 @@ function Today() {
   const meals = s.meals.filter((m) => m.date === today);
   const workout = s.workouts.find((w) => w.date === today);
   const h = s.habits[today] ?? { water: 0 };
-  const setWater = (water: number) =>
+  const setWater = (water: number) => {
+    void haptic("light");
     update((st) => ({
       ...st,
       habits: { ...st.habits, [today]: { ...h, water: Math.max(0, water) } },
     }));
+  };
   const target = macroTargets(p, s.body.at(-1)?.weight);
   const eaten = sumMacros(meals);
   const waterL = (h.water * GLASS_ML) / 1000;

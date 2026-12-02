@@ -1,3 +1,4 @@
+import { haptic } from "@/lib/haptics";
 import { PageHeader } from "@/components/PageHeader";
 import { ProGate } from "@/components/Paywall";
 import { RecoveryMeals } from "@/components/RecoveryMeals";
@@ -116,6 +117,7 @@ function Mat() {
   const addMeal = (m: Omit<Meal, "id" | "date">) => {
     update((st) => ({ ...st, meals: [...st.meals, { ...m, id: uid(), date }] }));
     toast.success(`${m.name} tillagd i ${MEAL_LABEL[m.type].toLowerCase()}`);
+    void haptic("success");
   };
   const remove = (id: string) =>
     update((st) => ({ ...st, meals: st.meals.filter((m) => m.id !== id) }));

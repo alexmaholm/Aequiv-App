@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/PageHeader";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AppShell, NeedsOnboarding, PageLoading } from "@/components/AppShell";
 import { DietaryPreferences } from "@/components/DietaryPreferences";
@@ -113,6 +113,8 @@ function Settings() {
   const set = (patch: Partial<Profile>) =>
     update((st) => (st.profile ? { ...st, profile: { ...st.profile, ...patch } } : st));
   const focus = nutritionFocusOf(p);
+  const [healthReady, setHealthReady] = useState(false);
+  useEffect(() => setHealthReady(isNativeHealthAvailable()), []);
 
   return (
     <div className="space-y-5">
@@ -243,36 +245,40 @@ function Settings() {
         </label>
       </Section>
 
-      <Section title="Hälso-synk">
-        <p className="text-sm text-muted-foreground">
-          Synka med {healthSourceName()} så hamnar förbränning, steg och vikt automatiskt i Aequiv.
-        </p>
-        {(
-          [
-            ["calories", "Aktiva kalorier"],
-            ["steps", "Steg"],
-            ["weight", "Kroppsvikt"],
-          ] as const
-        ).map(([k, label]) => {
-          const hs = p.healthSync ?? { calories: false, steps: false, weight: false };
-          return (
-            <label key={k} className="flex min-h-11 items-center justify-between gap-3 text-sm">
-              {label}
-              <Switch
-                checked={hs[k]}
-                onCheckedChange={(v) => {
-                  if (v && !isNativeHealthAvailable())
-                    toast(
-                      `Synken med ${healthSourceName()} aktiveras i mobilappen – ditt val är sparat.`,
-                    );
-                  set({ healthSync: { ...hs, [k]: v } });
-                }}
-              />
-            </label>
-          );
-        })}
-        <HealthToday prefs={p.healthSync ?? { calories: false, steps: false, weight: false }} />
-      </Section>
+      {/* Shown only where the native health plugin is installed, so no switch promises a sync that cannot happen. */}
+      {healthReady && (
+        <Section title="Hälso-synk">
+          <p className="text-sm text-muted-foreground">
+            Synka med {healthSourceName()} så hamnar förbränning, steg och vikt automatiskt i
+            Aequiv.
+          </p>
+          {(
+            [
+              ["calories", "Aktiva kalorier"],
+              ["steps", "Steg"],
+              ["weight", "Kroppsvikt"],
+            ] as const
+          ).map(([k, label]) => {
+            const hs = p.healthSync ?? { calories: false, steps: false, weight: false };
+            return (
+              <label key={k} className="flex min-h-11 items-center justify-between gap-3 text-sm">
+                {label}
+                <Switch
+                  checked={hs[k]}
+                  onCheckedChange={(v) => {
+                    if (v && !isNativeHealthAvailable())
+                      toast(
+                        `Synken med ${healthSourceName()} aktiveras i mobilappen – ditt val är sparat.`,
+                      );
+                    set({ healthSync: { ...hs, [k]: v } });
+                  }}
+                />
+              </label>
+            );
+          })}
+          <HealthToday prefs={p.healthSync ?? { calories: false, steps: false, weight: false }} />
+        </Section>
+      )}
 
       <Section title="Konto">
         <AccountCard />

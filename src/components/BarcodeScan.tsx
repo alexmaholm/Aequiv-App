@@ -1,3 +1,4 @@
+import { haptic } from "@/lib/haptics";
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Minus, Plus, ScanBarcode } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ export function BarcodeScan({
     const hit = (code: string) => {
       if (done) return;
       done = true;
-      navigator.vibrate?.(40);
+      void haptic("success");
       void find(code);
     };
     try {

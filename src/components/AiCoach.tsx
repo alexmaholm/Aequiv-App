@@ -1,3 +1,4 @@
+import { haptic } from "@/lib/haptics";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Sparkles, Send, Loader2, Check, Plus, Mic } from "lucide-react";
@@ -161,7 +162,7 @@ function useDictation(onText: (t: string) => void) {
     try {
       r.start();
       setOn(true);
-      navigator.vibrate?.(20);
+      void haptic("light");
     } catch {
       rec.current = null;
     }

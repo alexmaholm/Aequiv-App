@@ -1,3 +1,4 @@
+import { haptic } from "@/lib/haptics";
 import { useEffect, useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import { toast } from "sonner";
@@ -43,7 +44,7 @@ export function VoiceLog({ onCommand }: { onCommand: (c: VoiceCommand) => string
     handled.current.add(key);
     const msg = cb.current(cmd);
     if (msg) toast.success(msg);
-    navigator.vibrate?.(30);
+    void haptic("medium");
     return true;
   };
 
