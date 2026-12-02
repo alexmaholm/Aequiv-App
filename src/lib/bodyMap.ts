@@ -47,6 +47,8 @@ export const TONE = {
   redo: { fill: "fill-primary", dot: "bg-primary" },
   snart: { fill: "fill-amber", dot: "bg-amber" },
   vila: { fill: "fill-coral", dot: "bg-coral" },
+  /** What today's session trains (Hem). The foreground colour, so lime keeps meaning "ready". */
+  mål: { fill: "fill-foreground", dot: "bg-foreground" },
 } as const;
 export type Tone = keyof typeof TONE;
 

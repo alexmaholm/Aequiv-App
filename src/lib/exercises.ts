@@ -4323,6 +4323,37 @@ export function searchExercises(
   );
 }
 
+/** Muskelgrupperna som figuren ritar, uppifrån och ned. */
+export const BODY_REGIONS: Muscle[] = ["axlar", "bröst", "rygg", "armar", "bål", "rumpa", "ben"];
+
+/**
+ * Muskelgrupper som ett pass tränar, för figuren på Hem. Helkropp lyser upp hela kroppen,
+ * kondition benen. Övningar utanför övningsbanken räknas inte.
+ */
+export function targetMuscles(exercises: { name: string }[]): Muscle[] {
+  const out = new Set<Muscle>();
+  const add = (m: Muscle | undefined) => {
+    if (!m) return;
+    if (m === "helkropp") BODY_REGIONS.forEach((r) => out.add(r));
+    else if (m === "kondition") out.add("ben");
+    else out.add(m);
+  };
+  for (const e of exercises) {
+    const preset = EXERCISES.find((x) => x.name === e.name);
+    add(preset?.muscle);
+    add(preset?.secondary);
+  }
+  return BODY_REGIONS.filter((m) => out.has(m));
+}
+
+/** "bröst, bål och ben" */
+export function muscleSentence(muscles: Muscle[]): string {
+  const names = muscles.map((m) =>
+    (MUSCLES.find((x) => x.value === m)?.label ?? m).toLocaleLowerCase("sv-SE"),
+  );
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} och ${names.at(-1)}` : names.join("");
+}
+
 /** Dagar sedan en muskelgrupp senast tränades (baserat på klara pass). undefined = aldrig. */
 export function muscleRecovery(
   workouts: Workout[],
