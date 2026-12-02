@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { AiCoach } from "@/components/AiCoach";
 import { AppTour } from "@/components/AppTour";
 import { WelcomeAccount } from "@/components/WelcomeAccount";
+import { NATIVE_BUILD } from "@/lib/nativeBuild";
 import { AccountGate } from "@/components/AccountGate";
 
 const TABS = [
@@ -49,6 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               key={to}
               to={to}
+              replace={NATIVE_BUILD}
               activeOptions={{ exact: true }}
               className="flex min-h-11 items-center gap-3 relative rounded-md px-3 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"
             >
@@ -101,6 +103,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <li key={to}>
               <Link
                 to={to}
+                replace={NATIVE_BUILD}
                 activeOptions={{ exact: true }}
                 className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"
               >
@@ -136,6 +139,7 @@ export function NeedsOnboarding() {
       </p>
       <Link
         to="/"
+        replace={NATIVE_BUILD}
         className="mt-6 inline-flex min-h-12 items-center rounded-md bg-primary px-6 font-semibold text-primary-foreground"
       >
         Kom igång

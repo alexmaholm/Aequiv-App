@@ -15,6 +15,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { NATIVE_BUILD as nativeBuild } from "../lib/nativeBuild";
 
 function NotFoundComponent() {
   return (
@@ -75,9 +76,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     </div>
   );
 }
-
-/** The iOS and Android build (npm run build:native). */
-const nativeBuild = import.meta.env["VITE_NATIVE_BUILD"] === "1";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -144,11 +142,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
   useEffect(() => {
     void import("@/lib/cloudsync").then((m) => m.startCloudSync());
     void import("@/lib/purchases").then((m) => m.startPurchases());
-    void import("@/lib/nativeShell").then((m) => m.setupNativeShell());
-  }, []);
+    void import("@/lib/nativeShell").then((m) =>
+      m.setupNativeShell({
+        canGoBack: () => router.history.canGoBack(),
+        back: () => router.history.back(),
+        home: () => void router.navigate({ to: "/", replace: true }),
+        path: () => router.state.location.pathname,
+      }),
+    );
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>

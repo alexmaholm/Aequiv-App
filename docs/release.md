@@ -36,6 +36,13 @@ Om `app.aequiv.com` ligger nere fungerar allt utom AI.
 - Behörigheter: kamera, mikrofon och taligenkänning på iOS, kamera och mikrofon på Android.
 - `ITSAppUsesNonExemptEncryption = NO`, så App Store Connect inte frågar om export vid varje uppladdning.
 - Hälsa-synken är dold tills ett riktigt HealthKit- och Health Connect-tillägg finns.
+- Navigering som i en app: flikbyten sparas inte i historiken, men undersidor gör det. Tillbaka-länkar
+  går tillbaka till sidan man kom ifrån.
+- iPhone: svep från vänsterkanten går tillbaka från en undersida, och sidan som helhet studsar inte
+  (`ios/App/App/AppViewController.swift`).
+- Android: bakåtknappen stänger först ett öppet fönster, går sedan tillbaka från en undersida, sedan
+  till Hem, och lägger till sist appen i bakgrunden (`src/lib/backNavigation.ts`).
+- Dra för att uppdatera hämtar ändringar från molnet i apparna, i stället för att ladda om sidan.
 - Skärmbilder för App Store, 6,9 tum (1320 × 2868): `store/ios-6.9/`.
 
 Testat i iOS-simulatorn. Appen ritar sin första sida 0,3–0,4 sekunder efter att webbvyn har startat.
@@ -107,6 +114,8 @@ telefon. Android är inte byggt, eftersom Android Studio inte är installerat p�
 - Notch, Dynamic Island och hemindikatorn: sidhuvud och flikrad.
 - Flygplansläge: appen ska starta och allt utom AI fungera.
 - Vibration när du loggar mat, vatten och avslutar ett pass.
+- Svep bakåt från Inställningar och Integritet. Sidan ska inte studsa när du drar förbi kanten.
+- Android: bakåtknappen med ett öppet fönster, på en undersida, på en annan flik och på Hem.
 - Kamera (fotologg och streckkod) och mikrofon (röstloggning).
 - Inloggning med e-post, sedan en AI-funktion (anropet går till `app.aequiv.com`).
 - Köp och "Återställ köp" i TestFlight med sandlådekonto.

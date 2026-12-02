@@ -129,6 +129,23 @@ async function pullOrSeed(id: string, round = 0) {
   await push(round);
 }
 
+/** Whether a refresh can run: signed in, and the cloud copy has been read once. */
+export function canSyncNow(): boolean {
+  return userId !== null && ready;
+}
+
+/**
+ * Fetches changes from other devices now, merges them with local data and uploads the result
+ * (pull to refresh in the apps). Does nothing before the cloud copy has been read once, so a
+ * refresh can never upload local data over a cloud copy it has not seen (K2 in REVIEW.md).
+ */
+export async function syncNow(): Promise<boolean> {
+  if (!canSyncNow()) return false;
+  clearTimer();
+  await pullOrSeed(userId!);
+  return true;
+}
+
 export function startCloudSync() {
   if (started || typeof window === "undefined" || !supabaseConfigured) return;
   started = true;

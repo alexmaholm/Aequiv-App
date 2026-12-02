@@ -10,6 +10,7 @@ import { Droplets, Dumbbell, Plus, Play, ChevronRight } from "lucide-react";
 import { AppShell, PageLoading } from "@/components/AppShell";
 import { StartScreen } from "@/components/StartScreen";
 import { isPro } from "@/lib/tiers";
+import { NATIVE_BUILD } from "@/lib/nativeBuild";
 import {
   dateKey,
   GLASS_ML,
@@ -114,6 +115,7 @@ function Today() {
         <Link
           to="/traning"
           search={{ starta: workout?.id }}
+          replace={NATIVE_BUILD}
           className={`mt-4 flex min-h-12 items-center justify-center gap-2 rounded-lg font-semibold ${
             workout?.status === "klart"
               ? "border border-border text-foreground"
@@ -169,6 +171,7 @@ function Today() {
       <Link
         to="/mat"
         search={{ ny: true }}
+        replace={NATIVE_BUILD}
         className="panel flex min-h-14 items-center justify-between px-5 transition-colors active:bg-muted"
       >
         <span className="flex items-center gap-3">

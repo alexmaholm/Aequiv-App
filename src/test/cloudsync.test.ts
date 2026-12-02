@@ -68,4 +68,15 @@ describe("cloud sync", () => {
     expect(calls.insert).toBe(0);
     expect(calls.update).toBe(0);
   });
+
+  it("does not refresh before the cloud copy has been read", async () => {
+    const { canSyncNow, syncNow } = await import("@/lib/cloudsync");
+    // The read above failed, so a refresh must not read or upload anything yet.
+    expect(canSyncNow()).toBe(false);
+    const before = calls.select;
+    expect(await syncNow()).toBe(false);
+    expect(calls.select).toBe(before);
+    expect(calls.insert).toBe(0);
+    expect(calls.update).toBe(0);
+  });
 });

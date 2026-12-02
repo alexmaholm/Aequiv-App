@@ -270,6 +270,11 @@ html {
 }
 
 /* I apparna: ingen textmarkering eller förhandsvisning vid långt tryck, utom i fält där man skriver. */
+/* Sidan som helhet studsar eller töjs inte förbi kanterna, som i andra appar. */
+[data-native],
+[data-native] body {
+  overscroll-behavior: none;
+}
 [data-native] body {
   -webkit-user-select: none;
   user-select: none;

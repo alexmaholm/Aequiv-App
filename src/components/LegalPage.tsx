@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { BackLink } from "@/components/BackLink";
 import { ChevronLeft } from "lucide-react";
 
 export function LegalPage({
@@ -13,13 +13,13 @@ export function LegalPage({
 }) {
   return (
     <main className="mx-auto max-w-xl space-y-6 px-5 pb-16 pt-6">
-      <Link
+      <BackLink
         to="/installningar"
         className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground"
       >
         <ChevronLeft className="h-4 w-4" />
         Tillbaka
-      </Link>
+      </BackLink>
       <header>
         <h1 className="text-2xl font-semibold">{title}</h1>
         <p className="text-xs text-muted-foreground">Senast uppdaterad {updated}</p>

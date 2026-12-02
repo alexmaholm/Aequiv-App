@@ -29,6 +29,7 @@ import {
 } from "@/lib/balans";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyAccount } from "@/lib/account.functions";
+import { BackLink } from "@/components/BackLink";
 import { exportFilename, exportPayload } from "@/lib/export";
 
 async function exportData() {
@@ -119,12 +120,12 @@ function Settings() {
   return (
     <div className="space-y-5">
       <div>
-        <Link
+        <BackLink
           to="/profil"
           className="-ml-1 inline-flex h-11 items-center pr-3 gap-1 text-sm text-muted-foreground hover:text-foreground"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden /> Profil
-        </Link>
+        </BackLink>
         <PageHeader title="Inställningar" />
       </div>
 

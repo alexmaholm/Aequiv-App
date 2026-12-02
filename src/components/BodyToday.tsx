@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { BodyFigure } from "@/components/BodyFigure";
 import { BACK, FRONT, TONE, type Tone } from "@/lib/bodyMap";
 import type { Workout } from "@/lib/balans";
+import { NATIVE_BUILD } from "@/lib/nativeBuild";
 import { MUSCLES, muscleRecovery, recoveryStatus, type Muscle } from "@/lib/exercises";
 
 const SHOWN = [...new Set([...FRONT, ...BACK].map((r) => r.m))];
@@ -41,6 +42,7 @@ export function BodyToday({
   return (
     <Link
       to="/traning"
+      replace={NATIVE_BUILD}
       className="panel flex items-center gap-5 p-5 transition-colors active:bg-muted"
       aria-label={`Kroppen idag. ${rows.map((r) => `${r.label}: ${r.muscles}.`).join(" ")}`}
     >
