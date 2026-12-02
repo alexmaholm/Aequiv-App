@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { NATIVE_BUILD } from "@/lib/nativeBuild";
+
+type Sync = typeof import("@/lib/cloudsync");
 
 const THRESHOLD = 70;
 const MAX = 110;
@@ -10,9 +13,15 @@ export function PullToRefresh() {
   const pullRef = useRef(0);
 
   useEffect(() => {
+    // Web: reload, which also picks up a new version. Apps: their interface ships inside the app, so
+    // a reload only restarts it; fetch changes from the cloud instead, when signed in.
+    let sync: Sync | null = null;
+    if (NATIVE_BUILD) void import("@/lib/cloudsync").then((m) => (sync = m));
+    const canRefresh = () => !NATIVE_BUILD || (sync?.canSyncNow() ?? false);
     const onStart = (e: TouchEvent) => {
       const t = e.touches[0];
-      startY.current = window.scrollY <= 0 && e.touches.length === 1 && t ? t.clientY : null;
+      startY.current =
+        window.scrollY <= 0 && e.touches.length === 1 && t && canRefresh() ? t.clientY : null;
     };
     const onMove = (e: TouchEvent) => {
       const t = e.touches[0];
@@ -33,7 +42,18 @@ export function PullToRefresh() {
       if (pullRef.current >= THRESHOLD) {
         setRefreshing(true);
         setPull(THRESHOLD);
-        setTimeout(() => window.location.reload(), 350);
+        if (NATIVE_BUILD) {
+          const minimum = new Promise((resolve) => setTimeout(resolve, 600));
+          void Promise.all([sync?.syncNow(), minimum])
+            .catch(() => undefined)
+            .finally(() => {
+              setRefreshing(false);
+              pullRef.current = 0;
+              setPull(0);
+            });
+        } else {
+          setTimeout(() => window.location.reload(), 350);
+        }
       } else {
         pullRef.current = 0;
         setPull(0);
