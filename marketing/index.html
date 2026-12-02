@@ -53,11 +53,15 @@
               Logga mat, pass och vila i samma app. Fota tallriken, logga set med rösten och låt
               AI-coachen hjälpa dig att hitta nästa steg.
             </p>
-            <div class="stores">
-              <span class="store" aria-disabled="true">Ladda ner på App Store</span>
-              <span class="store" aria-disabled="true">Hämta i Google Play</span>
+            <div class="cta">
+              <a class="button" href="https://app.aequiv.com">
+                Prova Aequiv i webbläsaren
+                <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
+                </svg>
+              </a>
+              <p class="soon">Appen för iPhone och Android kommer snart.</p>
             </div>
-            <p class="hint">Appen släpps snart. Länkarna aktiveras när den finns i butikerna.</p>
           </div>
 
           <figure class="week" aria-label="Exempelvecka: så återhämtar sig musklerna">
@@ -123,92 +127,120 @@
           </figure>
         </section>
 
-        <section class="block" id="funktioner" aria-labelledby="funktioner-rubrik">
+        <section class="product" id="funktioner" aria-labelledby="funktioner-rubrik">
           <h2 id="funktioner-rubrik">Det här gör Aequiv</h2>
-          <div class="features">
-            <div class="grid">
-              <article class="card">
-                <h3>Fota tallriken</h3>
-                <p>
-                  Fota maten så uppskattar AI näringsvärdena. Du justerar förhandsvisningen innan du
-                  sparar.
-                </p>
-              </article>
-              <article class="card">
-                <h3>Logga med rösten</h3>
-                <p>Säg vikt, reps och set. Passet loggas medan du tränar.</p>
-              </article>
-              <article class="card">
-                <h3>Muskelstatus och återhämtning</h3>
-                <p>
-                  Se hur olika muskelgrupper återhämtar sig, och få förslag på måltider efter
-                  träning.
-                </p>
-              </article>
-              <article class="card">
-                <h3>Vanor i vardagen</h3>
-                <p>
-                  Vatten, frukt och grönt, sömn och regelbundna måltider. Poängen visar hur mycket
-                  du loggat, inte din hälsa.
-                </p>
-              </article>
-            </div>
-            <div class="shots" tabindex="0" role="group" aria-label="Skärmbilder från appen">
+          <ul class="screens" tabindex="0" aria-label="Skärmbilder från appen">
+            <li>
               <img
-                src="img/app-idag.jpg"
+                src="img/app-hem.jpg"
                 width="780"
-                height="1688"
+                height="1695"
                 loading="lazy"
                 decoding="async"
-                alt="Appens startsida med kalorier kvar, makron och dagens pass"
+                alt="Appens startsida: kroppen idag, kalorier och makron kvar, och dagens pass"
               />
+              <h3>Hela dagen på en skärm</h3>
+              <p>Vad du har kvar att äta, dagens pass och vilka muskler som är redo.</p>
+            </li>
+            <li>
+              <img
+                src="img/app-mat.jpg"
+                width="780"
+                height="1695"
+                loading="lazy"
+                decoding="async"
+                alt="Matsidan med dagens näring och loggade måltider"
+              />
+              <h3>Mat på sekunder</h3>
+              <p>
+                Fota tallriken, skanna streckkoden eller skriv vad du åt. Du justerar innan du
+                sparar.
+              </p>
+            </li>
+            <li>
               <img
                 src="img/app-traning.jpg"
                 width="780"
-                height="1688"
+                height="1695"
                 loading="lazy"
                 decoding="async"
-                alt="Appens träningssida med veckan och muskelkartan"
+                alt="Träningssidan med veckan och muskelkartan"
               />
-            </div>
-          </div>
+              <h3>Återhämtning per muskel</h3>
+              <p>Se vad som är redo, vad som återhämtar sig och vad som behöver vila.</p>
+            </li>
+            <li>
+              <img
+                src="img/app-framsteg.jpg"
+                width="780"
+                height="1695"
+                loading="lazy"
+                decoding="async"
+                alt="Framstegssidan med aktiva dagar i rad, veckans siffror och personbästa"
+              />
+              <h3>Framsteg som syns</h3>
+              <p>Din rad, veckans vanor och personbästa per övning.</p>
+            </li>
+          </ul>
         </section>
 
-        <section class="block" aria-labelledby="sa-funkar">
+        <section class="block steps-block" aria-labelledby="sa-funkar">
           <h2 id="sa-funkar">Så fungerar det</h2>
           <ol class="steps">
-            <li>Svara på några korta frågor. Namn är valfritt.</li>
-            <li>Logga mat, vatten och pass när det passar dig.</li>
-            <li>Se framsteg per vecka och justera målen i inställningarna.</li>
+            <li>
+              <h3>Svara på några frågor</h3>
+              <p>Mål, kost och träningsdagar. Namn är valfritt.</p>
+            </li>
+            <li>
+              <h3>Logga när det passar</h3>
+              <p>Mat, vatten och pass, med foto, röst eller ett par tryck.</p>
+            </li>
+            <li>
+              <h3>Se veckan växa</h3>
+              <p>Framsteg per vecka. Målen justerar du i inställningarna.</p>
+            </li>
           </ol>
         </section>
 
-        <section class="block" aria-labelledby="integritet-rubrik">
-          <h2 id="integritet-rubrik">Du väljer var din data finns</h2>
-          <div class="grid">
-            <article class="card">
+        <section class="block privacy" aria-labelledby="integritet-rubrik">
+          <h2 id="integritet-rubrik">Du väljer var din data finns.</h2>
+          <ul class="facts">
+            <li>
               <h3>Fungerar utan konto</h3>
               <p>
                 Utan konto sparas allt på telefonen. Med konto synkas en kopia till molnet, så att
                 du kan byta telefon.
               </p>
-            </article>
-            <article class="card">
+            </li>
+            <li>
               <h3>AI bara när du ber om det</h3>
               <p>
                 Ett foto eller en text skickas till Google Gemini först när du använder en
                 AI-funktion. Vi sparar inte bilderna.
               </p>
-            </article>
-            <article class="card">
+            </li>
+            <li>
               <h3>Inga annonsnätverk</h3>
               <p>Vi säljer inte data och använder inga spårningsnätverk.</p>
-            </article>
-          </div>
+            </li>
+          </ul>
           <p class="hint">
             Läs <a href="integritet">integritetspolicyn</a> och
             <a href="villkor">användarvillkoren</a>.
           </p>
+        </section>
+
+        <section class="block closing" aria-labelledby="borja">
+          <h2 id="borja">Börja med dagens pass.</h2>
+          <div class="cta">
+            <a class="button" href="https://app.aequiv.com">
+              Prova Aequiv i webbläsaren
+              <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
+              </svg>
+            </a>
+            <p class="soon">Appen för iPhone och Android kommer snart.</p>
+          </div>
         </section>
 
         <section class="block fine" aria-labelledby="medicinsk">
