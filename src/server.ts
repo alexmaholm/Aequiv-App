@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { corsHeaders, isNativeOrigin, SERVER_FN_PREFIX } from "./lib/nativeOrigins";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -44,18 +45,44 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/** Lets the phone apps call server functions across origins. Other requests are untouched. */
+function nativeCors(request: Request): Headers | undefined {
+  const origin = request.headers.get("Origin");
+  if (!isNativeOrigin(origin)) return undefined;
+  if (!new URL(request.url).pathname.startsWith(SERVER_FN_PREFIX)) return undefined;
+  return corsHeaders(origin!, request.headers.get("Access-Control-Request-Headers"));
+}
+
+function withHeaders(response: Response, extra: Headers): Response {
+  const headers = new Headers(response.headers);
+  extra.forEach((value, key) => headers.set(key, value));
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    try {
-      const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
-    } catch (error) {
-      console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
-    }
+    const cors = nativeCors(request);
+    if (cors && request.method === "OPTIONS")
+      return new Response(null, { status: 204, headers: cors });
+    const response = await handle(request, env, ctx);
+    return cors ? withHeaders(response, cors) : response;
   },
 };
+
+async function handle(request: Request, env: unknown, ctx: unknown): Promise<Response> {
+  try {
+    const handler = await getServerEntry();
+    const response = await handler.fetch(request, env, ctx);
+    return await normalizeCatastrophicSsrResponse(response);
+  } catch (error) {
+    console.error(error);
+    return new Response(renderErrorPage(), {
+      status: 500,
+      headers: { "content-type": "text/html; charset=utf-8" },
+    });
+  }
+}

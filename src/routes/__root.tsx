@@ -9,6 +9,7 @@ import {
   HeadContent,
   Scripts,
   type ErrorComponentProps,
+  ClientOnly,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -75,11 +76,20 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+/** The iOS and Android build (npm run build:native). */
+const nativeBuild = import.meta.env["VITE_NATIVE_BUILD"] === "1";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      {
+        name: "viewport",
+        // The phone apps do not pinch-zoom, like other apps. The web keeps zoom for accessibility.
+        content: nativeBuild
+          ? "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+          : "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
       { title: "Aequiv" },
       { name: "description", content: "Träning, nutrition och återhämtning i perfekt jämvikt." },
       { name: "author", content: "Aequiv" },
@@ -114,7 +124,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="sv" suppressHydrationWarning>
+    <html lang="sv" data-native={nativeBuild ? "" : undefined} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -137,22 +147,22 @@ function RootComponent() {
   useEffect(() => {
     void import("@/lib/cloudsync").then((m) => m.startCloudSync());
     void import("@/lib/purchases").then((m) => m.startPurchases());
-    // In the phone app the launch image stays until the first screen is drawn.
-    void import("@capacitor/core").then(({ Capacitor }) => {
-      if (!Capacitor.isNativePlatform()) return;
-      requestAnimationFrame(() => {
-        void import("@capacitor/splash-screen").then((m) =>
-          m.SplashScreen.hide({ fadeOutDuration: 200 }),
-        );
-      });
-    });
+    void import("@/lib/nativeShell").then((m) => m.setupNativeShell());
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <PullToRefresh />
-      <Outlet />
+      {/* The phone apps prerender only the shell. Their screens render once the app has started, so
+          the first render matches the shell in every browser engine (WebKit resolves routes earlier). */}
+      {nativeBuild ? (
+        <ClientOnly>
+          <Outlet />
+        </ClientOnly>
+      ) : (
+        <Outlet />
+      )}
       <Toaster position="top-center" />
     </QueryClientProvider>
   );
