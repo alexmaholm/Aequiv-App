@@ -1,3 +1,4 @@
+import { haptic } from "@/lib/haptics";
 import { PageHeader } from "@/components/PageHeader";
 import { weekMonthLabel } from "@/lib/weekLabel";
 import { DecimalInput } from "@/components/DecimalInput";
@@ -818,6 +819,7 @@ function ActiveWorkout({
         ),
       );
     else toast.success("Passet är loggat – bra jobbat!");
+    void haptic("success");
     onBack();
   };
   return (

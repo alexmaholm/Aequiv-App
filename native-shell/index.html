@@ -3,10 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
     <title>Aequiv</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #0a0a0b; color: #f2f2ee; }
+      body {
+        display: grid; place-items: center; text-align: center;
+        font: 17px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+        padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+        box-sizing: border-box; -webkit-user-select: none; user-select: none;
+      }
+      svg { width: 72px; height: auto; margin: 0 auto 32px; display: block; }
+      h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
+      p { margin: 0 auto 28px; max-width: 30ch; color: #a1a1a6; }
+      button {
+        font: inherit; font-weight: 600; color: #0a0a0b; background: #d4ff00; border: 0;
+        border-radius: 12px; min-height: 48px; padding: 0 28px;
+      }
+      button:active { transform: scale(0.98); }
+    </style>
   </head>
-  <body style="margin:0;background:#0a0a0a;color:#f5f5f5;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh">
-    <p>Aequiv laddas…</p>
-    <script>location.replace("https://app.aequiv.com/");</script>
+  <body>
+    <main>
+      <svg viewBox="-4 -4 292 123" aria-hidden="true">
+        <polygon points="114,0 284,0 262,26 128,26 40,115 0,115" fill="#F2F2EE" />
+        <rect x="122" y="0" width="32" height="115" fill="#F2F2EE" />
+        <polygon points="122,91 282,91 265,115 122,115" fill="#F2F2EE" />
+        <polygon points="105,49 242,49 230,65 89,65" fill="#D4FF00" />
+      </svg>
+      <script>location.replace("https://app.aequiv.com/");</script>
+    </main>
   </body>
 </html>

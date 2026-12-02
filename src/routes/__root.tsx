@@ -137,6 +137,15 @@ function RootComponent() {
   useEffect(() => {
     void import("@/lib/cloudsync").then((m) => m.startCloudSync());
     void import("@/lib/purchases").then((m) => m.startPurchases());
+    // In the phone app the launch image stays until the first screen is drawn.
+    void import("@capacitor/core").then(({ Capacitor }) => {
+      if (!Capacitor.isNativePlatform()) return;
+      requestAnimationFrame(() => {
+        void import("@capacitor/splash-screen").then((m) =>
+          m.SplashScreen.hide({ fadeOutDuration: 200 }),
+        );
+      });
+    });
   }, []);
 
   return (
