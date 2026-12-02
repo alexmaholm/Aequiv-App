@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import type { ExercisePreset } from "@/lib/exercises";
+import { interpolatePose } from "@/lib/poseMotion";
 
 type P = [number, number];
 type J = "head" | "sh" | "hip" | "kn" | "ft" | "el" | "ha" | "kn2" | "ft2" | "el2" | "ha2";
@@ -129,6 +130,10 @@ const F = (o: Partial<Pose>) =>
 interface Scene {
   a: Pose;
   b: Pose;
+  /** Direction for a joint that turns about 180° between a and b (see interpolatePose). */
+  turn?: Partial<Record<J, 1 | -1>>;
+  /** Joints that move towards or away from the viewer, so they foreshorten halfway. */
+  depth?: J[];
   gear: Gear;
   gearAt?: J;
   labels: [string, string];
@@ -3777,43 +3782,8 @@ export function variantFor(ex: Pick<ExercisePreset, "name">): string | null {
 }
 
 /** Steg-för-steg teknikguide: Startläge och Toppläge med skuggad 3D-känsla; arbetande muskler markeras. */
-export function ExerciseDemo({
-  ex,
-  className = "",
-}: {
-  ex: Pick<ExercisePreset, "name" | "muscle" | "track">;
-  className?: string;
-}) {
-  const [playing, setPlaying] = useState(true);
-  const [t, setT] = useState(0);
-  useEffect(() => {
-    if (!playing) return;
-    let raf = 0;
-    const start = performance.now();
-    const loop = (now: number) => {
-      // 3,2 s per rep: ner/upp med kort paus i ändlägena
-      const c = ((now - start) / 3200) % 1;
-      const k =
-        c < 0.1
-          ? 0
-          : c < 0.45
-            ? (c - 0.1) / 0.35
-            : c < 0.55
-              ? 1
-              : c < 0.9
-                ? 1 - (c - 0.55) / 0.35
-                : 0;
-      setT(0.5 - Math.cos(k * Math.PI) / 2);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
-  const phase: 0 | 1 = t > 0.5 ? 1 : 0;
-  const setPhase = (p: 0 | 1) => {
-    setPlaying(false);
-    setT(p);
-  };
+/** The scene for an exercise with its two end poses, after variant, incline and one-sided limbs. */
+export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
   const n = ex.name.toLowerCase();
   const v = VARIANTS.find(([re]) => re.test(n))?.[2];
   const pat = patternFor(ex);
@@ -3848,11 +3818,60 @@ export function ExerciseDemo({
     };
   };
   const sc = { ...base, gear: su.gear, a: pin(tilt(base.a)), b: pin(tilt(base.b)) };
-  const a = Object.fromEntries(
-    (Object.keys(sc.a) as J[]).map((j) => [
-      j,
-      [sc.a[j][0] + (sc.b[j][0] - sc.a[j][0]) * t, sc.a[j][1] + (sc.b[j][1] - sc.a[j][1]) * t],
-    ]),
+  return { sc, su, pat, base, n, cue, uniArm, uniLeg };
+}
+
+export function ExerciseDemo({
+  ex,
+  className = "",
+  still,
+  motion = "skeleton",
+}: {
+  ex: Pick<ExercisePreset, "name" | "muscle" | "track">;
+  className?: string;
+  /** Show one moment without playing (0 = start, 1 = top), e.g. in a still preview. */
+  still?: number;
+  /** For side-by-side review: move every joint in a straight line, as before skeleton motion. */
+  motion?: "skeleton" | "linear";
+}) {
+  const [playing, setPlaying] = useState(still === undefined);
+  const [t, setT] = useState<number>(still ?? 0);
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0;
+    const start = performance.now();
+    const loop = (now: number) => {
+      // 3,2 s per rep: ner/upp med kort paus i ändlägena
+      const c = ((now - start) / 3200) % 1;
+      const k =
+        c < 0.1
+          ? 0
+          : c < 0.45
+            ? (c - 0.1) / 0.35
+            : c < 0.55
+              ? 1
+              : c < 0.9
+                ? 1 - (c - 0.55) / 0.35
+                : 0;
+      setT(0.5 - Math.cos(k * Math.PI) / 2);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [playing]);
+  const phase: 0 | 1 = t > 0.5 ? 1 : 0;
+  const setPhase = (p: 0 | 1) => {
+    setPlaying(false);
+    setT(p);
+  };
+  const { sc, su, pat, base, n, cue, uniArm, uniLeg } = sceneFor(ex);
+  // Joints turn around their parents and keep their length, like a skeleton.
+  const a = interpolatePose(
+    sc.a,
+    sc.b,
+    t,
+    sc.turn,
+    motion === "linear" ? Object.keys(sc.a) : sc.depth,
   ) as Pose;
   const other = sc.b;
   const gearAt = sc.gearAt ?? "ha";
