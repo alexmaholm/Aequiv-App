@@ -3869,15 +3869,12 @@ export function ExerciseDemo({
   ex,
   className = "",
   still,
-  motion = "skeleton",
   body = "human",
 }: {
   ex: Pick<ExercisePreset, "name" | "muscle" | "track">;
   className?: string;
   /** Show one moment without playing (0 = start, 1 = top), e.g. in a still preview. */
   still?: number;
-  /** For side-by-side review: move every joint in a straight line, as before skeleton motion. */
-  motion?: "skeleton" | "linear";
   /** The anatomical human figure (default), or the earlier stylised figure for comparison. */
   body?: "classic" | "human";
 }) {
@@ -3921,7 +3918,7 @@ export function ExerciseDemo({
   };
   const { sc, su, pat, base, n, cue, uniArm, uniLeg } = sceneFor(ex);
   // Joints turn around their parents and keep their length, like a skeleton.
-  const linear = motion === "linear" ? Object.keys(sc.a) : sc.depth;
+  const linear = sc.depth;
   const a = (
     sc.mid
       ? t < 0.5
