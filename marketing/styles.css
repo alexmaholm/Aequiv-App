@@ -182,30 +182,63 @@ h1 {
   font-size: clamp(18px, 1.6vw, 20px);
 }
 
-.stores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+/* One action that works today: the web app. The phone apps follow when they are in the stores. */
+.cta {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
 }
 
-/* Not available yet, so they read as status and not as buttons that do nothing. */
-.store {
+.button {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 20px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px 0 24px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 180ms var(--ease),
+    background-color 180ms var(--ease);
+}
+
+.button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 180ms var(--ease);
+}
+
+.button:hover {
+  background: oklch(0.94 0.17 120);
+}
+
+.button:hover svg {
+  transform: translateX(3px);
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.soon {
+  margin: 0;
   color: var(--muted);
-  font-weight: 500;
-  cursor: default;
+  font-size: 16px;
 }
 
 .hint {
   max-width: 62ch;
   margin: 16px 0 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* The week: the one authored moment. Colour carries the state, as in the app's muscle map. */
@@ -281,7 +314,7 @@ h1 {
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .states li {
@@ -381,7 +414,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 /* Each label is as wide as the thumb, so it sits centred under its stop. */
@@ -398,7 +431,7 @@ h1 {
 .week figcaption {
   margin-top: 12px;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* Sections */
@@ -407,64 +440,77 @@ section.block {
   border-top: 1px solid var(--line);
 }
 
-section.block h2 {
-  margin: 0 0 32px;
+section.block h2,
+section.product h2 {
+  margin: 0 0 40px;
   font-size: clamp(28px, 3.4vw, 40px);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.025em;
 }
 
-.features {
-  display: grid;
-  gap: 56px;
-}
-
-.card {
-  padding: 20px 0;
+/* The product: four real screens, each with the job it does. */
+section.product {
+  padding: 72px 0 80px;
   border-top: 1px solid var(--line);
 }
 
-.card:first-child {
-  padding-top: 0;
-  border-top: 0;
+.screens {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.card h3 {
-  margin: 0 0 4px;
+.screens li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+/* A quiet stagger, so the row reads as phones held at different heights and not as a grid. */
+.screens li:nth-child(even) {
+  margin-top: 56px;
+}
+
+.screens img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: clamp(20px, 2.4vw, 34px);
+  background: var(--surface);
+}
+
+.screens h3,
+.steps h3,
+.facts h3 {
+  margin: 0;
   font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
-.card p {
-  max-width: 52ch;
+.screens p,
+.steps p,
+.facts p {
+  max-width: 40ch;
   margin: 0;
   color: var(--muted);
 }
 
-/* Real screens from the app */
-.shots {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(12px, 2vw, 24px);
-  align-items: start;
+.screens:focus-visible {
+  outline-offset: 8px;
 }
 
-.shots img {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: clamp(18px, 2.6vw, 32px);
-}
-
-.shots img + img {
-  margin-top: 56px;
-}
-
+/* How it works: a real sequence, so the numbers carry information. */
 .steps {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -472,18 +518,61 @@ section.block h2 {
 }
 
 .steps li {
-  display: flex;
-  gap: 16px;
-  color: var(--muted);
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
   counter-increment: step;
 }
 
 .steps li::before {
-  flex: 0 0 1.5ch;
-  color: var(--text);
+  margin-bottom: 10px;
+  color: var(--muted);
   font-family: var(--display);
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   content: counter(step);
+}
+
+/* Privacy: one statement, three facts under it. */
+section.block.privacy h2 {
+  max-width: 14ch;
+  font-size: clamp(36px, 5.4vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.privacy .hint {
+  margin-top: 40px;
+}
+
+/* The page ends where it began: one action. */
+section.block.closing {
+  padding: 96px 0;
+}
+
+section.block.closing h2 {
+  max-width: 16ch;
+  font-size: clamp(36px, 5.4vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
 }
 
 /* Legal pages */
@@ -553,62 +642,66 @@ article.legal a {
     max-height: 340px;
   }
 
-  .stores {
+  .hero .cta {
     order: 2;
   }
 
-  .hero .hint {
-    order: 3;
-  }
-
-  .shots {
+  .screens {
     display: flex;
     gap: 16px;
     margin-inline: -24px;
     padding-inline: 24px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
     scrollbar-width: none;
   }
 
-  .shots img {
-    flex: 0 0 78%;
-    scroll-snap-align: center;
+  .screens li {
+    flex: 0 0 74%;
+    scroll-snap-align: start;
   }
 
-  .shots img + img {
+  .screens li:nth-child(even) {
     margin-top: 0;
+  }
+
+  .steps,
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (min-width: 900px) {
   .hero {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 64px;
     align-items: center;
     min-height: min(780px, calc(100vh - 84px));
     padding: 24px 0 64px;
   }
 
-  .features {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 56px;
-    align-items: center;
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   }
 
-  section.block:not(#funktioner) {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    column-gap: 56px;
+  .body {
+    max-height: min(72vh, 660px);
   }
 
-  section.block:not(#funktioner) > h2 {
-    grid-row: 1 / span 2;
+  .closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  section.block.closing h2 {
     margin: 0;
   }
 
-  section.block:not(#funktioner) > :not(h2) {
-    grid-column: 2;
+  .closing .cta {
+    justify-items: end;
   }
 }
 
