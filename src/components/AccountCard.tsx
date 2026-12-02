@@ -4,8 +4,11 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Capacitor } from "@capacitor/core";
+import { signInWithAppleNative } from "@/lib/appleSignIn";
+import { emailLinkOrigin, signInMethods, type Platform } from "@/lib/signIn";
 
-/** Sign-in options shared by the welcome screen and Inställningar: Apple, Google, email + password. */
+/** Sign-in options shared by the welcome screen and Inställningar. Which buttons show depends on the platform (see signIn.ts). */
 export function SignInOptions({ onDone }: { onDone?: () => void }) {
   const [mode, setMode] = useState<"buttons" | "signup" | "login">("buttons");
   const [email, setEmail] = useState("");
@@ -13,8 +16,23 @@ export function SignInOptions({ onDone }: { onDone?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
+  const platform = Capacitor.getPlatform() as Platform;
+  const methods = signInMethods(platform);
+  // Read on click: the settings screen also renders on the server, where there is no window.
+  const linkOrigin = () => emailLinkOrigin(platform, window.location.origin);
+
   async function oauth(provider: "apple" | "google") {
-    // Native Supabase OAuth. Providers must be enabled in the Supabase project (Authentication → Providers).
+    if (provider === "apple" && platform === "ios") {
+      setBusy(true);
+      const r = await signInWithAppleNative();
+      setBusy(false);
+      if (r.ok) {
+        toast.success("Du är inloggad");
+        onDone?.();
+      } else if (!r.cancelled) toast.error("Inloggningen med Apple misslyckades. Försök igen.");
+      return;
+    }
+    // Web: Supabase OAuth. The provider must be enabled in Supabase (Authentication → Providers).
     const r = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: window.location.origin },
@@ -33,7 +51,7 @@ export function SignInOptions({ onDone }: { onDone?: () => void }) {
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: linkOrigin() },
       });
       setBusy(false);
       if (error) {
@@ -59,7 +77,7 @@ export function SignInOptions({ onDone }: { onDone?: () => void }) {
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${linkOrigin()}/reset-password`,
     });
     if (error) toast.error(error.message);
     else toast.success("Vi har skickat en länk för att välja nytt lösenord.");
@@ -77,18 +95,22 @@ export function SignInOptions({ onDone }: { onDone?: () => void }) {
   if (mode === "buttons") {
     return (
       <div className="space-y-3">
-        <Button className="h-12 w-full rounded-md" onClick={() => oauth("apple")}>
-          Fortsätt med Apple
-        </Button>
+        {methods.apple && (
+          <Button className="h-12 w-full rounded-md" disabled={busy} onClick={() => oauth("apple")}>
+            Fortsätt med Apple
+          </Button>
+        )}
+        {methods.google && (
+          <Button
+            variant="outline"
+            className="h-12 w-full rounded-md"
+            onClick={() => oauth("google")}
+          >
+            Fortsätt med Google
+          </Button>
+        )}
         <Button
-          variant="outline"
-          className="h-12 w-full rounded-md"
-          onClick={() => oauth("google")}
-        >
-          Fortsätt med Google
-        </Button>
-        <Button
-          variant="outline"
+          variant={methods.apple || methods.google ? "outline" : "default"}
           className="h-12 w-full rounded-md"
           onClick={() => setMode("signup")}
         >

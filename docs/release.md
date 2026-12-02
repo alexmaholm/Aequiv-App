@@ -42,19 +42,20 @@ Testat i iOS-simulatorn. Appen ritar sin första sida 0,3–0,4 sekunder efter a
 Simulatorn lägger till flera sekunder för att starta WebKit, så starttiden måste mätas på en riktig
 telefon. Android är inte byggt, eftersom Android Studio inte är installerat på datorn.
 
-## Måste lösas före lansering
+## Inloggning i apparna
 
-**Inloggning med Apple och Google fungerar inte i apparna.** Inloggningen öppnar Apples och Googles
-sidor, och de lämnar appen och kommer inte tillbaka. Google blockerar dessutom inloggning i inbäddade
-webbvyer. Inloggning med e-post och lösenord fungerar.
+| Plattform | Inloggning                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| iPhone    | Logga in med Apple (telefonens eget fönster) och e-post                                        |
+| Android   | E-post                                                                                         |
+| Webben    | Google och e-post. Apple när ett Services ID finns, se `WEB_APPLE_READY` i `src/lib/signIn.ts` |
 
-Lösningen är inbyggd inloggning:
-
-- Sign in with Apple via ett Capacitor-tillägg.
-- Google via systemets inloggningsflöde.
-- Tokenet lämnas till Supabase (`signInWithIdToken`).
-
-Apple kräver Sign in with Apple när Google-inloggning finns (riktlinje 4.8).
+- **Apple på iPhone kräver en inställning i Supabase:** Authentication → Sign In / Providers → Apple.
+  Slå på, och skriv `com.aequiv.app` under Client IDs. Ingen nyckel behövs för inloggning i appen.
+- **Google i apparna** kräver klient-id:n för iOS och Android från Google Cloud. Android-id:t behöver
+  SHA-1 från signeringsnyckeln. Tills dess visas knappen bara på webben, där den fungerar.
+- **Länkar i mejl** (bekräfta konto, nytt lösenord) öppnas alltid på `app.aequiv.com`, även när kontot
+  skapas i appen.
 
 ## Det bara du kan göra
 
