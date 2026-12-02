@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import type { ExercisePreset } from "@/lib/exercises";
 import { interpolatePose } from "@/lib/poseMotion";
+import { HumanBody } from "@/components/HumanFigure";
 
 type P = [number, number];
 type J = "head" | "sh" | "hip" | "kn" | "ft" | "el" | "ha" | "kn2" | "ft2" | "el2" | "ha2";
@@ -130,6 +131,8 @@ const F = (o: Partial<Pose>) =>
 interface Scene {
   a: Pose;
   b: Pose;
+  /** Optional pose halfway, for a natural arc (a squat sends the hips back before the knees). */
+  mid?: Pose;
   /** Direction for a joint that turns about 180° between a and b (see interpolatePose). */
   turn?: Partial<Record<J, 1 | -1>>;
   /** Joints that move towards or away from the viewer, so they foreshorten halfway. */
@@ -194,6 +197,17 @@ const SCENES: Record<Pattern, Scene> = {
     work: ["thigh"],
     labels: ["Stå upp", "Sitt ner djupt"],
     a: S({ el: [42, 32], ha: [49, 25], el2: [40, 32], ha2: [47, 25] }),
+    mid: full({
+      head: [55.1, 22.3],
+      sh: [53.1, 33.9],
+      hip: [40.3, 57.4],
+      kn: [55.4, 71.5],
+      ft: [50, 91],
+      el: [44.6, 38.9],
+      ha: [51.6, 31.9],
+      el2: [43.1, 38.9],
+      ha2: [50.1, 31.9],
+    }),
     b: full({
       head: [58, 39],
       sh: [55, 50],
@@ -3783,6 +3797,9 @@ export function variantFor(ex: Pick<ExercisePreset, "name">): string | null {
 
 /** Steg-för-steg teknikguide: Startläge och Toppläge med skuggad 3D-känsla; arbetande muskler markeras. */
 /** The scene for an exercise with its two end poses, after variant, incline and one-sided limbs. */
+const IRON = "color-mix(in oklab, var(--foreground) 20%, var(--card))";
+const IRON_EDGE = "color-mix(in oklab, var(--foreground) 48%, var(--card))";
+
 export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
   const n = ex.name.toLowerCase();
   const v = VARIANTS.find(([re]) => re.test(n))?.[2];
@@ -3817,7 +3834,30 @@ export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
       ...(uniLeg ? { kn2: rel("kn2", "hip"), ft2: rel("ft2", "hip") } : {}),
     };
   };
-  const sc = { ...base, gear: su.gear, a: pin(tilt(base.a)), b: pin(tilt(base.b)) };
+  // A squat without weight: arms straight forward for balance instead of holding a bar on the back.
+  const armsForward = (p: Pose): Pose => {
+    const reach = (sh: P, k: number): P => [sh[0] + k, sh[1] + 1];
+    return {
+      ...p,
+      el: reach(p.sh, 12),
+      ha: reach(p.sh, 24),
+      el2: reach(p.sh, 10),
+      ha2: reach(p.sh, 22),
+    };
+  };
+  const bare = pat === "squat" && su.gear === "none";
+  const sa = bare ? armsForward(base.a) : base.a;
+  const sb = bare ? armsForward(base.b) : base.b;
+  // A variant with its own end poses keeps its own path: the pattern's halfway pose would not fit.
+  const ownMid = v && (v.a || v.b) && !v.mid ? undefined : base.mid;
+  const sm = ownMid ? (bare ? armsForward(ownMid) : ownMid) : undefined;
+  const sc = {
+    ...base,
+    gear: su.gear,
+    a: pin(tilt(sa)),
+    b: pin(tilt(sb)),
+    mid: sm ? pin(tilt(sm)) : undefined,
+  };
   return { sc, su, pat, base, n, cue, uniArm, uniLeg };
 }
 
@@ -3826,6 +3866,7 @@ export function ExerciseDemo({
   className = "",
   still,
   motion = "skeleton",
+  body = "classic",
 }: {
   ex: Pick<ExercisePreset, "name" | "muscle" | "track">;
   className?: string;
@@ -3833,6 +3874,8 @@ export function ExerciseDemo({
   still?: number;
   /** For side-by-side review: move every joint in a straight line, as before skeleton motion. */
   motion?: "skeleton" | "linear";
+  /** SPIKE: draw an anatomical human silhouette instead of the classic figure. */
+  body?: "classic" | "human";
 }) {
   const [playing, setPlaying] = useState(still === undefined);
   const [t, setT] = useState<number>(still ?? 0);
@@ -3841,24 +3884,32 @@ export function ExerciseDemo({
     let raf = 0;
     const start = performance.now();
     const loop = (now: number) => {
-      // 3,2 s per rep: ner/upp med kort paus i ändlägena
-      const c = ((now - start) / 3200) % 1;
+      // Classic figure: 3.2 s per rep, sine. Human figure: 2.4 s, a firm cubic move with short holds.
+      const human = body === "human";
+      const c = ((now - start) / (human ? 2400 : 3200)) % 1;
+      const [h0, h1, h2, h3] = human ? [0.08, 0.42, 0.58, 0.92] : [0.1, 0.45, 0.55, 0.9];
       const k =
-        c < 0.1
+        c < h0
           ? 0
-          : c < 0.45
-            ? (c - 0.1) / 0.35
-            : c < 0.55
+          : c < h1
+            ? (c - h0) / (h1 - h0)
+            : c < h2
               ? 1
-              : c < 0.9
-                ? 1 - (c - 0.55) / 0.35
+              : c < h3
+                ? 1 - (c - h2) / (h3 - h2)
                 : 0;
-      setT(0.5 - Math.cos(k * Math.PI) / 2);
+      setT(
+        human
+          ? k < 0.5
+            ? 4 * k * k * k
+            : 1 - Math.pow(-2 * k + 2, 3) / 2
+          : 0.5 - Math.cos(k * Math.PI) / 2,
+      );
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing]);
+  }, [playing, body]);
   const phase: 0 | 1 = t > 0.5 ? 1 : 0;
   const setPhase = (p: 0 | 1) => {
     setPlaying(false);
@@ -3866,12 +3917,13 @@ export function ExerciseDemo({
   };
   const { sc, su, pat, base, n, cue, uniArm, uniLeg } = sceneFor(ex);
   // Joints turn around their parents and keep their length, like a skeleton.
-  const a = interpolatePose(
-    sc.a,
-    sc.b,
-    t,
-    sc.turn,
-    motion === "linear" ? Object.keys(sc.a) : sc.depth,
+  const linear = motion === "linear" ? Object.keys(sc.a) : sc.depth;
+  const a = (
+    sc.mid
+      ? t < 0.5
+        ? interpolatePose(sc.a, sc.mid, t * 2, sc.turn, linear)
+        : interpolatePose(sc.mid, sc.b, (t - 0.5) * 2, sc.turn, linear)
+      : interpolatePose(sc.a, sc.b, t, sc.turn, linear)
   ) as Pose;
   const other = sc.b;
   const gearAt = sc.gearAt ?? "ha";
@@ -3927,7 +3979,11 @@ export function ExerciseDemo({
   );
   const ha = a[gearAt],
     hb = other[gearAt];
-  const moved = Math.hypot(ha[0] - hb[0], ha[1] - hb[1]) > 4;
+  // An arrow only for a point that really travels between the two end poses.
+  const travels =
+    Math.hypot(sc.a[gearAt][0] - sc.b[gearAt][0], sc.a[gearAt][1] - sc.b[gearAt][1]) > 4;
+  const moved = travels && Math.hypot(ha[0] - hb[0], ha[1] - hb[1]) > 4;
+  const isHuman = body === "human";
 
   return (
     <div className={`overflow-hidden rounded-2xl bg-card ${className}`}>
@@ -4307,56 +4363,95 @@ export function ExerciseDemo({
             className="stroke-foreground/35"
           />
         )}
-        {seg("hip", "kn2", 9, "thigh", true)}
-        {seg("kn2", "ft2", 6.5, "shin", true)}
-        {seg("sh", "el2", 6.5, "upper", true)}
-        {seg("el2", "ha2", 5, "fore", true)}
-        {(["ft2"] as J[]).map((f) => (
-          <path
-            key={f}
-            d={`M${a[f][0] - 2.4} ${a[f][1] + 1.4} Q${a[f][0] - 2.6} ${a[f][1] - 2.4} ${a[f][0] + 0.5} ${a[f][1] - 2} L${a[f][0] + 5.2} ${a[f][1] - 0.2} Q${a[f][0] + 6.4} ${a[f][1] + 1.4} ${a[f][0] + 5} ${a[f][1] + 1.6} Z`}
-            className="fill-muted-foreground"
+        {body === "human" ? (
+          <HumanBody
+            a={a}
+            face={1}
+            work={sc.work}
+            t={t}
+            grip={sc.gear !== "none" ? "fist" : sc.mat ? "flat" : "open"}
           />
-        ))}
-        <path d={limbPath(a.sh, a.head, 5.5, 4.6, 5, 0.5)} className="fill-foreground" />
-        {seg("sh", "hip", 15, "torso")}
-        {seg("hip", "kn", 10, "thigh")}
-        {seg("kn", "ft", 7, "shin")}
-        <path
-          d={`M${a.ft[0] - 2.4} ${a.ft[1] + 1.4} Q${a.ft[0] - 2.6} ${a.ft[1] - 2.4} ${a.ft[0] + 0.5} ${a.ft[1] - 2} L${a.ft[0] + 5.2} ${a.ft[1] - 0.2} Q${a.ft[0] + 6.4} ${a.ft[1] + 1.4} ${a.ft[0] + 5} ${a.ft[1] + 1.6} Z`}
-          className="fill-foreground"
-        />
-        {seg("sh", "el", 7, "upper")}
-        {seg("el", "ha", 5.5, "fore")}
-        <circle
-          cx={a.sh[0]}
-          cy={a.sh[1] + 1.2}
-          r="4.4"
-          className={sc.work.includes("upper") ? "fill-foreground" : "fill-foreground"}
-        />
-        {sc.work.includes("upper") && (
-          <circle
-            cx={a.sh[0]}
-            cy={a.sh[1] + 1.2}
-            r="4.4"
-            className="fill-coral"
-            opacity={0.25 + 0.75 * t}
-          />
+        ) : (
+          <>
+            {seg("hip", "kn2", 9, "thigh", true)}
+            {seg("kn2", "ft2", 6.5, "shin", true)}
+            {seg("sh", "el2", 6.5, "upper", true)}
+            {seg("el2", "ha2", 5, "fore", true)}
+            {(["ft2"] as J[]).map((f) => (
+              <path
+                key={f}
+                d={`M${a[f][0] - 2.4} ${a[f][1] + 1.4} Q${a[f][0] - 2.6} ${a[f][1] - 2.4} ${a[f][0] + 0.5} ${a[f][1] - 2} L${a[f][0] + 5.2} ${a[f][1] - 0.2} Q${a[f][0] + 6.4} ${a[f][1] + 1.4} ${a[f][0] + 5} ${a[f][1] + 1.6} Z`}
+                className="fill-muted-foreground"
+              />
+            ))}
+            <path d={limbPath(a.sh, a.head, 5.5, 4.6, 5, 0.5)} className="fill-foreground" />
+            {seg("sh", "hip", 15, "torso")}
+            {seg("hip", "kn", 10, "thigh")}
+            {seg("kn", "ft", 7, "shin")}
+            <path
+              d={`M${a.ft[0] - 2.4} ${a.ft[1] + 1.4} Q${a.ft[0] - 2.6} ${a.ft[1] - 2.4} ${a.ft[0] + 0.5} ${a.ft[1] - 2} L${a.ft[0] + 5.2} ${a.ft[1] - 0.2} Q${a.ft[0] + 6.4} ${a.ft[1] + 1.4} ${a.ft[0] + 5} ${a.ft[1] + 1.6} Z`}
+              className="fill-foreground"
+            />
+            {seg("sh", "el", 7, "upper")}
+            {seg("el", "ha", 5.5, "fore")}
+            <circle
+              cx={a.sh[0]}
+              cy={a.sh[1] + 1.2}
+              r="4.4"
+              className={sc.work.includes("upper") ? "fill-foreground" : "fill-foreground"}
+            />
+            {sc.work.includes("upper") && (
+              <circle
+                cx={a.sh[0]}
+                cy={a.sh[1] + 1.2}
+                r="4.4"
+                className="fill-coral"
+                opacity={0.25 + 0.75 * t}
+              />
+            )}
+            <circle cx={a.ha[0]} cy={a.ha[1]} r="2.3" className="fill-foreground" />
+            <ellipse rx="5" ry="6" cx={a.head[0]} cy={a.head[1]} className="fill-foreground" />
+          </>
         )}
-        <circle cx={a.ha[0]} cy={a.ha[1]} r="2.3" className="fill-foreground" />
-        <ellipse rx="5" ry="6" cx={a.head[0]} cy={a.head[1]} className="fill-foreground" />
         {sc.gear === "barbell" &&
           at(
             gearAt,
-            <g>
-              <circle r="8" className="fill-foreground" />
-              <circle r="2.2" className="fill-card" />
-            </g>,
+            body === "human" ? (
+              <g>
+                <ellipse cx="-2.2" cy="-1.4" rx="2.4" ry="7.2" fill={IRON} opacity="0.7" />
+                <path
+                  d="M-2.2 -1.4 L2.2 1.4"
+                  stroke={IRON_EDGE}
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+                <ellipse
+                  cx="2.2"
+                  cy="1.4"
+                  rx="2.7"
+                  ry="7.6"
+                  fill={IRON}
+                  stroke={IRON_EDGE}
+                  strokeWidth="0.8"
+                />
+                <ellipse cx="2.2" cy="1.4" rx="0.8" ry="2.0" className="fill-card" />
+              </g>
+            ) : (
+              <g>
+                <circle r="8" className="fill-foreground" />
+                <circle r="2.2" className="fill-card" />
+              </g>
+            ),
           )}
         {sc.gear === "dumbbell" &&
           at(
             gearAt,
-            <g className="fill-foreground">
+            <g
+              className={body === "human" ? undefined : "fill-foreground"}
+              fill={body === "human" ? IRON : undefined}
+              stroke={body === "human" ? IRON_EDGE : undefined}
+              strokeWidth={body === "human" ? 0.6 : undefined}
+            >
               <rect x="-6" y="-2" width="12" height="4" rx="1" />
               <rect x="-7" y="-4.5" width="4" height="9" rx="1.5" />
               <rect x="3" y="-4.5" width="4" height="9" rx="1.5" />
@@ -4430,12 +4525,14 @@ export function ExerciseDemo({
               nx = -nx;
               ny = -ny;
             }
-            const off = 10,
-              cl = (v: number) => Math.min(96, Math.max(4, v));
+            // The human figure is fuller, so its arrow sits further out and stays above the floor.
+            const off = isHuman ? 16 : 10,
+              cl = (v: number) => Math.min(96, Math.max(4, v)),
+              cy2 = (v: number) => (isHuman ? Math.min(84, cl(v)) : cl(v));
             const x1 = cl(s0[0] + dx * 0.15 + nx * off),
-              y1 = cl(s0[1] + dy * 0.15 + ny * off);
+              y1 = cy2(s0[1] + dy * 0.15 + ny * off);
             const x2 = cl(s0[0] + dx * 0.85 + nx * off),
-              y2 = cl(s0[1] + dy * 0.85 + ny * off);
+              y2 = cy2(s0[1] + dy * 0.85 + ny * off);
             return (
               <line
                 x1={x1}

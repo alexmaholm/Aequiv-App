@@ -12,12 +12,20 @@ describe("övningsanimationer", () => {
       const { sc } = sceneFor(ex);
       const a = sc.a as Record<string, Point>;
       const b = sc.b as Record<string, Point>;
+      const mid = sc.mid as Record<string, Point> | undefined;
       for (const t of [0.25, 0.5, 0.75]) {
-        const m = interpolatePose(a, b, t, sc.turn, sc.depth) as Record<string, Point>;
+        const m = (
+          mid
+            ? t < 0.5
+              ? interpolatePose(a, mid, t * 2, sc.turn, sc.depth)
+              : interpolatePose(mid, b, (t - 0.5) * 2, sc.turn, sc.depth)
+            : interpolatePose(a, b, t, sc.turn, sc.depth)
+        ) as Record<string, Point>;
         for (const [j, parent] of Object.entries(PARENT)) {
           if (!a[j] || !a[parent] || sc.depth?.includes(j as never)) continue;
           const la = len(a[parent]!, a[j]!);
           const lb = len(b[parent]!, b[j]!);
+          const lmid = mid ? len(mid[parent]!, mid[j]!) : la;
           const lm = len(m[parent]!, m[j]!);
           if (lm < Math.min(la, lb) * 0.99 || lm > Math.max(la, lb) * 1.01)
             bad.push(`${ex.name} ${j}`);

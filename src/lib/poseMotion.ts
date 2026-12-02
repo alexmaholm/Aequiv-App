@@ -86,5 +86,56 @@ export function interpolatePose<K extends string>(
     const p = out[parent]!;
     out[j] = [p[0] + Math.cos(ang) * l, p[1] + Math.sin(ang) * l];
   }
+  // Planted hands and feet (same place at both ends) stay put: solve the elbow or knee so the
+  // limb reaches them with its own length, bending to the same side as in the first pose.
+  for (const [root, mid, end] of LIMBS) {
+    if (!A[end] || !B[end] || !A[mid] || !A[root] || depth.includes(end) || depth.includes(mid))
+      continue;
+    if (Math.hypot(A[end]![0] - B[end]![0], A[end]![1] - B[end]![1]) > 0.5) continue;
+    const l1 = lerpLen(A, B, root, mid, t);
+    const l2 = lerpLen(A, B, mid, end, t);
+    const side = Math.sign(cross(sub(A[end]!, A[root]!), sub(A[mid]!, A[root]!))) || 1;
+    const target = lin(end);
+    const r = out[root]!;
+    const m = twoBone(r, target, l1, l2, side);
+    out[mid] = m;
+    // The end itself follows only when the limb can reach it.
+    const dir = norm2(sub(target, m));
+    out[end] = [m[0] + dir[0] * l2, m[1] + dir[1] * l2];
+  }
   return out as Record<K, Point>;
+}
+
+const LIMBS: [string, string, string][] = [
+  ["sh", "el", "ha"],
+  ["sh", "el2", "ha2"],
+  ["hip", "kn", "ft"],
+  ["hip", "kn2", "ft2"],
+];
+const sub = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]];
+const cross = (a: Point, b: Point) => a[0] * b[1] - a[1] * b[0];
+const norm2 = (v: Point): Point => {
+  const l = Math.hypot(v[0], v[1]) || 1;
+  return [v[0] / l, v[1] / l];
+};
+function lerpLen(
+  A: Record<string, Point>,
+  B: Record<string, Point>,
+  p: string,
+  q: string,
+  t: number,
+) {
+  const la = Math.hypot(A[q]![0] - A[p]![0], A[q]![1] - A[p]![1]);
+  const lb = Math.hypot(B[q]![0] - B[p]![0], B[q]![1] - B[p]![1]);
+  return la + (lb - la) * t;
+}
+
+/** Where the middle joint goes so two bones from `root` reach `target`; `side` picks the bend. */
+export function twoBone(root: Point, target: Point, l1: number, l2: number, side: number): Point {
+  const v = sub(target, root);
+  const d = Math.min(l1 + l2 - 1e-6, Math.max(Math.abs(l1 - l2) + 1e-6, Math.hypot(v[0], v[1])));
+  const base = Math.atan2(v[1], v[0]);
+  const ang = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
+  const a = base + side * ang;
+  return [root[0] + Math.cos(a) * l1, root[1] + Math.sin(a) * l1];
 }

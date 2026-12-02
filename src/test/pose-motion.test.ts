@@ -37,4 +37,24 @@ describe("rörelse mellan två ställningar", () => {
     const back = interpolatePose(down, up, 0.5, { el: 1 }).el;
     expect(Math.sign(fwd[0] - 50)).toBe(-Math.sign(back[0] - 50));
   });
+
+  it("håller en hand som står på golvet stilla medan axeln rör sig", () => {
+    const top = {
+      hip: [45, 72] as Point,
+      sh: [70, 65] as Point,
+      el: [70, 78] as Point,
+      ha: [70, 91] as Point,
+    };
+    const low = {
+      hip: [45, 80] as Point,
+      sh: [70, 81] as Point,
+      el: [62, 86] as Point,
+      ha: [70, 91] as Point,
+    };
+    for (const t of [0.25, 0.5, 0.75]) {
+      const p = interpolatePose(top, low, t);
+      expect(p.ha[0]).toBeCloseTo(70, 1);
+      expect(p.ha[1]).toBeCloseTo(91, 1);
+    }
+  });
 });
