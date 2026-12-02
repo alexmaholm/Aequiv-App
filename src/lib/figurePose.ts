@@ -6,14 +6,29 @@ type P = [number, number];
 type Joint = "head" | "sh" | "hip" | "kn" | "ft" | "el" | "ha" | "kn2" | "ft2" | "el2" | "ha2";
 type Pose = Partial<Record<Joint, P>>;
 
-/** Front view when the two arms or the two legs are spread to either side of the body. */
-export function viewOf(a: Pose): "side" | "front" {
-  const apart = (p: Joint, q: Joint) => {
-    const u = a[p];
-    const v = a[q];
-    return !!u && !!v && Math.abs(u[0] - v[0]) > 8;
+/**
+ * Front view when the legs mirror each other around the hips: apart, as far out on either side and
+ * at the same height. Seen from the side the legs stand together, or split front to back at
+ * different heights (running, a lunge); the arms are no guide, since a running arm swing mirrors too.
+ * The torso must be upright: a plank or crawl from the side can have its knees level.
+ */
+export function viewOf(a: Pose, b?: Pose): "side" | "front" {
+  const legsMirrored = (p: Pose) => {
+    const u = p.kn;
+    const v = p.kn2;
+    const c = p.hip;
+    const sh = p.sh;
+    if (!u || !v || !c || !sh) return false;
+    // A plank or crawl seen from the side can have its knees level; a front view stands upright.
+    const upright = Math.abs(c[0] - sh[0]) < Math.abs(c[1] - sh[1]);
+    return (
+      upright &&
+      Math.abs(u[0] - v[0]) >= 5 &&
+      Math.abs(u[0] - c[0] + (v[0] - c[0])) < 3 &&
+      Math.abs(u[1] - v[1]) < 3
+    );
   };
-  return apart("el", "el2") || apart("kn", "kn2") ? "front" : "side";
+  return legsMirrored(a) || (!!b && legsMirrored(b)) ? "front" : "side";
 }
 
 const cross = (u: P, v: P) => u[0] * v[1] - u[1] * v[0];

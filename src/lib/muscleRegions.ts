@@ -59,6 +59,11 @@ export function regionsFor(
         if (pull && main) add("biceps");
         break;
       case "axlar":
+        // Shrugs work the trapezius, not the deltoids.
+        if (has(/shrug|axelryck/)) {
+          add("upperBack");
+          break;
+        }
         add("delts");
         if (has(/face ?pull|omvänd|reverse|rear|y-lyft|revfly|reardelt/)) add("upperBack");
         if (armPress && main) add("triceps");

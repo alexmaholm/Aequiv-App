@@ -15,6 +15,10 @@ describe("figurens vy och riktning", () => {
     expect(viewOf(scene("Sidolyft").a)).toBe("front");
     expect(viewOf(scene("Knäböj").a)).toBe("side");
     expect(viewOf(scene("Bänkpress").a)).toBe("side");
+    // Legs split front to back (running, lunges) are a side view, not a front view.
+    expect(viewOf(scene("Höga knän").a, scene("Höga knän").b)).toBe("side");
+    expect(viewOf(scene("Utfallssteg").a, scene("Utfallssteg").b)).toBe("side");
+    expect(viewOf(scene("Sidoutfall").a, scene("Sidoutfall").b)).toBe("front");
   });
   it("vänder figuren dit knät visar, även när den är ritad åt vänster", () => {
     for (const n of ["Knäböj", "Bänkpress", "Armhävningar"]) {

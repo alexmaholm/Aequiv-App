@@ -25,6 +25,7 @@ describe("muskler som lyser i övningsdemon", () => {
   });
   it("hittar axlar, sneda bukmuskler, vader och insida lår", () => {
     expect(of("Sidolyft")).toContain("delts");
+    expect(of("Shrugs")).toContain("upperBack");
     expect(of("Ryska twist")).toContain("obliques");
     expect(of("Tåhävningar")).toContain("calves");
     expect(of("Adduktormaskin")).toContain("adductors");

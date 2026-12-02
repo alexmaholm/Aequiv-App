@@ -3988,7 +3988,7 @@ export function ExerciseDemo({
     Math.hypot(sc.a[gearAt][0] - sc.b[gearAt][0], sc.a[gearAt][1] - sc.b[gearAt][1]) > 4;
   const moved = travels && Math.hypot(ha[0] - hb[0], ha[1] - hb[1]) > 4;
   const isHuman = body === "human";
-  const view = viewOf(sc.a);
+  const view = viewOf(sc.a, sc.b);
   const regions = regionsFor(ex, pat);
   // A closed hand round any handle; flat when the hands are on the floor; relaxed otherwise.
   const grip: Grip =
