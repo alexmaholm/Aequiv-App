@@ -1,0 +1,32 @@
+/**
+ * How the exercise figure is seen. The demo poses are flat drawings: a side view unless the arms or
+ * legs are mirrored around the body, and facing right unless the joints say otherwise.
+ */
+type P = [number, number];
+type Pose = Record<string, P>;
+
+/** Front view when the two arms or the two legs are spread to either side of the body. */
+export function viewOf(a: Pose): "side" | "front" {
+  const apart = (p: string, q: string) => !!a[p] && !!a[q] && Math.abs(a[p]![0] - a[q]![0]) > 8;
+  return apart("el", "el2") || apart("kn", "kn2") ? "front" : "side";
+}
+
+const cross = (u: P, v: P) => u[0] * v[1] - u[1] * v[0];
+const sub = (p: P, q: P): P => [p[0] - q[0], p[1] - q[1]];
+
+/**
+ * Which way a side-view figure faces (1 = right, -1 = left). A knee only bends backwards, so a
+ * bent knee shows the front; an elbow only bends forwards and is the fallback. Facing right when
+ * both limbs are straight in both poses.
+ */
+export function facingOf(a: Pose, b: Pose): 1 | -1 {
+  let score = 0;
+  for (const p of [a, b]) {
+    if (!p.hip || !p.kn || !p.ft || !p.sh || !p.el || !p.ha) continue;
+    const knee = cross(sub(p.kn, p.hip), sub(p.ft, p.kn));
+    const elbow = cross(sub(p.el, p.sh), sub(p.ha, p.el));
+    if (Math.abs(knee) > 60) score += 2 * Math.sign(knee);
+    else if (Math.abs(elbow) > 60) score -= Math.sign(elbow);
+  }
+  return score < 0 ? -1 : 1;
+}
