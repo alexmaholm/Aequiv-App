@@ -7,7 +7,7 @@ CREATE OR REPLACE FUNCTION public.claim_photo_followup(p_limit integer, p_per_ph
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   uid uuid := auth.uid();

@@ -10,7 +10,7 @@ import { completeOnboarding, quickStartProfile } from "@/lib/balans";
 const POINTS = [
   { icon: ScanLine, label: "Foto", text: "Fota tallriken – makron på sekunder" },
   { icon: Mic, label: "Röst", text: "Logga set, reps och vikt med rösten" },
-  { icon: Activity, label: "Återhämtning", text: "Muskelstatus i realtid" },
+  { icon: Activity, label: "Återhämtning", text: "Muskelstatus dag för dag" },
   { icon: Cpu, label: "AI-coach", text: "Anpassar passet efter din dagsform" },
 ];
 

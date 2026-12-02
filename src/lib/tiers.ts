@@ -12,7 +12,7 @@ export interface Plan {
 
 export const PLANS: Plan[] = [
   { id: "month", label: "1 månad", price: 79, months: 1, tag: "Flexibelt" },
-  { id: "quarter", label: "3 månader", price: 199, months: 3, tag: "Populärast för 12 veckor" },
+  { id: "quarter", label: "3 månader", price: 199, months: 3, tag: "Ett 12-veckorsupplägg" },
   { id: "year", label: "12 månader", price: 699, months: 12, tag: "Bästa årspris" },
 ];
 

@@ -11,7 +11,10 @@ export const Route = createFileRoute("/integritet")({
           "Kort och ärligt: vilken data Aequiv sparar, hur AI-analysen fungerar och hur du raderar allt.",
       },
       { property: "og:title", content: "Integritetspolicy – Aequiv" },
-      { property: "og:description", content: "Din data stannar hos dig. Inga annonsnätverk." },
+      {
+        property: "og:description",
+        content: "Var din data finns, hur AI används och hur du raderar allt. Inga annonsnätverk.",
+      },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -26,7 +29,7 @@ function Privacy() {
         Vi samlar bara in det som behövs för att appen ska fungera. Tar ungefär två minuter att
         läsa.
       </p>
-      <LegalSection title="Din data stannar hos dig">
+      <LegalSection title="Var din data finns">
         <p>
           Måltider, vatten, träningspass, vikt och profil sparas lokalt på din telefon. Appen
           fungerar utan konto.
@@ -38,9 +41,9 @@ function Privacy() {
       </LegalSection>
       <LegalSection title="Hur AI-analysen fungerar">
         <p>
-          När du använder fotologg, textlogg, AI-coach eller Töm kylen skickas bilden eller texten
-          krypterat till Google Gemini för att räkna ut ett svar. Bilderna sparas inte av oss och
-          används inte för att träna AI-modeller.
+          När du använder fotologg, textlogg eller AI-coach skickas bilden eller texten krypterat
+          till Google Gemini för att räkna ut ett svar. Bilderna sparas inte av oss och används inte
+          för att träna AI-modeller.
         </p>
       </LegalSection>
       <LegalSection title="Hälsodata">
