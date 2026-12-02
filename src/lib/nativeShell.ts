@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { androidBackAction, OPEN_LAYER_SELECTOR } from "@/lib/backNavigation";
+import { rootFontSize, textScale } from "@/lib/textSize";
 
 export type NativeNavigation = {
   canGoBack: () => boolean;
@@ -11,8 +12,8 @@ export type NativeNavigation = {
 /**
  * Behaviour that makes the phone apps feel like apps rather than pages: no keyboard accessory bar
  * (the "‹ › Done" strip), the tab bar steps aside while the keyboard is open, and Android's back
- * button works like in other apps. iOS swipe back and the page not bouncing are set natively in
- * ios/App/App/AppViewController.swift.
+ * button works like in other apps. On iOS the app follows the system text size (Dynamic Type).
+ * Swipe back and the page not bouncing are set natively in ios/App/App/AppViewController.swift.
  */
 export async function setupNativeShell(nav: NativeNavigation): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
@@ -26,6 +27,13 @@ export async function setupNativeShell(nav: NativeNavigation): Promise<void> {
     await Keyboard.addListener("keyboardWillHide", () => root.classList.remove("keyboard-open"));
   } catch {
     // Keyboard plugin unavailable.
+  }
+  if (platform === "ios") {
+    followSystemTextSize();
+    // People change the text size in Settings while the app is in the background.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") followSystemTextSize();
+    });
   }
   if (platform !== "android") return;
   try {
@@ -46,4 +54,17 @@ export async function setupNativeShell(nav: NativeNavigation): Promise<void> {
   } catch {
     // App plugin unavailable: Android's default back closes the app.
   }
+}
+
+/** Reads iOS's body text size (Dynamic Type) and scales the app's rem base to match. */
+function followSystemTextSize(): void {
+  const probe = document.createElement("span");
+  probe.style.font = "-apple-system-body";
+  probe.style.position = "absolute";
+  probe.style.visibility = "hidden";
+  probe.textContent = "A";
+  document.body.appendChild(probe);
+  const px = parseFloat(getComputedStyle(probe).fontSize);
+  probe.remove();
+  document.documentElement.style.fontSize = rootFontSize(textScale(px));
 }

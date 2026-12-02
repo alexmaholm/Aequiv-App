@@ -195,22 +195,27 @@ function Settings() {
       </Section>
 
       <Section title="Träningsdagar">
-        <div className="-mx-3 grid grid-cols-7">
-          {WEEKDAYS.map((d, i) => (
-            <button
-              key={d}
-              type="button"
-              aria-pressed={p.days.includes(i)}
-              onClick={() =>
-                set({
-                  days: p.days.includes(i) ? p.days.filter((x) => x !== i) : [...p.days, i].sort(),
-                })
-              }
-              className="label-xs h-11 rounded-md border border-transparent text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
-            >
-              {d}
-            </button>
-          ))}
+        {/* Seven days on one row while each gets 44 px; otherwise 4 + 3. */}
+        <div className="-mx-4 @container">
+          <div className="grid grid-cols-4 @min-[308px]:grid-cols-7">
+            {WEEKDAYS.map((d, i) => (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={p.days.includes(i)}
+                onClick={() =>
+                  set({
+                    days: p.days.includes(i)
+                      ? p.days.filter((x) => x !== i)
+                      : [...p.days, i].sort(),
+                  })
+                }
+                className="label-xs h-11 rounded-md border border-transparent text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-secondary aria-pressed:text-foreground"
+              >
+                {d}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="flex min-h-11 items-center justify-between gap-3 text-sm">
           Passlängd

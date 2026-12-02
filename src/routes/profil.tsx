@@ -131,7 +131,7 @@ function Profile() {
     <div className="space-y-4">
       <PageHeader title="Profil" />
 
-      <section className="panel flex items-center gap-4 p-5">
+      <section className="panel flex flex-wrap items-center gap-4 p-5">
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
@@ -166,7 +166,7 @@ function Profile() {
           }}
         />
         <form
-          className="flex min-w-0 flex-1 flex-col gap-2"
+          className="flex min-w-0 flex-1 basis-48 flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             const n = name.trim();
@@ -181,7 +181,7 @@ function Profile() {
           <div className="flex gap-2">
             <Input
               id="profile-name"
-              className="h-11 rounded-md"
+              className="h-11 min-w-0 flex-1 rounded-md"
               placeholder="Ditt namn"
               value={name}
               maxLength={40}

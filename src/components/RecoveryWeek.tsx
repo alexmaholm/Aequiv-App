@@ -42,7 +42,7 @@ export function RecoveryWeek() {
 
   const trained = demoTrained(day).map((m) => nameOf(m).toLowerCase());
   return (
-    <div aria-hidden className="grid grid-cols-2 items-center gap-6">
+    <div aria-hidden className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-6">
       <BodyFigure
         tone={(m) => demoTone(m, day)}
         className="max-h-[17rem] w-full lg:max-h-[32rem]"
@@ -56,9 +56,9 @@ export function RecoveryWeek() {
           {FRONT.map(({ m }) => {
             const tone = demoTone(m, day);
             return (
-              <li key={m} className="flex items-center justify-between gap-2 py-1.5">
+              <li key={m} className="flex flex-wrap items-center justify-between gap-x-2 py-1.5">
                 <span>{nameOf(m)}</span>
-                <span className="flex items-center gap-2 text-muted-foreground">
+                <span className="ml-auto flex items-center gap-2 text-muted-foreground">
                   {LABEL[tone]}
                   <span className={`h-2 w-2 rounded-full ${TONE[tone].dot}`} />
                 </span>
