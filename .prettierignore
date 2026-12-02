@@ -6,3 +6,6 @@ pnpm-lock.yaml
 package-lock.json
 bun.lock
 routeTree.gen.ts
+native-dist
+ios/App/App/public
+android/app/src/main/assets/public

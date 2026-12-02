@@ -6,10 +6,15 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// The iOS and Android apps ship the interface inside the app (npm run build:native). That build is a
+// single-page app: the shell is prerendered and every screen renders on the phone.
+const nativeBuild = process.env["AEQUIV_NATIVE"] === "1";
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(nativeBuild ? { spa: { enabled: true } } : {}),
   },
 });

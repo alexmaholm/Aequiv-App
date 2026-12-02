@@ -1,15 +1,36 @@
 # Publicera Aequiv i App Store och Google Play
 
-## Läget
+## Så fungerar appen
 
-Apparna är ett Capacitor-skal som laddar `https://app.aequiv.com`. Allt som publiceras på webben syns
-därför direkt i apparna, utan ny version i butikerna.
+Gränssnittet är inbyggt i appen. Det byggs med `npm run build:native`, som skriver `native-dist/` och
+synkar det till iOS och Android. Appen startar och fungerar utan nät: logga mat och pass, vanor,
+framsteg, muskelkartan och inställningar.
 
-Klart i projektet:
+Appen är beroende av tre tjänster:
+
+| Tjänst                   | Används till                                                             |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `app.aequiv.com`         | AI: fotologg, textlogg och coach. Gemini-nyckeln ligger bara på servern. |
+| Supabase                 | Konto, inloggning och molnsynk                                           |
+| RevenueCat och butikerna | Köp av PRO                                                               |
+
+Om `app.aequiv.com` ligger nere fungerar allt utom AI.
+
+### Viktigt vid ändringar
+
+- **Gränssnittet ändras bara via en ny appversion.** Det som publiceras på webben syns inte i apparna
+  förrän ett nytt bygge ligger i butikerna.
+- **Serverfunktionerna delas med äldre appversioner.** En app som redan är installerad anropar
+  funktionerna på `app.aequiv.com` med de id:n den byggdes med. Byt inte namn på, flytta inte och ta inte
+  bort en serverfunktion (`createServerFn` i `src/lib/*.functions.ts`) som en publicerad appversion
+  använder. Lägg till en ny i stället och ta bort den gamla när ingen använder den längre.
+- **Servern godkänner apparnas ursprung** (`capacitor://localhost` och `https://localhost`) i CSRF-skyddet
+  och med CORS. Se `src/lib/nativeOrigins.ts`, `src/start.ts` och `src/server.ts`.
+
+## Klart i projektet
 
 - Aequivs ikon och startbild för iOS och Android (källfiler i `assets/`).
-- Mörk bakgrund från första bildrutan, och startbilden ligger kvar tills första skärmen är ritad.
-- Egen sida när nätet saknas (`native-shell/offline.html`), som försöker igen när telefonen är online.
+- Mörk bakgrund från första bildrutan.
 - Safe area sköts i CSS (`contentInset: "never"`), så sidhuvudet ligger lika på alla flikar.
 - Vibration via iOS och Androids inbyggda motor (`@capacitor/haptics`).
 - Behörigheter: kamera, mikrofon och taligenkänning på iOS, kamera och mikrofon på Android.
@@ -17,8 +38,23 @@ Klart i projektet:
 - Hälsa-synken är dold tills ett riktigt HealthKit- och Health Connect-tillägg finns.
 - Skärmbilder för App Store, 6,9 tum (1320 × 2868): `store/ios-6.9/`.
 
-Testat i iOS-simulatorn (iPhone 17 och iPhone 18 Pro Max). Inte testat på en riktig telefon.
-Android är inte byggt, eftersom Android Studio inte är installerat på datorn.
+Testat i iOS-simulatorn. Appen ritar sin första sida 0,3–0,4 sekunder efter att webbvyn har startat.
+Simulatorn lägger till flera sekunder för att starta WebKit, så starttiden måste mätas på en riktig
+telefon. Android är inte byggt, eftersom Android Studio inte är installerat på datorn.
+
+## Måste lösas före lansering
+
+**Inloggning med Apple och Google fungerar inte i apparna.** Inloggningen öppnar Apples och Googles
+sidor, och de lämnar appen och kommer inte tillbaka. Google blockerar dessutom inloggning i inbäddade
+webbvyer. Inloggning med e-post och lösenord fungerar.
+
+Lösningen är inbyggd inloggning:
+
+- Sign in with Apple via ett Capacitor-tillägg.
+- Google via systemets inloggningsflöde.
+- Tokenet lämnas till Supabase (`signInWithIdToken`).
+
+Apple kräver Sign in with Apple när Google-inloggning finns (riktlinje 4.8).
 
 ## Det bara du kan göra
 
@@ -29,22 +65,23 @@ Android är inte byggt, eftersom Android Studio inte är installerat på datorn.
 
 ### iOS
 
-1. Kör `bun install`, `npx cap sync ios` och `npx cap open ios`.
+1. Kör `bun install` och `npm run build:native`, sedan `npx cap open ios`.
 2. I Xcode: välj målet **App**, sedan **Signing & Capabilities**, och välj ditt team. Bundle id är
    `com.aequiv.app`.
 3. Koppla in din iPhone och tryck **Run**. Gå igenom listan under "Kontrollera på riktig telefon".
 4. Skapa appen i App Store Connect med samma bundle id.
-5. Lägg upp produkterna för PRO i App Store Connect och koppla dem i RevenueCat. Loggen visar idag
-   att RevenueCat inte hittar några erbjudanden ("offerings").
+5. Lägg upp produkterna för PRO i App Store Connect och koppla dem i RevenueCat. Loggen visar idag att
+   RevenueCat inte hittar några erbjudanden ("offerings").
 6. I Xcode: **Product → Archive → Distribute App → TestFlight**.
+7. Under **Pricing and Availability**: välj bara **Sverige** till att börja med (se nedan).
 
 ### Android
 
 1. Installera Android Studio. JDK och Android SDK ingår.
-2. Kör `npx cap sync android` och `npx cap open android`.
+2. Kör `npm run build:native` och `npx cap open android`.
 3. Kör på en telefon eller emulator.
-4. **Build → Generate Signed Bundle (.aab)**. Skapa en uppladdningsnyckel och spara den säkert.
-   Utan den går det inte att uppdatera appen.
+4. **Build → Generate Signed Bundle (.aab)**. Skapa en uppladdningsnyckel och spara den säkert. Utan den
+   går det inte att uppdatera appen.
 5. Skapa appen i Play Console. Ladda upp `.aab` till spåret **Internal testing** först.
 6. Google Play godtar som mest förhållandet 2:1. Skärmbilderna i `store/ios-6.9/` är högre än så och
    behöver beskäras för Play.
@@ -62,23 +99,29 @@ Android är inte byggt, eftersom Android Studio inte är installerat på datorn.
   - **Köp:** hanteras via RevenueCat.
   - Ingen spårning och inga annonser.
 - **Radera konto:** krävs i appen och finns redan under Inställningar.
-- **Logga in med Apple:** Apple kräver det när Google-inloggning finns. Knappen finns, men Apple och
-  Google måste vara aktiverade som providers i Supabase.
 
 ## Kontrollera på riktig telefon
 
-- Första starten: hur lång tid tills startskärmen syns? I en helt ny simulator tog det upp till
-  50 sekunder. En riktig iPhone är sannolikt snabbare, men det behöver mätas.
+- Starttid: från tryck på ikonen till startskärmen, både första gången och därefter.
 - Notch, Dynamic Island och hemindikatorn: sidhuvud och flikrad.
+- Flygplansläge: appen ska starta och allt utom AI fungera.
 - Vibration när du loggar mat, vatten och avslutar ett pass.
 - Kamera (fotologg och streckkod) och mikrofon (röstloggning).
-- Flygplansläge: sidan "Ingen anslutning" och "Försök igen".
+- Inloggning med e-post, sedan en AI-funktion (anropet går till `app.aequiv.com`).
 - Köp och "Återställ köp" i TestFlight med sandlådekonto.
 
-## Före lansering (rekommenderat)
+## Internationellt efter Sverige
 
-1. **Bygg in gränssnittet i appen** i stället för att ladda det från webben. Då startar appen utan nät
-   och snabbare första gången, och risken minskar att Apple avvisar den som "en webbsida"
-   (riktlinje 4.2). Server-funktionerna (AI, synk) anropas då direkt mot `app.aequiv.com`.
-2. **HealthKit och Health Connect** med ett riktigt tillägg, så att Hälsa-synken kan visas igen.
-3. **Migrering 0003** (`drizzle/migrations/0003_ai_usage.sql`) körs innan PR #37 slås ihop.
+Appen lanseras i Sverige först. Inför fler länder:
+
+- **Språk:** all text är svensk och skriven direkt i koden. Lägg in språkhantering och börja med
+  engelska. Datum och tal formateras i dag som svenska (`sv-SE`) på många ställen.
+- **Butikerna:** Apple och Google räknar om priset till varje lands valuta. Länder väljs under
+  tillgänglighet. Butikstexter, skärmbilder och integritetspolicy behövs på varje språk.
+- **Innehåll:** livsmedelsdatabasen och näringsråden utgår från Sverige (NNR 2023). Enheter som pund
+  och kilojoule behöver stöd där de används.
+- **Juridik:** villkor och integritetspolicy för varje marknad, och moms och skatt per land via butikerna.
+
+## Senare
+
+- HealthKit och Health Connect med ett riktigt tillägg, så att Hälsa-synken kan visas igen.
