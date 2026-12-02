@@ -11,6 +11,8 @@ import { AppShell, PageLoading } from "@/components/AppShell";
 import { StartScreen } from "@/components/StartScreen";
 import { isPro } from "@/lib/tiers";
 import { NATIVE_BUILD } from "@/lib/nativeBuild";
+import { muscleSentence, targetMuscles } from "@/lib/exercises";
+import { TodayFigure } from "@/components/TodayFigure";
 import {
   dateKey,
   GLASS_ML,
@@ -67,6 +69,8 @@ function Today() {
   const today = dateKey();
   const meals = s.meals.filter((m) => m.date === today);
   const workout = s.workouts.find((w) => w.date === today);
+  const pro = isPro(s);
+  const targets = workout ? targetMuscles(workout.exercises) : [];
   const h = s.habits[today] ?? { water: 0 };
   const setWater = (water: number) => {
     void haptic("light");
@@ -91,11 +95,11 @@ function Today() {
     <div className="space-y-4">
       <PageHeader title="Idag" sub={prettyDate(today)} />
 
-      <BodyToday workouts={s.workouts} today={today} pro={isPro(s)} />
+      <BodyToday workouts={s.workouts} today={today} pro={pro} />
 
       <EnergyToday eaten={eaten} target={target} today={today} showKcal={!p.hideCalories} />
 
-      <section className="panel p-5" aria-label="Dagens pass">
+      <section className="panel @container p-5" aria-label="Dagens pass">
         <div className="flex items-center justify-between">
           <p className="label-xs">Dagens pass</p>
           {workout && (
@@ -104,14 +108,26 @@ function Today() {
             </p>
           )}
         </div>
-        <h2 className="mt-2 text-xl font-semibold tracking-tight">
-          {workout ? workout.title : "Ingen träning planerad"}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {workout
-            ? `${KIND_LABEL[workout.kind]} · ${workout.durationMin} min · ${workout.exercises.length} moment`
-            : "Vilodag – eller logga ett eget pass."}
-        </p>
+        <div className="mt-2 flex items-center gap-5">
+          {/* PRO already shows the body with recovery colours at the top of Hem. */}
+          {!pro && targets.length > 0 && <TodayFigure muscles={targets} />}
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {workout ? workout.title : "Ingen träning planerad"}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {workout
+                ? `${KIND_LABEL[workout.kind]} · ${workout.durationMin} min · ${workout.exercises.length} moment`
+                : "Vilodag – eller logga ett eget pass."}
+            </p>
+            {!pro && targets.length > 0 && (
+              <p className="mt-3 text-sm">
+                <span className="text-muted-foreground">Tränar </span>
+                {muscleSentence(targets)}
+              </p>
+            )}
+          </div>
+        </div>
         <Link
           to="/traning"
           search={{ starta: workout?.id }}
