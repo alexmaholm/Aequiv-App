@@ -3,11 +3,16 @@
  * legs are mirrored around the body, and facing right unless the joints say otherwise.
  */
 type P = [number, number];
-type Pose = Record<string, P>;
+type Joint = "head" | "sh" | "hip" | "kn" | "ft" | "el" | "ha" | "kn2" | "ft2" | "el2" | "ha2";
+type Pose = Partial<Record<Joint, P>>;
 
 /** Front view when the two arms or the two legs are spread to either side of the body. */
 export function viewOf(a: Pose): "side" | "front" {
-  const apart = (p: string, q: string) => !!a[p] && !!a[q] && Math.abs(a[p]![0] - a[q]![0]) > 8;
+  const apart = (p: Joint, q: Joint) => {
+    const u = a[p];
+    const v = a[q];
+    return !!u && !!v && Math.abs(u[0] - v[0]) > 8;
+  };
   return apart("el", "el2") || apart("kn", "kn2") ? "front" : "side";
 }
 

@@ -3,6 +3,10 @@ import { Pause, Play } from "lucide-react";
 import type { ExercisePreset } from "@/lib/exercises";
 import { interpolatePose } from "@/lib/poseMotion";
 import { HumanBody } from "@/components/HumanFigure";
+import { FrontBody } from "@/components/FrontFigure";
+import type { Grip } from "@/components/figureKit";
+import { facingOf, viewOf } from "@/lib/figurePose";
+import { regionsFor } from "@/lib/muscleRegions";
 
 type P = [number, number];
 type J = "head" | "sh" | "hip" | "kn" | "ft" | "el" | "ha" | "kn2" | "ft2" | "el2" | "ha2";
@@ -3866,7 +3870,7 @@ export function ExerciseDemo({
   className = "",
   still,
   motion = "skeleton",
-  body = "classic",
+  body = "human",
 }: {
   ex: Pick<ExercisePreset, "name" | "muscle" | "track">;
   className?: string;
@@ -3874,7 +3878,7 @@ export function ExerciseDemo({
   still?: number;
   /** For side-by-side review: move every joint in a straight line, as before skeleton motion. */
   motion?: "skeleton" | "linear";
-  /** SPIKE: draw an anatomical human silhouette instead of the classic figure. */
+  /** The anatomical human figure (default), or the earlier stylised figure for comparison. */
   body?: "classic" | "human";
 }) {
   const [playing, setPlaying] = useState(still === undefined);
@@ -3984,6 +3988,11 @@ export function ExerciseDemo({
     Math.hypot(sc.a[gearAt][0] - sc.b[gearAt][0], sc.a[gearAt][1] - sc.b[gearAt][1]) > 4;
   const moved = travels && Math.hypot(ha[0] - hb[0], ha[1] - hb[1]) > 4;
   const isHuman = body === "human";
+  const view = viewOf(sc.a);
+  const regions = regionsFor(ex, pat);
+  // A closed hand round any handle; flat when the hands are on the floor; relaxed otherwise.
+  const grip: Grip =
+    sc.gear !== "none" ? "fist" : sc.mat || sc.a.ha[1] > 86 || sc.b.ha[1] > 86 ? "flat" : "open";
 
   return (
     <div className={`overflow-hidden rounded-2xl bg-card ${className}`}>
@@ -4364,13 +4373,18 @@ export function ExerciseDemo({
           />
         )}
         {body === "human" ? (
-          <HumanBody
-            a={a}
-            face={1}
-            work={sc.work}
-            t={t}
-            grip={sc.gear !== "none" ? "fist" : sc.mat ? "flat" : "open"}
-          />
+          view === "front" ? (
+            <FrontBody
+              a={a}
+              regions={regions}
+              t={t}
+              grip={grip}
+              armSide={sc.a.el[0] >= sc.a.sh[0] ? 1 : -1}
+              legSide={sc.a.kn[0] >= sc.a.hip[0] ? 1 : -1}
+            />
+          ) : (
+            <HumanBody a={a} face={facingOf(sc.a, sc.b)} regions={regions} t={t} grip={grip} />
+          )
         ) : (
           <>
             {seg("hip", "kn2", 9, "thigh", true)}
@@ -4461,12 +4475,20 @@ export function ExerciseDemo({
           at(
             gearAt,
             <g>
-              <circle cy="3" r="4.5" className="fill-foreground" />
+              <circle
+                cy="3"
+                r="4.5"
+                className={isHuman ? undefined : "fill-foreground"}
+                fill={isHuman ? IRON : undefined}
+                stroke={isHuman ? IRON_EDGE : undefined}
+                strokeWidth={isHuman ? 0.6 : undefined}
+              />
               <path
                 d="M-2.5 -0.5 V-4 H2.5 V-0.5"
                 fill="none"
                 strokeWidth="1.4"
-                className="stroke-foreground"
+                className={isHuman ? undefined : "stroke-foreground"}
+                stroke={isHuman ? IRON_EDGE : undefined}
               />
             </g>,
           )}
@@ -4502,7 +4524,13 @@ export function ExerciseDemo({
           at(
             gearAt,
             <g>
-              <circle r="5" className="fill-foreground" />
+              <circle
+                r="5"
+                className={isHuman ? undefined : "fill-foreground"}
+                fill={isHuman ? IRON : undefined}
+                stroke={isHuman ? IRON_EDGE : undefined}
+                strokeWidth={isHuman ? 0.6 : undefined}
+              />
               <circle r="1.6" className="fill-card" />
             </g>,
           )}
