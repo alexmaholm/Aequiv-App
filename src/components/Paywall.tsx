@@ -23,13 +23,12 @@ import {
   type PlanId,
 } from "@/lib/tiers";
 
+// Only what PRO actually unlocks (ProGate and isPro). Templates and micronutrients are free.
 const PERKS = [
   "AI-fotologg av tallriken",
   "AI-coach med personliga råd",
-  "Smarta träningsmallar & progressionsdata",
   "Röstloggning i gymmet",
   "Muskelåterhämtningskarta",
-  "Mikronäring: fibrer, socker, salt",
 ];
 
 export function Paywall({
