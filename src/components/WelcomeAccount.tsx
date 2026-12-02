@@ -29,7 +29,11 @@ export function WelcomeAccount() {
     if (user) close();
   }, [user]);
 
-  const open = ready && settled && pathname === "/" && !user && !seen && !!s?.profile?.tourSeen;
+  // Ask once there is something worth keeping: a logged meal or a finished set.
+  const hasProgress =
+    (s?.meals.length ?? 0) > 0 ||
+    (s?.workouts ?? []).some((w) => w.exercises.some((e) => e.done || e.log?.some((x) => x.done)));
+  const open = ready && settled && pathname === "/" && !user && !seen && hasProgress;
   return (
     <Dialog
       open={open}
@@ -40,7 +44,8 @@ export function WelcomeAccount() {
       <DialogContent className="max-w-sm rounded-xl p-8 text-center">
         <DialogTitle className="text-2xl">Skapa ditt konto</DialogTitle>
         <DialogDescription className="text-base">
-          Spara dina pass, måltider och din rad i molnet – så följer allt med om du byter telefon.
+          Du har börjat logga. Med ett konto sparas allt i molnet och följer med om du byter
+          telefon.
         </DialogDescription>
         <SignInOptions onDone={close} />
         <button

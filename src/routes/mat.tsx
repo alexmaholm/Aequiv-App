@@ -523,7 +523,7 @@ function AddMealDialog({
         ) : (
           <button
             onClick={() => setTab(null)}
-            className="flex min-h-10 items-center gap-1 self-start text-sm text-muted-foreground"
+            className="flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground"
           >
             <ChevronLeft className="h-4 w-4" /> Alla sätt att logga
           </button>

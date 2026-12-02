@@ -154,7 +154,7 @@ export function Paywall({
         </Button>
         <Button
           variant="ghost"
-          className="h-10 w-full rounded-md text-sm text-muted-foreground"
+          className="h-11 w-full rounded-md text-sm text-muted-foreground"
           onClick={restore}
         >
           Återställ köp

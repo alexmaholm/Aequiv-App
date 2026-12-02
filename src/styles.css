@@ -264,6 +264,17 @@ aside .tab-pill {
   }
 }
 
+/* Inga webbpilar i sifferfält: värden ändras med egna −/+ och sifferknappsatsen. */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 /* Inga grå blinkningar vid tryck: knapparna har egna tryck-lägen. */
 html {
   -webkit-tap-highlight-color: transparent;

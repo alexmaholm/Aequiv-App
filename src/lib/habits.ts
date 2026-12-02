@@ -54,6 +54,14 @@ type StreakInput = {
   habits: Record<string, DayHabits>;
 };
 
+/** Antal dagar totalt med en loggad måltid eller ett avslutat pass. Visas på Profil; raden visas på Framsteg. */
+export function activeDays(s: Pick<StreakInput, "meals" | "workouts">): number {
+  const days = new Set<string>();
+  for (const m of s.meals) days.add(m.date);
+  for (const w of s.workouts) if (w.status === "klart") days.add(w.date);
+  return days.size;
+}
+
 /** "Vila är också framsteg": vald vilodag eller planerat vilopass räknas som aktiv dag. */
 export function dayStatus(s: StreakInput, date: string): "aktiv" | "vila" | "tom" {
   const h = s.habits[date];

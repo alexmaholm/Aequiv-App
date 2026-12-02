@@ -6,8 +6,8 @@ import { toast } from "sonner";
 import { AppShell, NeedsOnboarding, PageLoading } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { addDays, dateKey, update, useBalans } from "@/lib/balans";
-import { streakInfo } from "@/lib/habits";
+import { dateKey, update, useBalans } from "@/lib/balans";
+import { activeDays } from "@/lib/habits";
 import { weightTrend } from "@/lib/progress";
 import { ThemePicker } from "@/components/ThemePicker";
 import { Paywall } from "@/components/Paywall";
@@ -119,7 +119,7 @@ function Profile() {
   const p = s.profile!;
   const [name, setName] = useState(p.name);
   const fileRef = useRef<HTMLInputElement>(null);
-  const streak = streakInfo(s, dateKey(), addDays);
+  const days = activeDays(s);
   const done = s.workouts.filter((w) => w.status === "klart").length;
   const avatar = p.avatar ?? "";
   const isPhoto = avatar.startsWith("data:");
@@ -199,18 +199,21 @@ function Profile() {
         </form>
       </section>
 
-      <section className="panel grid grid-cols-3 divide-x divide-border">
-        {[
-          { v: streak.streak, l: "Dagar i rad" },
-          { v: done, l: "Pass klara" },
-          { v: s.meals.length, l: "Måltider" },
-        ].map((x) => (
-          <div key={x.l} className="p-4">
-            <div className="telemetry text-2xl font-semibold tracking-[-0.03em]">{x.v}</div>
-            <div className="label-xs mt-1 text-muted-foreground">{x.l}</div>
-          </div>
-        ))}
-      </section>
+      {/* Totals since the start; the current streak lives on Framsteg. Hidden until there is any. */}
+      {days > 0 && (
+        <section className="panel grid grid-cols-3 divide-x divide-border">
+          {[
+            { v: days, l: "Aktiva dagar" },
+            { v: done, l: "Pass klara" },
+            { v: s.meals.length, l: "Måltider" },
+          ].map((x) => (
+            <div key={x.l} className="p-4">
+              <div className="telemetry text-2xl font-semibold tracking-[-0.03em]">{x.v}</div>
+              <div className="label-xs mt-1 text-muted-foreground">{x.l}</div>
+            </div>
+          ))}
+        </section>
+      )}
 
       <WeightLog />
 

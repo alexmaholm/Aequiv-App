@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Pause, Play } from "lucide-react";
 import type { ExercisePreset } from "@/lib/exercises";
 
 type P = [number, number];
@@ -4446,16 +4447,21 @@ export function ExerciseDemo({
           type="button"
           onClick={() => setPlaying((p) => !p)}
           aria-pressed={playing}
-          className={`rounded-xl py-2 text-xs font-semibold transition-colors ${playing ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+          className={`flex h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors ${playing ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
         >
-          {playing ? "❚❚ Paus" : "▶ Spela"}
+          {playing ? (
+            <Pause className="h-4 w-4" aria-hidden />
+          ) : (
+            <Play className="h-4 w-4" aria-hidden />
+          )}
+          {playing ? "Paus" : "Spela"}
         </button>
         {(["Start", "Topp"] as const).map((l, i) => (
           <button
             key={l}
             type="button"
             onClick={() => setPhase(i as 0 | 1)}
-            className={`rounded-xl py-2 text-xs font-semibold transition-colors ${!playing && phase === i ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+            className={`h-11 rounded-xl text-sm font-semibold transition-colors ${!playing && phase === i ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
           >
             {l}
           </button>

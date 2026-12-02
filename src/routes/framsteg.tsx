@@ -78,7 +78,11 @@ function Progress() {
         </p>
         <Meter value={streak / 7} className="mt-4 h-1.5" />
         <p className="mt-3 text-sm text-muted-foreground">
-          {streak >= 3 ? "Rutinen sitter." : "Bygg din rad dag för dag."}
+          {streak >= 3
+            ? "Rutinen sitter."
+            : streak === 0
+              ? "Logga en måltid eller ett pass idag, så startar din rad."
+              : "Bygg din rad dag för dag."}
           {restDays ? ` ${restDays} vilodag${restDays > 1 ? "ar" : ""} ingår i din rad.` : ""}
         </p>
       </section>

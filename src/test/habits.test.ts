@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { habitSummary, parseNutrition } from "@/lib/habits";
+import { activeDays, habitSummary, parseNutrition } from "@/lib/habits";
 import type { Meal, Profile } from "@/lib/balans";
 
 const profile: Profile = {
@@ -72,5 +72,19 @@ describe("Daily habits", () => {
         profile,
       ).score,
     ).toBe(100);
+  });
+});
+
+describe("aktiva dagar totalt", () => {
+  it("räknar varje dag en gång, med måltider och avslutade pass", () => {
+    const n = activeDays({
+      meals: [{ date: "2026-12-01" }, { date: "2026-12-01" }, { date: "2026-12-02" }],
+      workouts: [
+        { date: "2026-12-02", status: "klart", kind: "styrka" },
+        { date: "2026-12-03", status: "klart", kind: "styrka" },
+        { date: "2026-12-04", status: "planerat", kind: "styrka" },
+      ],
+    });
+    expect(n).toBe(3);
   });
 });

@@ -15,7 +15,7 @@ export function DailyHabits({ date }: { date: string }) {
     state.meals.filter((meal) => meal.date === date),
     state.profile,
   );
-  const { streak, restDays } = streakInfo(state, date, addDays);
+  const { restDays } = streakInfo(state, date, addDays);
   const setHabit = (patch: Partial<DayHabits>) =>
     update((s) => ({
       ...s,
@@ -73,15 +73,14 @@ export function DailyHabits({ date }: { date: string }) {
       <div className="flex items-center gap-3 border-t pt-4">
         <Flame className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">
-            {streak} {streak === 1 ? "dag" : "dagar"} i rad
-          </p>
+          {/* The streak itself is the headline card on Framsteg; this row is about resting. */}
+          <p className="font-semibold">{habits.restDay ? "Vilodag idag" : "Vilodag?"}</p>
           <p className="text-xs text-muted-foreground">
             {habits.restDay
-              ? "Återhämtning registrerad. Raden intakt."
+              ? "Återhämtning registrerad. Raden är intakt."
               : restDays
-                ? `Inklusive ${restDays} vilodag${restDays > 1 ? "ar" : ""} i din rad.`
-                : "Logga mat, vanor eller träning – eller välj vila."}
+                ? `${restDays} vilodag${restDays > 1 ? "ar" : ""} ingår i din rad. Vila bryter den aldrig.`
+                : "Vila bryter aldrig din rad."}
           </p>
         </div>
         <Button
