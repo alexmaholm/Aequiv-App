@@ -425,3 +425,18 @@ describe("sidoliggande", () => {
     expect(sc.b.kn[1]).toBeLessThan(sc.a.kn[1] - 8);
   });
 });
+
+describe("hack squat-maskinen", () => {
+  it("ryggen ligger mot en bakåtlutad dyna som glider längs skenan", () => {
+    const tilt = (p: Record<"sh" | "hip", [number, number]>) =>
+      (Math.atan2(p.hip[0] - p.sh[0], p.hip[1] - p.sh[1]) * 180) / Math.PI;
+    for (const name of ["Hack squat", "Vänd benpress"]) {
+      const sc = scene(name);
+      expect(sc.hackSled, name).toBe(true);
+      const tilts = T.map((t) => tilt(poseAt(sc, t)));
+      // Leaned back against the pad (the shoulders behind the hips) and at the sled's angle throughout.
+      expect(Math.min(...tilts), name).toBeGreaterThan(15);
+      expect(Math.max(...tilts) - Math.min(...tilts), name).toBeLessThan(3);
+    }
+  });
+});

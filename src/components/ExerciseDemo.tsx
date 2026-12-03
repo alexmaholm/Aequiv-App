@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import type { ExercisePreset } from "@/lib/exercises";
 import { poseAt } from "@/lib/poseMotion";
@@ -178,6 +178,9 @@ interface Scene {
   cross?: boolean;
   legpress?: boolean;
   backrest?: boolean;
+  /** A squat sled (hack squat, pendulum squat): the back pad rides on a rail behind the back, at the
+   * back's own angle, with a pad over the shoulders. The torso keeps that angle through the rep. */
+  hackSled?: boolean;
   ergo?: boolean;
   hyper?: boolean;
   wall?: number;
@@ -3151,20 +3154,30 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     {
       // The feet stay planted: the same spot at both ends.
       // The hands hold handles out beside the shoulders: the arms point towards the viewer.
+      // The body leans back 25° against the sled, which slides down its rail with the back on it.
       depth: ["el", "ha", "el2", "ha2"],
       backrest: false,
+      hackSled: true,
       labels: ["Ryggen mot dynan, axlarna under stöden", "Sitt ner djupt, pressa upp"],
       legpress: false,
       gearAt: "ha",
-      a: S({ el: [46, 30], ha: [50, 26] }),
+      a: full({
+        head: [26.3, 23],
+        sh: [31.4, 33.9],
+        hip: [43.2, 59.3],
+        kn: [54.4, 73.4],
+        ft: [58, 91],
+        el: [32.4, 38.9],
+        ha: [35.4, 33.9],
+      }),
       b: full({
-        head: [44, 38],
-        sh: [45, 50],
-        hip: [34, 68],
-        kn: [58, 66],
-        ft: [50, 91],
-        el: [40, 44],
-        ha: [46, 40],
+        head: [33.1, 37.5],
+        sh: [38.2, 48.4],
+        hip: [50, 73.8],
+        kn: [67.9, 75.9],
+        ft: [58, 91],
+        el: [39.2, 53.4],
+        ha: [42.2, 48.4],
       }),
     },
   ],
@@ -4450,6 +4463,37 @@ export function bandLines(
   return [[[p.ft[0], 91], p.ha]];
 }
 
+const LABEL_SIZE = 6.5;
+/** The widest a step label may be, in the figure's units: the 100-wide view less a margin. */
+const LABEL_WIDTH = 92;
+
+/** The step text under the figure, shrunk to fit the figure's width when it would run off the
+ * edges. Measured in the browser, since the width depends on the font's letters: once, at full
+ * size, when it mounts. Key it by its text so each text is measured afresh. */
+function StepLabel({ text }: { text: string }) {
+  const ref = useRef<SVGTextElement>(null);
+  const [size, setSize] = useState(LABEL_SIZE);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof el.getComputedTextLength !== "function") return;
+    const full = el.getComputedTextLength();
+    if (full > LABEL_WIDTH) setSize((LABEL_SIZE * LABEL_WIDTH) / full);
+  }, []);
+  return (
+    <text
+      ref={ref}
+      x="50"
+      y="105"
+      fontSize={size}
+      fontWeight="600"
+      textAnchor="middle"
+      className="fill-foreground"
+    >
+      {text}
+    </text>
+  );
+}
+
 /** The scene for an exercise with its two end poses, after variant, incline and one-sided limbs. */
 const IRON = "color-mix(in oklab, var(--foreground) 20%, var(--card))";
 const IRON_EDGE = "color-mix(in oklab, var(--foreground) 48%, var(--card))";
@@ -4668,6 +4712,47 @@ export function ExerciseDemo({
       </g>
     ) : (
       <path {...line} className="stroke-foreground/30" strokeWidth="1.6" />
+    );
+  };
+  /** The squat sled (Scene.hackSled): a fixed rail behind the back on two posts, the back pad on
+   * the current back and a pad over the shoulders, all at the back's angle. */
+  const hackSled = (p: Pose) => {
+    const [dx, dy] = [sc.a.sh[0] - sc.a.hip[0], sc.a.sh[1] - sc.a.hip[1]];
+    const L = Math.hypot(dx, dy) || 1;
+    const u: P = [dx / L, dy / L];
+    // The normal pointing away from the knees, behind the back.
+    const behind = Math.sign(sc.b.hip[0] - sc.b.kn[0]) || -1;
+    const n: P = Math.sign(-u[1]) === behind ? [-u[1], u[0]] : [u[1], -u[0]];
+    const at = (q: P, back: number, up: number): P => [
+      q[0] + n[0] * back + u[0] * up,
+      q[1] + n[1] * back + u[1] * up,
+    ];
+    const lo = at(sc.b.hip, 8, -6);
+    const hi = at(sc.a.sh, 8, 6);
+    const [h, s] = [at(p.hip, 4, -2), at(p.sh, 4, 2)];
+    const top = at(p.sh, 0.5, 3.5);
+    return (
+      <g className="fill-foreground/30 stroke-foreground/30" strokeLinecap="round">
+        <line x1={hi[0]} y1={hi[1]} x2={hi[0]} y2={91} strokeWidth="3" />
+        <line x1={lo[0]} y1={lo[1]} x2={lo[0]} y2={91} strokeWidth="3" />
+        <line x1={lo[0]} y1={lo[1]} x2={hi[0]} y2={hi[1]} strokeWidth="2.4" />
+        <line
+          x1={h[0]}
+          y1={h[1]}
+          x2={s[0]}
+          y2={s[1]}
+          strokeWidth="4.5"
+          className="stroke-foreground/40"
+        />
+        <line
+          x1={s[0]}
+          y1={s[1]}
+          x2={top[0]}
+          y2={top[1]}
+          strokeWidth="4"
+          className="stroke-foreground/40"
+        />
+      </g>
     );
   };
   const isHuman = body === "human";
@@ -5013,6 +5098,7 @@ export function ExerciseDemo({
         {sc.backrest && (
           <rect x="22" y="22" width="5" height="44" rx="2" className="fill-foreground/35" />
         )}
+        {sc.hackSled && hackSled(a)}
         {sc.parallettes && parallette(sc.a.ha2, false)}
         {sc.armrests && (
           <g className="fill-foreground/35">
@@ -5067,7 +5153,7 @@ export function ExerciseDemo({
               )}
             </g>
           ))}
-        {su.machine && !base.bench && (
+        {su.machine && !base.bench && !sc.hackSled && (
           <g className="fill-foreground/30">
             <rect x="8" y="10" width="5" height="83" rx="2" />
             <rect x="8" y="66" width="22" height="5" rx="2" />
@@ -5316,16 +5402,7 @@ export function ExerciseDemo({
               />
             );
           })()}
-        <text
-          x="50"
-          y="105"
-          fontSize="6.5"
-          fontWeight="600"
-          textAnchor="middle"
-          className="fill-foreground"
-        >
-          {sc.labels[phase]}
-        </text>
+        <StepLabel key={sc.labels[phase]} text={sc.labels[phase]} />
       </svg>
       <div className="grid grid-cols-3 gap-1.5 px-2 pb-2">
         <button
