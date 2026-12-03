@@ -79,4 +79,47 @@ describe("figurens kvalitet i alla övningar", () => {
     }
     expect([...bad]).toEqual([]);
   });
+
+  it("ingen led hamnar mer än 1 enhet under golvet", () => {
+    const joints = ["head", "kn", "kn2", "ft", "ft2", "ha", "ha2"] as const;
+    const low = new Set<string>();
+    for (const { name, sc, frames } of all) {
+      const floor = sc.floorAt ?? 91;
+      for (const f of frames)
+        for (const j of joints) if (f[j][1] > floor + 1) low.add(`${name} ${j}`);
+    }
+    expect([...low]).toEqual([]);
+  });
+
+  it("en fot eller hand i golvet glider inte", () => {
+    const joints = ["ft", "ft2", "ha", "ha2"] as const;
+    const sliding = new Set<string>();
+    for (const { name, frames } of all) {
+      const first = frames[0]!;
+      const last = frames[frames.length - 1]!;
+      for (const j of joints) {
+        const p0 = first[j];
+        const p1 = last[j];
+        if (p0[1] < 86 || p1[1] < 86 || Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > 1.5) continue;
+        if (frames.some((f) => Math.hypot(f[j][0] - p0[0], f[j][1] - p0[1]) > 1)) {
+          sliding.add(`${name} ${j}`);
+        }
+      }
+    }
+    expect([...sliding]).toEqual([]);
+  });
+
+  it("nacken böjs högst 45°", () => {
+    const bent = new Set<string>();
+    for (const { name, frames } of all) {
+      for (const f of frames) {
+        const a = Math.atan2(f.sh[1] - f.hip[1], f.sh[0] - f.hip[0]);
+        const b = Math.atan2(f.head[1] - f.sh[1], f.head[0] - f.sh[0]);
+        let d = Math.abs(a - b);
+        if (d > Math.PI) d = 2 * Math.PI - d;
+        if (deg(d) > 45) bent.add(name);
+      }
+    }
+    expect([...bent]).toEqual([]);
+  });
 });

@@ -96,14 +96,7 @@ export function interpolatePose<K extends string>(
     if (Math.hypot(A[end]![0] - B[end]![0], A[end]![1] - B[end]![1]) > 0.5) continue;
     const l1 = lerpLen(A, B, root, mid, t);
     const l2 = lerpLen(A, B, mid, end, t);
-    const bend = (P: Record<string, Point>) => {
-      const u = sub(P[end]!, P[root]!);
-      const v = sub(P[mid]!, P[root]!);
-      return cross(u, v) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]) || 1);
-    };
-    const bendA = bend(A);
-    const bendB = B[mid] ? bend(B) : 0;
-    const side = Math.sign(Math.abs(bendA) >= Math.abs(bendB) ? bendA : bendB) || 1;
+    const side = bendSide(A, B, root, mid, end) || 1;
     const target = lin(end);
     const r = out[root]!;
     const m = twoBone(r, target, l1, l2, side);
@@ -113,6 +106,25 @@ export function interpolatePose<K extends string>(
     out[end] = [m[0] + dir[0] * l2, m[1] + dir[1] * l2];
   }
   return out as Record<K, Point>;
+}
+
+/** Which way a limb bends: the side of whichever end pose bends it most, 0 if neither does. */
+function bendSide(
+  A: Record<string, Point>,
+  B: Record<string, Point>,
+  root: string,
+  mid: string,
+  end: string,
+): number {
+  const bend = (P: Record<string, Point>) => {
+    if (!P[root] || !P[mid] || !P[end]) return 0;
+    const u = sub(P[end]!, P[root]!);
+    const v = sub(P[mid]!, P[root]!);
+    return cross(u, v) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]) || 1);
+  };
+  const bendA = bend(A);
+  const bendB = bend(B);
+  return Math.sign(Math.abs(bendA) >= Math.abs(bendB) ? bendA : bendB);
 }
 
 const LIMBS: [string, string, string][] = [
@@ -156,13 +168,51 @@ export type SceneMotion<K extends string> = {
   mid?: Record<K, Point> | undefined;
   turn?: Partial<Record<K, 1 | -1>> | undefined;
   depth?: readonly K[] | undefined;
+  /** Where the figure stands, if not on the demo's floor. */
+  floorAt?: number | undefined;
 };
 
-/** The pose at t (0 = a, 1 = b), through the halfway pose at t = 0.5 when there is one. */
+/** The demo's floor line; y grows downwards. */
+export const FLOOR_Y = 91;
+
+/**
+ * The pose at t (0 = a, 1 = b), through the halfway pose at t = 0.5 when there is one. A hand or
+ * foot never goes below the floor: turning around hip and knee, a foot stepping from one spot on
+ * the floor to another would otherwise dip through it halfway.
+ */
 export function poseAt<K extends string>(sc: SceneMotion<K>, t: number): Record<K, Point> {
   const { a, b, mid, turn, depth } = sc;
-  if (!mid) return interpolatePose(a, b, t, turn, depth);
-  return t < 0.5
-    ? interpolatePose(a, mid, t * 2, turn, depth)
-    : interpolatePose(mid, b, (t - 0.5) * 2, turn, depth);
+  const [from, to, u] = !mid ? [a, b, t] : t < 0.5 ? [a, mid, t * 2] : [mid, b, (t - 0.5) * 2];
+  return keepAboveFloor(interpolatePose(from, to, u, turn, depth), from, to, sc.floorAt ?? FLOOR_Y);
+}
+
+/**
+ * Lifts a hand or foot that is below the floor back onto it, solving the elbow or knee so both
+ * bones keep their length. The limb bends to the side of the end pose where it is bent most, as
+ * a planted limb does: halfway, a nearly straight leg can lean a hair either way.
+ */
+function keepAboveFloor<K extends string>(
+  pose: Record<K, Point>,
+  from: Record<K, Point>,
+  to: Record<K, Point>,
+  floor: number,
+): Record<K, Point> {
+  const out = pose as Record<string, Point>;
+  const A = from as Record<string, Point>;
+  const B = to as Record<string, Point>;
+  for (const [root, mid, end] of LIMBS) {
+    const r = out[root];
+    const m = out[mid];
+    const e = out[end];
+    if (!r || !m || !e || e[1] <= floor || r[1] >= floor) continue;
+    const l1 = Math.hypot(m[0] - r[0], m[1] - r[1]);
+    const l2 = Math.hypot(e[0] - m[0], e[1] - m[1]);
+    const side = bendSide(A, B, root, mid, end) || Math.sign(cross(sub(e, r), sub(m, r))) || 1;
+    const target: Point = [e[0], floor];
+    const knee = twoBone(r, target, l1, l2, side);
+    const dir = norm2(sub(target, knee));
+    out[mid] = knee;
+    out[end] = [knee[0] + dir[0] * l2, knee[1] + dir[1] * l2];
+  }
+  return pose;
 }

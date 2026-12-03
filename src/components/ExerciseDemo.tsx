@@ -164,6 +164,8 @@ interface Scene {
   sled?: boolean;
   /** Var kabeln går ut ur trissan (annars på tornet till höger). */
   cableAt?: P;
+  /** Where this figure stands or lies, when the scene draws its own surface; otherwise y 91. */
+  floorAt?: number;
   /** The stand is beside the person on the far side: drawn behind the figure at `cableAt`. */
   cableBehind?: boolean;
   dualCable?: boolean;
@@ -198,7 +200,7 @@ const plankBody: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   head: [80, 70],
   sh: [71, 75],
   hip: [46, 78],
-  kn: [31, 82],
+  kn: [31, 83.5],
   ft: [16, 88],
 };
 
@@ -304,7 +306,7 @@ const SCENES: Record<Pattern, Scene> = {
       head: [79, 60],
       sh: [70, 65],
       hip: [45, 72],
-      kn: [31, 78],
+      kn: [31, 80],
       ft: [16, 88],
       el: [70, 78],
       ha: [70, 91],
@@ -314,7 +316,7 @@ const SCENES: Record<Pattern, Scene> = {
       sh: [70, 81],
       hip: [45, 84],
       kn: [31, 86],
-      ft: [16, 89],
+      ft: [16, 88],
       el: [58, 80],
       ha: [70, 91],
     }),
@@ -358,7 +360,7 @@ const SCENES: Record<Pattern, Scene> = {
       sh: [50, 40],
       hip: [50, 66],
       kn: [53, 79],
-      ft: [49, 93],
+      ft: [42.8, 89.4],
       el: [52, 22],
       ha: [50, 7],
     }),
@@ -557,7 +559,7 @@ const SCENES: Record<Pattern, Scene> = {
       head: [79, 60],
       sh: [70, 65],
       hip: [45, 72],
-      kn: [31, 78],
+      kn: [31, 80],
       ft: [16, 88],
       kn2: [58, 80],
       ft2: [46, 88],
@@ -1082,7 +1084,7 @@ const SCENES: Record<Pattern, Scene> = {
       sh: [38, 61],
       hip: [42, 84],
       kn: [62, 80],
-      ft: [80, 91],
+      ft: [78, 91],
       el: [24, 62],
       ha: [30, 70],
     }),
@@ -1231,23 +1233,25 @@ const SCENES: Record<Pattern, Scene> = {
     cableAt: [66, 4],
     work: ["torso"],
     labels: ["På knä, repet vid huvudet", "Rulla ner, armbågar mot knäna"],
+    // The hips stay still and the torso curls forward and down; the hands stay at the head, so
+    // the arms turn with the torso and the elbows come down towards the knees.
     a: full({
-      head: [58, 30],
-      sh: [56, 41],
-      hip: [52, 66],
-      kn: [50, 90],
-      ft: [30, 91],
-      el: [62, 34],
-      ha: [60, 25],
+      head: [54, 30],
+      sh: [52, 41],
+      hip: [48, 66],
+      kn: [46, 90],
+      ft: [26, 91],
+      el: [60, 40],
+      ha: [57, 30],
     }),
     b: full({
-      head: [74, 66],
-      sh: [70, 56],
-      hip: [52, 68],
-      kn: [50, 90],
-      ft: [30, 91],
-      el: [66, 68],
-      ha: [72, 62],
+      head: [78.7, 81.5],
+      sh: [72.4, 72.5],
+      hip: [48, 66],
+      kn: [46, 90],
+      ft: [26, 91],
+      el: [72.6, 80.6],
+      ha: [82.9, 78.6],
     }),
   },
   machinecrunch: {
@@ -1418,7 +1422,7 @@ const SCENES: Record<Pattern, Scene> = {
       head: [79, 60],
       sh: [70, 65],
       hip: [45, 72],
-      kn: [31, 78],
+      kn: [31, 80],
       ft: [16, 88],
       el: [70, 78],
       ha: [70, 91],
@@ -1592,6 +1596,16 @@ const SCENES: Record<Pattern, Scene> = {
       ft: [6, 91],
       el: [34, 48],
       ha: [36, 42],
+    }),
+    // Halfway the body has turned about the knees, so the knees stay on the pad.
+    mid: full({
+      head: [61.1, 36.3],
+      sh: [54.9, 45.4],
+      hip: [39.4, 68.8],
+      kn: [24, 90],
+      ft: [6, 91],
+      el: [53.3, 58.3],
+      ha: [58, 54.1],
     }),
     b: full({
       head: [84, 62],
@@ -1831,7 +1845,7 @@ const SCENES: Record<Pattern, Scene> = {
       head: [79, 60],
       sh: [70, 65],
       hip: [45, 72],
-      kn: [31, 78],
+      kn: [31, 80],
       ft: [16, 88],
       el: [70, 78],
       ha: [70, 89],
@@ -1842,7 +1856,7 @@ const SCENES: Record<Pattern, Scene> = {
       head: [79, 60],
       sh: [70, 65],
       hip: [45, 72],
-      kn: [31, 78],
+      kn: [31, 80],
       ft: [16, 88],
       el: [58, 64],
       ha: [64, 76],
@@ -1868,7 +1882,7 @@ const SCENES: Record<Pattern, Scene> = {
       hip: [38, 72],
       kn: [58, 72],
       ft: [50, 91],
-      kn2: [58, 74],
+      kn2: [58, 71],
       ft2: [78, 72],
       el: [68, 56],
       ha: [80, 56],
@@ -2715,6 +2729,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /skulderbladsdrag/,
     "scappull",
     {
+      // Knees bent with the feet back, so the hanging feet clear the floor.
       bar: true,
       work: ["torso", "upper"],
       labels: ["Häng med raka armar", "Dra ner skulderbladen, armarna raka"],
@@ -2723,7 +2738,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         sh: [50, 35],
         hip: [50, 61],
         kn: [51, 78],
-        ft: [50, 93],
+        ft: [42, 90],
         el: [51, 21],
         ha: [50, 7],
       }),
@@ -2732,7 +2747,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         sh: [50, 31],
         hip: [50, 57],
         kn: [51, 74],
-        ft: [50, 89],
+        ft: [42, 86],
         el: [51, 19],
         ha: [50, 7],
       }),
@@ -2748,7 +2763,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [80, 78],
         sh: [70, 81],
         hip: [45, 84],
-        kn: [31, 86],
+        kn: [31, 87],
         ft: [16, 89],
         el: [58, 80],
         ha: [70, 91],
@@ -2757,8 +2772,8 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [79, 52],
         sh: [70, 57],
         hip: [45, 68],
-        kn: [31, 77],
-        ft: [16, 88],
+        kn: [31, 79],
+        ft: [16, 89],
         el: [72, 68],
         ha: [72, 80],
       }),
@@ -2777,6 +2792,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /hack squat|vänd benpress/,
     "hack",
     {
+      // The feet stay planted: the same spot at both ends.
       // The hands hold handles out beside the shoulders: the arms point towards the viewer.
       depth: ["el", "ha", "el2", "ha2"],
       backrest: false,
@@ -2789,7 +2805,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         sh: [45, 50],
         hip: [34, 68],
         kn: [58, 66],
-        ft: [54, 91],
+        ft: [50, 91],
         el: [40, 44],
         ha: [46, 40],
       }),
@@ -2827,6 +2843,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /sissy/,
     "sissy",
     {
+      // The feet stay planted: the same spot at both ends.
       labels: ["Stå på tå, rak höft", "Knäna fram, luta bakåt i rak linje"],
       a: S({ el: [58, 40], ha: [66, 42] }),
       b: full({
@@ -2834,7 +2851,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         sh: [42, 42],
         hip: [46, 64],
         kn: [66, 76],
-        ft: [52, 91],
+        ft: [50, 91],
         el: [50, 52],
         ha: [58, 56],
       }),
@@ -2851,9 +2868,9 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         sh: [50, 42],
         hip: [50, 66],
         kn: [56, 76],
-        ft: [56, 91],
+        ft: [57, 91],
         kn2: [56, 86],
-        ft2: [66, 92],
+        ft2: [66, 91],
         el: [57, 54],
         ha: [58, 66],
         el2: [43, 54],
@@ -2930,6 +2947,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /sågplanka/,
     "sawplank",
     {
+      // Toes and forearms stay put while the body rocks forward and back over them.
       chest: "down",
       labels: ["Underarmsplanka, rak kropp", "Skjut kroppen bakåt och tillbaka"],
       a: full({ ...plankBody, el: [71, 90], ha: [81, 90] }),
@@ -2937,10 +2955,10 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [73, 70],
         sh: [64, 75],
         hip: [40, 78],
-        kn: [26, 82],
-        ft: [14, 88],
+        kn: [26, 84.5],
+        ft: [16, 88],
         el: [69, 90],
-        ha: [79, 90],
+        ha: [81, 90],
       }),
     },
   ],
@@ -2961,12 +2979,14 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         el: [18, 52],
         ha: [12, 58],
       }),
+      // At the top the shoulders lift off the bench and the head stays on it, so the neck bends
+      // less than the body rises.
       b: full({
-        head: [16, 58],
-        sh: [24, 59],
-        hip: [44, 34],
-        kn: [54, 20],
-        ft: [62, 6],
+        head: [18.3, 57.4],
+        sh: [26, 55],
+        hip: [41.8, 36.2],
+        kn: [52.7, 23.2],
+        ft: [63.7, 10.2],
         el: [18, 52],
         ha: [12, 58],
       }),
@@ -3364,7 +3384,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [79, 62],
         sh: [70, 66],
         hip: [45, 72],
-        kn: [31, 78],
+        kn: [31, 80],
         ft: [16, 88],
         el: [70, 78],
         ha: [70, 90],
@@ -3376,6 +3396,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /inchworm/,
     "inchworm",
     {
+      // The feet stay put while the hands walk out.
       chest: "down",
       work: ["torso", "upper"],
       labels: ["Fäll fram, händerna i golvet", "Gå ut med händerna till planka"],
@@ -3393,7 +3414,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         sh: [86, 76],
         hip: [64, 82],
         kn: [52, 86],
-        ft: [40, 90],
+        ft: [40, 91],
         el: [86, 84],
         ha: [86, 91],
       }),
@@ -3556,7 +3577,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         hip: [46, 58],
         kn: [56, 72],
         ft: [52, 91],
-        kn2: [40, 74],
+        kn2: [42.5, 74],
         ft2: [36, 91],
         el: [54, 44],
         ha: [66, 52],
@@ -3565,7 +3586,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [38, 22],
         sh: [40, 34],
         hip: [46, 58],
-        kn: [40, 74],
+        kn: [42.5, 74],
         ft: [36, 91],
         kn2: [56, 72],
         ft2: [52, 91],
@@ -3608,6 +3629,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /spanish squat/,
     "spanish",
     {
+      // The feet stay planted: the same spot at both ends.
       labels: ["Bandet bakom knäna, luta bakåt", "Sitt ner med lodräta smalben"],
       a: S({ el: [58, 40], ha: [66, 42] }),
       b: full({
@@ -3615,7 +3637,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         sh: [51, 48],
         hip: [32, 66],
         kn: [54, 68],
-        ft: [54, 91],
+        ft: [50, 91],
         el: [60, 52],
         ha: [68, 52],
       }),
@@ -3765,6 +3787,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /sumo/,
     "sumo",
     {
+      // The feet stay planted: the same spot at both ends.
       labels: ["Bred fotställning, knäna ut", "Res dig, rumpan fram"],
       a: F({
         head: [50, 32],
@@ -3782,8 +3805,8 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
       b: F({
         kn: [60, 73],
         kn2: [40, 73],
-        ft: [70, 91],
-        ft2: [30, 91],
+        ft: [72, 91],
+        ft2: [28, 91],
         el: [53, 42],
         ha: [52, 57],
         el2: [47, 42],

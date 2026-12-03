@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { interpolatePose, poseAt, type Point } from "@/lib/poseMotion";
+import { FLOOR_Y, interpolatePose, poseAt, type Point } from "@/lib/poseMotion";
 
 const dist = (p: Point, q: Point) => Math.hypot(q[0] - p[0], q[1] - p[1]);
 
@@ -96,5 +96,44 @@ describe("vridriktning", () => {
     const b = { hip: [0, 0] as Point, sh: [-5, 8.66] as Point };
     expect(interpolatePose(a, b, 0.5).sh[1]).toBeGreaterThan(0);
     expect(interpolatePose(a, b, 0.5, { sh: -1 }).sh[1]).toBeLessThan(0);
+  });
+});
+
+describe("golvet", () => {
+  // A lunge step: the hip drops while the front foot moves forward along the floor.
+  const a = { hip: [50, 55] as Point, kn: [51, 73] as Point, ft: [50, 91] as Point };
+  const b = { hip: [50, 68] as Point, kn: [66.9, 74.2] as Point, ft: [73.3, 91] as Point };
+  const T = Array.from({ length: 21 }, (_, i) => i / 20);
+  const lerp = (x: number, y: number, t: number) => x + (y - x) * t;
+
+  it("en fot som kliver längs golvet går inte under det och benet behåller sin längd", () => {
+    // Turning around hip and knee alone, the foot's path dips under the floor halfway.
+    expect(Math.max(...T.map((t) => interpolatePose(a, b, t).ft[1]))).toBeGreaterThan(FLOOR_Y + 1);
+    for (const t of T) {
+      const p = poseAt({ a, b }, t);
+      expect(p.ft[1]).toBeLessThanOrEqual(FLOOR_Y + 1e-9);
+      expect(dist(p.hip, p.kn)).toBeCloseTo(lerp(dist(a.hip, a.kn), dist(b.hip, b.kn), t), 6);
+      expect(dist(p.kn, p.ft)).toBeCloseTo(lerp(dist(a.kn, a.ft), dist(b.kn, b.ft), t), 6);
+      // The knee still bends forward, as in both end poses.
+      const bend =
+        (p.kn[0] - p.hip[0]) * (p.ft[1] - p.hip[1]) - (p.kn[1] - p.hip[1]) * (p.ft[0] - p.hip[0]);
+      expect(bend).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("följer scenens egen golvnivå", () => {
+    const raised = poseAt({ a, b, floorAt: 80 }, 0.5);
+    expect(raised.ft[1]).toBeLessThanOrEqual(80 + 1e-9);
+  });
+
+  it("ett ben som lyfts upp på golvet böjer åt samma håll som det mest böjda ändläget", () => {
+    // Knee clearly forward at the start, a hair backwards at the end, the foot stepping back.
+    const a2 = { hip: [46, 58] as Point, kn: [56, 72] as Point, ft: [52, 91] as Point };
+    const b2 = { hip: [46, 58] as Point, kn: [40, 74] as Point, ft: [36, 91] as Point };
+    const bend = (p: typeof a2) =>
+      (p.kn[0] - p.hip[0]) * (p.ft[1] - p.hip[1]) - (p.kn[1] - p.hip[1]) * (p.ft[0] - p.hip[0]);
+    const lifted = T.filter((t) => interpolatePose(a2, b2, t).ft[1] > FLOOR_Y);
+    expect(lifted.length).toBeGreaterThan(0);
+    for (const t of lifted) expect(bend(poseAt({ a: a2, b: b2 }, t)), `t=${t}`).toBeGreaterThan(0);
   });
 });
