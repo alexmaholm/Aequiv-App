@@ -106,7 +106,18 @@ export type Pattern =
   | "extrot"
   | "crab"
   | "getup";
-type Gear = "barbell" | "dumbbell" | "wheel" | "kettlebell" | "cable" | "band" | "none";
+type Gear =
+  | "barbell"
+  | "dumbbell"
+  | "wheel"
+  | "kettlebell"
+  | "cable"
+  | "band"
+  /** A medicine ball held in both hands (wall balls, slam ball). */
+  | "medball"
+  /** A weight plate held in both hands. */
+  | "plate"
+  | "none";
 type Seg = "torso" | "thigh" | "shin" | "upper" | "fore";
 
 /** The far arm and leg drawn 3 units behind the near ones, bending the same way (see farJoint). */
@@ -143,6 +154,10 @@ interface Scene {
   chest?: Chest;
   /** Lying on the stomach: the feet stretch out in line with the shins instead of standing square. */
   pointedFeet?: boolean;
+  /** A jump rope from hand to hand, over the head at the start and under the feet in the jump. */
+  jumpRope?: boolean;
+  /** A walking pole in each hand, its tip on the floor behind the hand. */
+  poles?: boolean;
   /** Direction for a joint that turns more than 90° between a and b (see interpolatePose). */
   turn?: Partial<Record<J, 1 | -1>>;
   /** Joints that move towards or away from the viewer, so they foreshorten halfway. */
@@ -2241,7 +2256,9 @@ export function setupFor(ex: Pick<ExercisePreset, "name" | "muscle"> & { eq?: st
   else if (/kettlebell|sving|swing|goblet/.test(n) && !/hantel|hantlar/.test(n))
     gear = "kettlebell";
   else if (banded) gear = "band";
-  else if (/skulderblad|wall ball|slam ball|sandsäck|bälte/.test(n)) gear = "none";
+  else if (/wall ball|slam ball|medicinboll/.test(n)) gear = "medball";
+  else if (/viktskiva/.test(n)) gear = "plate";
+  else if (/skulderblad|sandsäck|bälte/.test(n)) gear = "none";
   else if (/hantel|dumbbell|hantlar|renegade/.test(n)) gear = "dumbbell";
   else if (/skivstång|stång|barbell|trap bar|ez|militär|smith/.test(n)) gear = "barbell";
   else if (/maskin|machine|pec deck|benpress|bensträck|bencurl|hack/.test(n)) gear = "none";
@@ -2431,6 +2448,169 @@ const seatedPull: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [68, 86],
 };
 export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
+  // ── Hopprep: seen from the front, small hops on the balls of the feet; the rope goes over the
+  // head and under the feet (Scene.jumpRope). Double unders jump higher. ──
+  [
+    /dubbla hopprep/,
+    "doubleunder",
+    {
+      view: "front",
+      jumpRope: true,
+      work: ["shin"],
+      labels: ["Repet över huvudet", "Hoppa högt, repet passerar två gånger"],
+      a: F({
+        kn: [54.5, 73],
+        ft: [54, 91],
+        kn2: [45.5, 73],
+        ft2: [46, 91],
+        el: [57, 41],
+        ha: [63, 54],
+        el2: [43, 41],
+        ha2: [37, 54],
+      }),
+      b: F({
+        head: [50, 7.5],
+        sh: [50, 19.5],
+        hip: [50, 47.5],
+        kn: [54.5, 65.5],
+        ft: [54, 83.5],
+        kn2: [45.5, 65.5],
+        ft2: [46, 83.5],
+        el: [57, 33.5],
+        ha: [63, 46.5],
+        el2: [43, 33.5],
+        ha2: [37, 46.5],
+      }),
+    },
+  ],
+  [
+    /hopprep/,
+    "jumprope",
+    {
+      view: "front",
+      jumpRope: true,
+      work: ["shin"],
+      labels: ["Repet över huvudet", "Hoppa lätt, repet under fötterna"],
+      a: F({
+        kn: [54.5, 73],
+        ft: [54, 91],
+        kn2: [45.5, 73],
+        ft2: [46, 91],
+        el: [57, 41],
+        ha: [63, 54],
+        el2: [43, 41],
+        ha2: [37, 54],
+      }),
+      b: F({
+        head: [50, 10],
+        sh: [50, 22],
+        hip: [50, 50],
+        kn: [54.5, 68],
+        ft: [54, 86],
+        kn2: [45.5, 68],
+        ft2: [46, 86],
+        el: [57, 36],
+        ha: [63, 49],
+        el2: [43, 36],
+        ha2: [37, 49],
+      }),
+    },
+  ],
+  // ── Stavgång: a walking stride, the arm opposite the front leg forward, a pole in each hand
+  // planted behind it (Scene.poles). ──
+  [
+    /stavgång/,
+    "nordicwalk",
+    {
+      view: "side",
+      poles: true,
+      a: {
+        head: [53.7, 17.6],
+        sh: [52, 29.5],
+        hip: [50, 57.5],
+        kn: [58.6, 73.3],
+        ft: [62, 91],
+        kn2: [46.6, 75.2],
+        ft2: [38, 91],
+        el: [43.2, 40.4],
+        ha: [40, 54],
+        el2: [55, 43.2],
+        ha2: [65, 53],
+      },
+      b: {
+        head: [53.7, 17.6],
+        sh: [52, 29.5],
+        hip: [50, 57.5],
+        kn: [46.6, 75.2],
+        ft: [38, 91],
+        kn2: [58.6, 73.3],
+        ft2: [62, 91],
+        el: [55, 43.2],
+        ha: [65, 53],
+        el2: [43.2, 40.4],
+        ha2: [40, 54],
+      },
+    },
+  ],
+  // ── Wall balls: a deep squat with the ball at the chest, then up and throw it high against the
+  // wall in front. ──
+  [
+    /wall ball/,
+    "wallball",
+    {
+      wall: 90,
+      work: ["thigh", "upper"],
+      labels: ["Djup böj, bollen vid bröstet", "Res dig och kasta bollen högt på väggen"],
+      a: full({
+        head: [57.7, 33.5],
+        sh: [52.1, 44.1],
+        hip: [36, 67],
+        kn: [52.9, 73.2],
+        ft: [50, 91],
+        el: [52.3, 58.1],
+        ha: [62.1, 48.1],
+      }),
+      b: S({ el: [57.2, 15], ha: [68.4, 6.6] }),
+    },
+  ],
+  // ── Burpee box jump: down to the push-up position in front of the box, feet in, and jump up
+  // onto it. ──
+  [
+    /burpee box jump/,
+    "burpeebox",
+    {
+      chest: "down",
+      box: [74, 80, 18],
+      labels: ["Ner i armhävningsläge", "Hoppa upp på lådan"],
+      a: full({
+        head: [79, 60],
+        sh: [70, 65],
+        hip: [45, 72],
+        kn: [31, 80],
+        ft: [16, 88],
+        el: [70, 78],
+        ha: [70, 91],
+      }),
+      mid: full({
+        head: [77.3, 42.8],
+        sh: [67.8, 50.2],
+        hip: [48, 70],
+        kn: [65.7, 73.4],
+        ft: [62, 91],
+        el: [53.8, 50.9],
+        ha: [49, 64],
+      }),
+      b: full({
+        head: [84, 12],
+        sh: [81.9, 23.8],
+        hip: [78, 51.5],
+        kn: [91, 63.9],
+        ft: [83, 80],
+        el: [78, 37.2],
+        ha: [88, 47],
+      }),
+    },
+  ],
   // ── Clamshells: sidoliggande med böjda knän; fötterna hålls ihop och övre knät öppnas uppåt.
   // The knees bend towards the viewer, drawn down towards the floor with the feet back behind. ──
   [
@@ -3473,15 +3653,24 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
       ball: false,
       work: ["torso", "upper"],
       labels: ["Bollen högt över huvudet", "Slå ner bollen i golvet"],
-      a: S({ el: [52, 12], ha: [54, 0] }),
-      b: full({
-        head: [66, 46],
-        sh: [60, 50],
-        hip: [38, 60],
-        kn: [54, 74],
+      a: S({ el: [56.9, 14.9], ha: [47, 6.5] }),
+      mid: full({
+        head: [65.1, 28.2],
+        sh: [59.1, 38.6],
+        hip: [43, 61.5],
+        kn: [55.9, 74],
         ft: [50, 91],
-        el: [66, 66],
-        ha: [70, 82],
+        el: [71.8, 44.5],
+        ha: [85.3, 48.1],
+      }),
+      b: full({
+        head: [72.5, 52],
+        sh: [62.3, 58.4],
+        hip: [36, 68],
+        kn: [53.2, 73.3],
+        ft: [50, 91],
+        el: [60.2, 72.2],
+        ha: [66, 85],
       }),
     },
   ],
@@ -4760,12 +4949,61 @@ export function ExerciseDemo({
       </g>
     );
   };
+  /** A walking pole (Scene.poles) from the hand to the floor behind it, the near one in front. */
+  const pole = (h: P, near: boolean) => {
+    const behind = -faceOf(sc.a, sc.b, sc.chest, sc.mid);
+    const drop = 91 - h[1];
+    const tip = h[0] + behind * Math.sqrt(Math.max(0, 40 * 40 - drop * drop));
+    return (
+      <line
+        data-gear="pole"
+        x1={h[0]}
+        y1={h[1]}
+        x2={tip}
+        y2={91}
+        strokeWidth={near ? 1.2 : 1}
+        strokeLinecap="round"
+        className={near ? "stroke-foreground/70" : "stroke-foreground/35"}
+      />
+    );
+  };
+  /** The jump rope (Scene.jumpRope), from hand to hand: over the head with the feet on the floor,
+   * down in front of the body and under the feet at the top of the jump. */
+  const jumpRope = () => {
+    const top = a.head[1] - 9;
+    const under = Math.max(a.ft[1], a.ft2[1]) + 3;
+    const apex = top + (under - top) * t;
+    const [x0, y0] = a.ha;
+    const [x3, y3] = a.ha2;
+    // A cubic with both control points at height c reaches 1/8 (y0 + y3) + 3/4 c at its middle.
+    const c = (apex - 0.125 * (y0 + y3)) / 0.75;
+    const out = Math.sign(x0 - x3) * 6;
+    const f = (v: number) => v.toFixed(2);
+    return (
+      <path
+        data-gear="jumprope"
+        d={`M${f(x0)} ${f(y0)} C${f(x0 + out)} ${f(c)} ${f(x3 - out)} ${f(c)} ${f(x3)} ${f(y3)}`}
+        fill="none"
+        strokeWidth="0.8"
+        strokeLinecap="round"
+        className="stroke-foreground/70"
+      />
+    );
+  };
   const isHuman = body === "human";
   const view = sc.view ?? viewOf(sc.a, sc.b);
   const regions = regionsFor(ex, pat);
   // A closed hand round any handle; flat when the hands are on the floor; relaxed otherwise.
   const grip: Grip =
-    sc.gear !== "none" ? "fist" : sc.mat || sc.a.ha[1] > 86 || sc.b.ha[1] > 86 ? "flat" : "open";
+    sc.poles || sc.jumpRope
+      ? "fist"
+      : sc.gear === "medball"
+        ? "open"
+        : sc.gear !== "none"
+          ? "fist"
+          : sc.mat || sc.a.ha[1] > 86 || sc.b.ha[1] > 86
+            ? "flat"
+            : "open";
 
   return (
     <div className={`overflow-hidden rounded-2xl bg-card ${className}`}>
@@ -5186,6 +5424,27 @@ export function ExerciseDemo({
             className="stroke-foreground/35"
           />
         )}
+        {sc.poles && pole(a.ha2, false)}
+        {sc.gear === "medball" &&
+          at(
+            gearAt,
+            <g data-gear="medball">
+              <circle
+                r="6"
+                className={isHuman ? undefined : "fill-foreground"}
+                fill={isHuman ? IRON : undefined}
+                stroke={isHuman ? IRON_EDGE : undefined}
+                strokeWidth={isHuman ? 0.6 : undefined}
+              />
+              <path
+                d="M-6 0 Q0 2.6 6 0"
+                fill="none"
+                strokeWidth="0.5"
+                stroke={isHuman ? IRON_EDGE : undefined}
+                className={isHuman ? undefined : "stroke-card"}
+              />
+            </g>,
+          )}
         {body === "human" ? (
           view === "front" ? (
             <FrontBody
@@ -5249,6 +5508,23 @@ export function ExerciseDemo({
             <ellipse rx="5" ry="6" cx={a.head[0]} cy={a.head[1]} className="fill-foreground" />
           </>
         )}
+        {sc.poles && pole(a.ha, true)}
+        {sc.gear === "plate" &&
+          at(
+            gearAt,
+            <g data-gear="plate">
+              <ellipse
+                rx="2.4"
+                ry="6.8"
+                className={isHuman ? undefined : "fill-foreground"}
+                fill={isHuman ? IRON : undefined}
+                stroke={isHuman ? IRON_EDGE : undefined}
+                strokeWidth={isHuman ? 0.8 : undefined}
+              />
+              <ellipse rx="0.7" ry="1.8" className="fill-card" />
+            </g>,
+          )}
+        {sc.jumpRope && jumpRope()}
         {sc.gear === "barbell" &&
           at(
             gearAt,

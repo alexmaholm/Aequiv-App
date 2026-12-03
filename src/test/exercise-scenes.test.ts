@@ -271,6 +271,13 @@ describe("lådan, bänken och fötterna", () => {
     }
   });
 
+  it("burpee box jump: ner i armhävningsläge på golvet, sedan upp på lådan", () => {
+    const sc = scene("Burpee box jump");
+    expect(sc.a.ha[1]).toBeGreaterThanOrEqual(89);
+    expect(onBox(sc, sc.a, "ft")).toBe(false);
+    expect(onBox(sc, sc.b, "ft") && onBox(sc, sc.b, "ft2")).toBe(true);
+  });
+
   it("boxjumps landar med båda fötterna på lådan", () => {
     const sc = scene("Boxjumps");
     expect(onBox(sc, sc.b, "ft") && onBox(sc, sc.b, "ft2")).toBe(true);
