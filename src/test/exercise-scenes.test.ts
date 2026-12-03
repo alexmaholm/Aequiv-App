@@ -583,3 +583,44 @@ describe("riktning och läge", () => {
     expect(Math.abs(sc.a.ha[0] - sc.b.ha[0])).toBeGreaterThan(8);
   });
 });
+
+describe("omvända flyes och lutande sidolyft går att läsa", () => {
+  type Pt = readonly number[];
+  const rise = (p: Pt, q: Pt) =>
+    (Math.atan2(Math.abs(q[1]! - p[1]!), Math.abs(q[0]! - p[0]!)) * 180) / Math.PI;
+  const angle = (u: Pt, v: Pt) =>
+    (Math.acos(
+      (u[0]! * v[0]! + u[1]! * v[1]!) / (Math.hypot(u[0]!, u[1]!) * Math.hypot(v[0]!, v[1]!)),
+    ) *
+      180) /
+    Math.PI;
+
+  it("omvända flyes med hantlar visas från sidan: framåtlutad, armarna lyfts ut mot betraktaren", () => {
+    for (const name of ["Omvänd flyes", "Omvänd flyes på bänk"]) {
+      const sc = scene(name);
+      expect(sc.view ?? viewOf(sc.a, sc.b), name).toBe("side");
+      expect(sc.chest, name).toBe("down");
+      expect(rise(sc.a.hip, sc.a.sh), name).toBeLessThan(40);
+      expect(sc.a.ha[1], name).toBeGreaterThan(sc.a.sh[1] + 20);
+      expect(sc.b.ha[1], name).toBeLessThan(sc.b.sh[1] + 12);
+      expect(sc.depth ?? [], name).toEqual(expect.arrayContaining(["el", "ha"]));
+    }
+    expect(scene("Omvänd flyes på bänk").bench).toBe("high");
+  });
+
+  it("lutande sidolyft på bänk: ligger på sidan framifrån, armen går i en båge från höften", () => {
+    const sc = scene("Lutande sidolyft på bänk");
+    expect(sc.view).toBe("front");
+    const r = rise(sc.a.hip, sc.a.sh);
+    expect(r).toBeGreaterThan(25);
+    expect(r).toBeLessThan(60);
+    const torso = (p: typeof sc.a) => [p.hip[0] - p.sh[0], p.hip[1] - p.sh[1]];
+    const arm = (p: typeof sc.a) => [p.ha[0] - p.sh[0], p.ha[1] - p.sh[1]];
+    expect(angle(torso(sc.a), arm(sc.a))).toBeLessThan(30);
+    expect(Math.abs(angle(torso(sc.b), arm(sc.b)) - 90)).toBeLessThan(20);
+    // The arm swings away from the bench, above the body, not through it.
+    const mid = poseAt(sc, 0.5);
+    const cross = (u: number[], v: number[]) => u[0]! * v[1]! - u[1]! * v[0]!;
+    expect(Math.sign(cross(torso(mid), arm(mid)))).toBe(Math.sign(cross(torso(sc.b), arm(sc.b))));
+  });
+});

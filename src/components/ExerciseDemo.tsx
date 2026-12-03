@@ -2460,6 +2460,50 @@ const seatedPull: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [68, 86],
 };
 export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
+  // ── Reverse flyes with dumbbells, from the side: bent over (or with the chest on the bench) the
+  // arms hang, then lift out to the sides, towards the viewer, so they look short at the top. ──
+  [
+    /omvänd flyes på bänk/,
+    "benchrevfly",
+    {
+      chest: "down",
+      bench: "high",
+      view: "side",
+      work: ["upper"],
+      depth: ["el", "ha", "el2", "ha2"],
+      labels: ["Bröstet mot bänken, armarna hänger", "Lyft ut åt sidorna, armbågar mjuka"],
+      a: full({
+        head: [81, 52],
+        sh: [73, 57],
+        hip: [45, 60],
+        kn: [37, 76],
+        ft: [25, 91],
+        el: [73.5, 70],
+        ha: [73, 83],
+      }),
+      b: full({
+        head: [81, 52],
+        sh: [73, 57],
+        hip: [45, 60],
+        kn: [37, 76],
+        ft: [25, 91],
+        el: [74, 61.5],
+        ha: [75, 66],
+      }),
+    },
+  ],
+  [
+    /^omvänd flyes$/,
+    "bentrevfly",
+    {
+      chest: "down",
+      view: "side",
+      work: ["upper"],
+      depth: ["el", "ha", "el2", "ha2"],
+      a: full({ ...bentOver, el: [64.5, 54], ha: [64, 67] }),
+      b: full({ ...bentOver, el: [65, 45.5], ha: [66, 50] }),
+    },
+  ],
   // ── Sideways movements, seen from the front: the skater's bound from leg to leg, and the step
   // up onto a box beside the body. ──
   [
@@ -3463,15 +3507,41 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
       }),
     },
   ],
+  // Lying on the side along the incline bench, seen from the front: the top arm swings in an arc
+  // from the hip to straight out from the body, in the picture's plane.
   [
     /lutande sidolyft/,
     "inclinelateral",
     {
-      chest: "up",
+      view: "front",
       bench: "high",
       labels: ["Ligg på sidan mot lutande bänk", "Lyft armen ut i en båge"],
-      a: full({ ...benchLie, el: [42, 62], ha: [52, 62] }),
-      b: full({ ...benchLie, el: [34, 46], ha: [34, 32] }),
+      a: F({
+        head: [29.8, 32.6],
+        sh: [39.4, 39.8],
+        hip: [61.8, 56.6],
+        kn: [72, 70],
+        ft: [78, 89],
+        kn2: [69, 73],
+        ft2: [72, 90],
+        el: [55, 42.7],
+        ha: [65.4, 50.5],
+        el2: [30.2, 50.1],
+        ha2: [28.2, 40.1],
+      }),
+      b: F({
+        head: [29.8, 32.6],
+        sh: [39.4, 39.8],
+        hip: [61.8, 56.6],
+        kn: [72, 70],
+        ft: [78, 89],
+        kn2: [69, 73],
+        ft2: [72, 90],
+        el: [52.4, 24.5],
+        ha: [60.2, 14.1],
+        el2: [30.2, 50.1],
+        ha2: [28.2, 40.1],
+      }),
     },
   ],
   [
@@ -5011,7 +5081,13 @@ export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
   };
   const su = setupFor(ex);
   const tilt = (p: Pose): Pose => {
-    if (!(su.incline || su.decline) || !base.bench || base.bench === "seat") return p;
+    if (
+      !(su.incline || su.decline) ||
+      !base.bench ||
+      base.bench === "seat" ||
+      base.view === "front"
+    )
+      return p;
     // An incline lifts the head end of the bench; a decline lowers it, half as steep.
     const s = su.incline ? 1 : -0.5;
     const lift = (q: P, k: number): P => [q[0] + 4 * k * s, q[1] - 16 * k * s];
