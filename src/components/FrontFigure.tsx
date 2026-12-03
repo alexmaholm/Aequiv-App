@@ -84,6 +84,10 @@ const FOREARMS: Profile = taper(FORE.map(([u, f, b]) => [u, f * 0.9, b * 0.9]));
 const QUADS: Profile = taper(THIGH.slice(1, 5).map(([u, f, b]) => [u, f * 0.85, b * 0.55]));
 const ADDUCTORS: Profile = taper(THIGH.slice(0, 4).map(([u, , b]) => [u, -b * 0.2, b * 0.95]));
 const CALVES: Profile = taper(SHIN.slice(0, 3).map(([u, f, b]) => [u, f * 0.85, b * 0.85]));
+// Seen from behind: the hamstrings, the full calf and the triceps fill the back of each limb.
+const HAMSTRINGS: Profile = taper(THIGH.slice(1, 5).map(([u, f, b]) => [u, f * 0.8, b * 0.8]));
+const CALVES_BACK: Profile = taper(SHIN.slice(0, 4).map(([u, f, b]) => [u, f * 0.95, b * 0.95]));
+const TRICEPS_BACK: Profile = taper(UPPER.slice(1, 5).map(([u, f, b]) => [u, f * 0.8, b * 0.8]));
 
 /** Head from the front: x across, y up from the skull centre. */
 const HEAD: P[] = [
@@ -115,6 +119,23 @@ const HAIR_CAP: P[] = [
   [-1.4, 5.2],
   [-3.4, 4.5],
 ];
+/** Hair seen from behind: the whole head down to the nape. */
+const HAIR_BACK: P[] = [
+  [-4.6, 2.0],
+  [-4.4, 4.6],
+  [-2.6, 6.6],
+  [0, 7.0],
+  [2.6, 6.6],
+  [4.4, 4.6],
+  [4.6, 2.0],
+  [4.4, -1.5],
+  [3.4, -3.5],
+  [1.6, -4.3],
+  [0, -4.5],
+  [-1.6, -4.3],
+  [-3.4, -3.5],
+  [-4.4, -1.5],
+];
 const EAR: P[] = [
   [4.4, 1.6],
   [5.3, 1.4],
@@ -132,6 +153,15 @@ const TORSO_MUSCLES: Partial<Record<Region, [number, number, number, number][]>>
   upperBack: [[3.6, -0.06, 2.8, 1.3]],
   glutes: [[7.0, 0.98, 1.8, 2.4]],
 };
+/** The same from behind: trapezius and shoulder blades, the wide lats, and the glutes. */
+const BACK_TORSO_MUSCLES: Partial<Record<Region, [number, number, number, number][]>> = {
+  upperBack: [
+    [0, 0.15, 4.4, 3.9],
+    [3.6, -0.02, 2.6, 1.3],
+  ],
+  lats: [[4.9, 0.45, 2.5, 5.2]],
+  glutes: [[3.2, 1.08, 3.3, 3.0]],
+};
 
 export function FrontBody({
   a,
@@ -141,6 +171,10 @@ export function FrontBody({
   armSide,
   legSide,
   floor = 91,
+  back = false,
+  paint,
+  skin = SKIN,
+  hair = HAIR,
 }: {
   a: Record<J, P>;
   regions: Region[];
@@ -150,9 +184,16 @@ export function FrontBody({
   armSide: 1 | -1;
   legSide: 1 | -1;
   floor?: number;
+  /** Seen from behind: hair over the head, no face, and the back muscles. */
+  back?: boolean;
+  /** A colour class per muscle, for a body map in several colours. By default `regions` light coral. */
+  paint?: (r: Region) => string | undefined;
+  skin?: string;
+  hair?: string;
 }) {
   const uid = useId().replace(/:/g, "");
-  const on = (r: Region) => regions.includes(r);
+  const cls = (r: Region) => (paint ? paint(r) : regions.includes(r) ? "fill-coral" : undefined);
+  const on = (r: Region) => cls(r) !== undefined;
   const glow = 0.3 + 0.7 * t;
 
   // Body axes: down the torso, and across it.
@@ -228,15 +269,23 @@ export function FrontBody({
     host: Profile,
   ) =>
     on(r)
-      ? renderMuscle(uid, key, part(p, q, face, prof, 0.4), part(p, q, face, host), glow * 0.92)
+      ? renderMuscle(
+          uid,
+          key,
+          part(p, q, face, prof, 0.4),
+          part(p, q, face, host),
+          glow * 0.92,
+          cls(r),
+        )
       : null;
   const torsoD = part(a.sh, a.hip, 1, TORSO);
   const angle = (Math.atan2(down[1], down[0]) * 180) / Math.PI - 90;
-  const torsoMuscles = (Object.keys(TORSO_MUSCLES) as Region[]).filter(on).flatMap((r) =>
-    (TORSO_MUSCLES[r] ?? []).flatMap(([x, u, rx, ry]) =>
+  const torsoSet = back ? BACK_TORSO_MUSCLES : TORSO_MUSCLES;
+  const torsoMuscles = (Object.keys(torsoSet) as Region[]).filter(on).flatMap((r) =>
+    (torsoSet[r] ?? []).flatMap(([x, u, rx, ry]) =>
       (x === 0 ? [0] : [x, -x]).map((xx) => {
         const c = add(add(a.sh, mul(down, u * torsoLen)), mul(across, xx));
-        return { key: `${r}${xx}`, c, rx, ry };
+        return { key: `${r}${xx}`, r, c, rx, ry };
       }),
     ),
   );
@@ -262,25 +311,51 @@ export function FrontBody({
       ))}
 
       {/* One outline around the whole body; the fills on top hide every inner edge. */}
-      <g fill={SKIN} stroke="rgba(0,0,0,0.32)" strokeWidth={0.9} strokeLinejoin="round">
+      <g fill={skin} stroke="rgba(0,0,0,0.32)" strokeWidth={0.9} strokeLinejoin="round">
         {[...legA, ...legB, ...core, ...armA, ...armB].map((p, i) => (
           <path key={i} d={p.d} />
         ))}
       </g>
 
-      {renderMass(uid, "legB", legB)}
-      {renderMass(uid, "legA", legA)}
-      {limbMuscle("quadsB", "quads", hipB, a.kn2, -legSide, QUADS, THIGH)}
-      {limbMuscle("quadsA", "quads", hipA, a.kn, legSide, QUADS, THIGH)}
-      {limbMuscle("addB", "adductors", hipB, a.kn2, -legSide, ADDUCTORS, THIGH)}
-      {limbMuscle("addA", "adductors", hipA, a.kn, legSide, ADDUCTORS, THIGH)}
-      {limbMuscle("calfB", "calves", a.kn2, a.ft2, -legSide, CALVES, SHIN)}
-      {limbMuscle("calfA", "calves", a.kn, a.ft, legSide, CALVES, SHIN)}
+      {renderMass(uid, "legB", legB, { fill: skin })}
+      {renderMass(uid, "legA", legA, { fill: skin })}
+      {back ? (
+        <>
+          {limbMuscle("hamB", "hamstrings", hipB, a.kn2, -legSide, HAMSTRINGS, THIGH)}
+          {limbMuscle("hamA", "hamstrings", hipA, a.kn, legSide, HAMSTRINGS, THIGH)}
+          {limbMuscle("calfB", "calves", a.kn2, a.ft2, -legSide, CALVES_BACK, SHIN)}
+          {limbMuscle("calfA", "calves", a.kn, a.ft, legSide, CALVES_BACK, SHIN)}
+        </>
+      ) : (
+        <>
+          {limbMuscle("quadsB", "quads", hipB, a.kn2, -legSide, QUADS, THIGH)}
+          {limbMuscle("quadsA", "quads", hipA, a.kn, legSide, QUADS, THIGH)}
+          {limbMuscle("addB", "adductors", hipB, a.kn2, -legSide, ADDUCTORS, THIGH)}
+          {limbMuscle("addA", "adductors", hipA, a.kn, legSide, ADDUCTORS, THIGH)}
+          {limbMuscle("calfB", "calves", a.kn2, a.ft2, -legSide, CALVES, SHIN)}
+          {limbMuscle("calfA", "calves", a.kn, a.ft, legSide, CALVES, SHIN)}
+        </>
+      )}
 
-      {renderMass(uid, "core", core)}
-      <path d={smooth(HAIR_CAP.map(headPt))} fill={HAIR} clipPath={`url(#${uid}core)`} />
+      {renderMass(uid, "core", core, { fill: skin })}
+      <path
+        d={smooth((back ? HAIR_BACK : HAIR_CAP).map(headPt))}
+        fill={hair}
+        clipPath={`url(#${uid}core)`}
+      />
+      {/* From behind: the groove of the spine, faint. */}
+      {back && (
+        <path
+          d={`M${f2(add(a.sh, mul(down, torsoLen * 0.08)))} L${f2(add(a.sh, mul(down, torsoLen * 0.92)))}`}
+          stroke="rgba(0,0,0,0.22)"
+          strokeWidth="0.7"
+          strokeLinecap="round"
+          filter={`url(#${uid}soft)`}
+          clipPath={`url(#${uid}core)`}
+        />
+      )}
       {/* Face, barely there, as on a clay bust: eye sockets, nose and mouth. */}
-      <g clipPath={`url(#${uid}core)`}>
+      <g clipPath={`url(#${uid}core)`} display={back ? "none" : undefined}>
         {[1.7, -1.7].map((x) => (
           <ellipse
             key={x}
@@ -313,7 +388,7 @@ export function FrontBody({
         </clipPath>
       </defs>
       <g clipPath={`url(#${uid}torso)`}>
-        {torsoMuscles.map(({ key, c, rx, ry }) => (
+        {torsoMuscles.map(({ key, r, c, rx, ry }) => (
           <ellipse
             key={key}
             cx={c[0]}
@@ -321,25 +396,25 @@ export function FrontBody({
             rx={rx}
             ry={ry}
             transform={`rotate(${angle} ${c[0]} ${c[1]})`}
-            className="fill-coral"
+            className={cls(r)}
             opacity={glow * 0.92}
             filter={`url(#${uid}soft)`}
           />
         ))}
       </g>
 
-      {renderMass(uid, "armB", armB, { shadowOn: "core" })}
-      {renderMass(uid, "armA", armA, { shadowOn: "core" })}
+      {renderMass(uid, "armB", armB, { shadowOn: "core", fill: skin })}
+      {renderMass(uid, "armA", armA, { shadowOn: "core", fill: skin })}
       {limbMuscle("deltsB", "delts", shB, a.el2, -armSide, DELTS, UPPER)}
       {limbMuscle("deltsA", "delts", shA, a.el, armSide, DELTS, UPPER)}
-      {limbMuscle("bicB", "biceps", shB, a.el2, -armSide, BICEPS, UPPER)}
-      {limbMuscle("bicA", "biceps", shA, a.el, armSide, BICEPS, UPPER)}
-      {limbMuscle("triB", "triceps", shB, a.el2, -armSide, TRICEPS, UPPER)}
-      {limbMuscle("triA", "triceps", shA, a.el, armSide, TRICEPS, UPPER)}
+      {!back && limbMuscle("bicB", "biceps", shB, a.el2, -armSide, BICEPS, UPPER)}
+      {!back && limbMuscle("bicA", "biceps", shA, a.el, armSide, BICEPS, UPPER)}
+      {limbMuscle("triB", "triceps", shB, a.el2, -armSide, back ? TRICEPS_BACK : TRICEPS, UPPER)}
+      {limbMuscle("triA", "triceps", shA, a.el, armSide, back ? TRICEPS_BACK : TRICEPS, UPPER)}
       {limbMuscle("foreB", "forearms", a.el2, a.ha2, -armSide, FOREARMS, FORE)}
       {limbMuscle("foreA", "forearms", a.el, a.ha, armSide, FOREARMS, FORE)}
-      {renderHandDetails(handB)}
-      {renderHandDetails(handA)}
+      {renderHandDetails(handB, false, skin)}
+      {renderHandDetails(handA, false, skin)}
     </g>
   );
 }

@@ -284,6 +284,7 @@ export function renderMuscle(
   region: string,
   host: string,
   opacity: number,
+  cls = "fill-coral",
 ): ReactNode {
   return (
     <g key={key}>
@@ -294,7 +295,7 @@ export function renderMuscle(
       </defs>
       <path
         d={region}
-        className="fill-coral"
+        className={cls}
         opacity={opacity}
         filter={`url(#${uid}soft)`}
         clipPath={`url(#${uid}c${key})`}
@@ -304,10 +305,10 @@ export function renderMuscle(
 }
 
 /** Thumb and the lines between the fingers. */
-export function renderHandDetails(h: HandShape, far = false): ReactNode {
+export function renderHandDetails(h: HandShape, far = false, fill?: string): ReactNode {
   return (
     <g stroke={far ? "rgba(0,0,0,0.12)" : "rgba(0,0,0,0.2)"} strokeWidth={0.25} fill="none">
-      <path d={h.thumb} fill={far ? SKIN_FAR : SKIN} />
+      <path d={h.thumb} fill={fill ?? (far ? SKIN_FAR : SKIN)} />
       {h.lines.map(([p, q], i) => (
         <path key={i} d={`M${f2(p)} L${f2(q)}`} strokeLinecap="round" />
       ))}
