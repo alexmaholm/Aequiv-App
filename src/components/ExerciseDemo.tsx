@@ -2460,6 +2460,130 @@ const seatedPull: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [68, 86],
 };
 export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
+  // ── Sideways movements, seen from the front: the skater's bound from leg to leg, and the step
+  // up onto a box beside the body. ──
+  [
+    /skridskohopp|skater/,
+    "skater",
+    {
+      view: "front",
+      work: ["thigh"],
+      labels: ["Landa på ena benet, det andra bakom", "Hoppa i sidled till andra benet"],
+      a: F({
+        head: [33, 18],
+        sh: [34, 30],
+        hip: [36, 58],
+        kn: [43, 72],
+        ft: [45, 81],
+        kn2: [33, 74],
+        ft2: [30, 91],
+        el: [39, 43],
+        ha: [33, 52],
+        el2: [26, 40],
+        ha2: [20, 48],
+      }),
+      mid: F({
+        head: [50, 10],
+        sh: [50, 22],
+        hip: [50, 50],
+        kn: [54.5, 66],
+        ft: [56, 82],
+        kn2: [45.5, 66],
+        ft2: [44, 82],
+        el: [57, 36],
+        ha: [60, 48],
+        el2: [43, 36],
+        ha2: [40, 48],
+      }),
+      b: F({
+        head: [67, 18],
+        sh: [66, 30],
+        hip: [64, 58],
+        kn: [67, 74],
+        ft: [70, 91],
+        kn2: [57, 72],
+        ft2: [55, 81],
+        el: [74, 40],
+        ha: [80, 48],
+        el2: [61, 43],
+        ha2: [67, 52],
+      }),
+    },
+  ],
+  [
+    /laterala step-?ups?/,
+    "lateralstep",
+    {
+      view: "front",
+      box: [56, 81, 26],
+      labels: ["Stå bredvid lådan, ena foten uppe", "Kliv upp i sidled, sträck benet"],
+      a: F({
+        head: [50, 18],
+        sh: [50, 30],
+        hip: [50, 58],
+        kn: [60, 67],
+        ft: [62, 81],
+        kn2: [44, 74.5],
+        ft2: [43, 91],
+        el: [57, 44],
+        ha: [58, 58],
+        el2: [43, 44],
+        ha2: [42, 58],
+      }),
+      b: F({
+        head: [57.4, 6],
+        sh: [57.4, 18],
+        hip: [57.4, 46],
+        kn: [62, 63.5],
+        ft: [62, 81],
+        kn2: [51.5, 63],
+        ft2: [50.5, 78],
+        el: [64.4, 32],
+        ha: [65.4, 46],
+        el2: [50.4, 32],
+        ha2: [49.4, 46],
+      }),
+    },
+  ],
+  // ── Rotationsmaskin: seated in the machine (from the front), the hands on the handles in front
+  // of the chest turn from one side to the other. ──
+  [
+    /rotationsmaskin/,
+    "rotarytorso",
+    {
+      view: "front",
+      bench: "seat",
+      mat: false,
+      work: ["torso"],
+      labels: ["Sitt rak, händerna på handtagen", "Vrid överkroppen åt sidan"],
+      a: F({
+        head: [42.5, 18],
+        sh: [41, 30],
+        hip: [41, 58],
+        kn: [46, 64],
+        ft: [47, 90],
+        kn2: [36, 64],
+        ft2: [35, 90],
+        el: [49, 42],
+        ha: [52, 44],
+        el2: [37, 43],
+        ha2: [46, 45],
+      }),
+      b: F({
+        head: [39.5, 18],
+        sh: [41, 30],
+        hip: [41, 58],
+        kn: [46, 64],
+        ft: [47, 90],
+        kn2: [36, 64],
+        ft2: [35, 90],
+        el: [45, 43],
+        ha: [36, 45],
+        el2: [33, 42],
+        ha2: [30, 44],
+      }),
+    },
+  ],
   // ── Planks that move: a hand to the opposite shoulder, a straight leg up, the feet hopping. ──
   [
     /planka med axeltryck/,
@@ -4926,13 +5050,21 @@ export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
       ha2: reach(p.sh, 22),
     };
   };
+  // A barbell in a lunge or a step-up rests on the upper back, held as in the back squat.
+  const onBack = pat === "lunge" && su.gear === "barbell";
+  const backFace = faceOf(base.a, base.b, base.chest, base.mid);
+  const barOnBack = (p: Pose): Pose => {
+    const off = (dx: number, dy: number): P => [p.sh[0] + dx * backFace, p.sh[1] + dy];
+    return { ...p, el: off(-8, 5), ha: off(-1, -2), el2: off(-10, 5), ha2: off(-3, -2) };
+  };
   // A variant with its own poses (hack squat in the machine) keeps its own arms.
   const bare = pat === "squat" && su.gear === "none" && !(v && (v.a || v.b));
-  const sa = bare ? armsForward(base.a) : base.a;
-  const sb = bare ? armsForward(base.b) : base.b;
+  const arms = (p: Pose) => (bare ? armsForward(p) : onBack ? barOnBack(p) : p);
+  const sa = arms(base.a);
+  const sb = arms(base.b);
   // A variant with its own end poses keeps its own path: the pattern's halfway pose would not fit.
   const ownMid = v && (v.a || v.b) && !v.mid ? undefined : base.mid;
-  const sm = ownMid ? (bare ? armsForward(ownMid) : ownMid) : undefined;
+  const sm = ownMid ? arms(ownMid) : undefined;
   const sc = {
     ...base,
     gear: su.gear,

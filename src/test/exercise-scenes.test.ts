@@ -525,3 +525,61 @@ describe("bålövningarna visar sin egen rörelse, inte en enklare", () => {
     expect(sc.labels.join(" ")).not.toMatch(/taket/);
   });
 });
+
+describe("riktning och läge", () => {
+  type Pt = readonly number[];
+  const dist = (p: Pt, q: Pt) => Math.hypot(p[0]! - q[0]!, p[1]! - q[1]!);
+  const view = (sc: ReturnType<typeof scene>) => sc.view ?? viewOf(sc.a, sc.b);
+
+  it("skridskohopp visas framifrån och hoppar i sidled från ben till ben", () => {
+    const sc = scene("Skridskohopp");
+    expect(view(sc)).toBe("front");
+    expect(Math.abs(sc.b.hip[0] - sc.a.hip[0])).toBeGreaterThan(20);
+    expect(sc.a.ft2[1]).toBeGreaterThanOrEqual(89);
+    expect(sc.a.ft[1]).toBeLessThan(86);
+    expect(sc.b.ft[1]).toBeGreaterThanOrEqual(89);
+    expect(sc.b.ft2[1]).toBeLessThan(86);
+    const mid = poseAt(sc, 0.5);
+    expect(Math.max(mid.ft[1], mid.ft2[1])).toBeLessThan(86);
+  });
+
+  it("laterala step-ups visas framifrån med lådan vid sidan", () => {
+    const sc = scene("Laterala step-ups");
+    expect(view(sc)).toBe("front");
+    // The box is beside the foot that stays on the floor, not in front of it.
+    expect(sc.box![0]).toBeGreaterThan(sc.a.ft2[0]);
+  });
+
+  it("skivstången ligger på ryggen i utfall och step-ups", () => {
+    const names = EXERCISES.filter(
+      (e) => setupFor(e).gear === "barbell" && patternFor(e) === "lunge",
+    ).map((e) => e.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        "Step-ups med skivstång",
+        "Bulgariska utfall med skivstång",
+        "Smithmaskin utfall",
+      ]),
+    );
+    for (const name of names) {
+      const sc = scene(name);
+      for (const t of [0, 0.5, 1]) {
+        const p = poseAt(sc, t);
+        expect(dist(p.ha, p.sh), `${name} t ${t}`).toBeLessThan(6);
+      }
+    }
+  });
+
+  it("rotationsmaskinen: sitter på sätet och vrider händerna i brösthöjd", () => {
+    const sc = scene("Rotationsmaskin");
+    expect(sc.bench).toBe("seat");
+    for (const p of [sc.a, sc.b]) {
+      expect(p.hip[1]).toBeGreaterThan(54);
+      expect(p.hip[1]).toBeLessThan(62);
+      expect(p.ft[1]).toBeGreaterThanOrEqual(89);
+      expect(p.ha[1]).toBeGreaterThan(p.sh[1]);
+      expect(p.ha[1]).toBeLessThan(p.sh[1] + 20);
+    }
+    expect(Math.abs(sc.a.ha[0] - sc.b.ha[0])).toBeGreaterThan(8);
+  });
+});
