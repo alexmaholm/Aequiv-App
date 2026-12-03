@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cableAnchor, patternFor, sceneFor, setupFor } from "@/components/ExerciseDemo";
+import { bandLines, cableAnchor, patternFor, sceneFor, setupFor } from "@/components/ExerciseDemo";
 import { EXERCISES } from "@/lib/exercises";
 import { faceOf, viewOf } from "@/lib/figurePose";
 import { poseAt } from "@/lib/poseMotion";
@@ -316,5 +316,82 @@ describe("lådan, bänken och fötterna", () => {
     const sc = scene("Bakåtutfall");
     expect(same(sc.a.ft, sc.b.ft)).toBeLessThan(0.5);
     expect(sc.b.ft2[0]).toBeLessThan(sc.a.ft2[0] - 15);
+  });
+});
+
+describe("gummibandet", () => {
+  // The band is longest where the work ends, at b, except where the work ends at a.
+  const LONGEST_AT_A: Record<string, string> = {
+    "Armhävningar med band": "pressen uppåt slutar i läge a",
+    "Knäböj med band": "uppresningen slutar stående, i läge a",
+    "Chins med band": "bandet hjälper till: det är mest sträckt i botten, i läge a",
+  };
+  const NOT_STRETCHED: Record<string, string> = {
+    "Spanish squat": "bandet håller knäna på plats, det sträcks inte",
+    "Glute bridge med band": "bandet runt knäna arbetar åt sidan, ut ur bilden",
+  };
+  const length = (ex: (typeof EXERCISES)[number], t: number) =>
+    bandLines(sceneFor(ex).sc, setupFor(ex), poseAt(sceneFor(ex).sc, t)).reduce(
+      (s, [p, q]) => s + Math.hypot(q[0] - p[0], q[1] - p[1]),
+      0,
+    );
+
+  it("bandet drar emot rörelsen: handen eller foten rör sig bort från fästet, längs bandet", () => {
+    const wrong = EXERCISES.filter(
+      (ex) => setupFor(ex).gear === "band" && !(ex.name in NOT_STRETCHED),
+    ).flatMap((ex) => {
+      const sc = sceneFor(ex).sc;
+      const [end, start] = ex.name in LONGEST_AT_A ? [0, 1] : [1, 0];
+      const s0 = bandLines(sc, setupFor(ex), poseAt(sc, start));
+      const s1 = bandLines(sc, setupFor(ex), poseAt(sc, end));
+      return s0.flatMap(([p0, q0], i) => {
+        const q1 = s1[i]![1];
+        const move = [q1[0] - q0[0], q1[1] - q0[1]] as const;
+        const m = Math.hypot(...move);
+        if (m < 5) return [];
+        const len = Math.hypot(q0[0] - p0[0], q0[1] - p0[1]) || 1;
+        const along = (move[0] * (q0[0] - p0[0]) + move[1] * (q0[1] - p0[1])) / len;
+        return along >= m / 2
+          ? []
+          : [`${ex.name} (band ${i}): ${along.toFixed(1)} av ${m.toFixed(1)}`];
+      });
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it("bandet sträcks när övningen arbetar", () => {
+    const wrong = EXERCISES.filter(
+      (ex) => setupFor(ex).gear === "band" && !(ex.name in NOT_STRETCHED),
+    ).flatMap((ex) => {
+      const [end, start] = ex.name in LONGEST_AT_A ? [0, 1] : [1, 0];
+      const d = length(ex, end) - length(ex, start);
+      return d > 3 ? [] : [`${ex.name}: ${d.toFixed(1)}`];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it("ingen bandövning talar om en trissa", () => {
+    const wrong = EXERCISES.filter(
+      (ex) => setupFor(ex).gear === "band" && /trissa/i.test(sceneFor(ex).sc.labels.join(" ")),
+    ).map((ex) => ex.name);
+    expect(wrong).toEqual([]);
+  });
+
+  it("spanish squat har bandet bakom knäna, sidosteg runt knäna", () => {
+    for (const name of ["Spanish squat", "Sidosteg med band"]) {
+      const ex = EXERCISES.find((e) => e.name === name)!;
+      const sc = sceneFor(ex).sc;
+      const p = poseAt(sc, 0.5);
+      const [, to] = bandLines(sc, setupFor(ex), p)[0]!;
+      expect(to, name).toEqual(p.kn);
+    }
+  });
+
+  it("i glute kickbacks står det andra benet kvar på golvet", () => {
+    const wrong = EXERCISES.filter((ex) => patternFor(ex) === "glute").flatMap((ex) => {
+      const sc = sceneFor(ex).sc;
+      return T.filter((t) => poseAt(sc, t).ft2[1] < 89).map((t) => `${ex.name} t=${t}`);
+    });
+    expect(wrong).toEqual([]);
   });
 });

@@ -149,6 +149,9 @@ interface Scene {
   view?: "side" | "front";
   /** The band runs between the two hands (pull-apart), not from the foot to the hand. */
   bandBetween?: boolean;
+  /** The band's strands, each from a fixed anchor or a joint to the joint it pulls. Without it the
+   * band runs from under the front foot to the hand (or between the hands, bandBetween). */
+  band?: { from: P | J; to: J }[];
   /** Captain's chair: a tall frame with a back pad and a pad under each forearm. */
   armrests?: boolean;
   /** Low handles on the floor under the hands (L-sit). */
@@ -626,7 +629,15 @@ const SCENES: Record<Pattern, Scene> = {
     work: ["thigh"],
     labels: ["Stå stabilt", "Spark benet bakåt"],
     a: S({ el: [60, 40], ha: [68, 48] }),
-    b: S({ el: [60, 40], ha: [68, 48], kn: [40, 70], ft: [28, 82] }),
+    // Only the near leg kicks; the far leg stands where it stood.
+    b: S({
+      el: [60, 40],
+      ha: [68, 48],
+      kn: [40, 70],
+      ft: [28, 82],
+      kn2: [49.5, 73],
+      ft2: [47, 91],
+    }),
   },
   calf: {
     gear: "dumbbell",
@@ -4203,6 +4214,8 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
 
 /** Övningsspecifika instruktioner och primär muskel där grundrörelsen är rätt men greppet/fokuset skiljer. */
 const CUES: [RegExp, [string, string] | null, string?][] = [
+  // A band has no pulley: the chop pattern's text names the cable's.
+  [/bålrotation med band/, ["Händerna högt vid fästet", "Dra diagonalt ner över kroppen"]],
   [
     /omvända wrist curls/,
     ["Underarmen på låret, handflatan ner", "Lyft handryggen uppåt"],
@@ -4354,6 +4367,47 @@ export function variantFor(ex: Pick<ExercisePreset, "name">): string | null {
 }
 
 /** Steg-för-steg teknikguide: Startläge och Toppläge med skuggad 3D-känsla; arbetande muskler markeras. */
+/**
+ * Where the band runs in the band exercises that do not stand on it (see Scene.band). The band pulls
+ * against the work: a pull-down is anchored above, a press and a fly behind or beside the body, a
+ * hip thrust to the floor, a leg curl beyond the feet; a band round the knees is pulled apart.
+ */
+const BANDS: [RegExp, NonNullable<Scene["band"]>][] = [
+  [/latsdrag med band/, [{ from: [54, 0], to: "ha" }]],
+  [/raka armars pulldown med band/, [{ from: [84, 4], to: "ha" }]],
+  [/bröstpress med band/, [{ from: [10, 37], to: "ha" }]],
+  [
+    /^flyes med band/,
+    [
+      { from: [96, 26], to: "ha" },
+      { from: [4, 26], to: "ha2" },
+    ],
+  ],
+  [/utåtrotation med band/, [{ from: [6, 44], to: "ha" }]],
+  [/bålrotation med band/, [{ from: [6, 6], to: "ha" }]],
+  [/höftlyft med band/, [{ from: [44, 91], to: "hip" }]],
+  [/bencurl med band/, [{ from: [97, 66], to: "ft" }]],
+  [/kickbacks med band/, [{ from: [62, 89], to: "ft" }]],
+  [/sidosteg med band|glute bridge med band/, [{ from: "kn2", to: "kn" }]],
+  [/spanish squat/, [{ from: [90, 74], to: "kn" }]],
+  // Over the back, held under the hands; looped over the bar under the feet.
+  [/armhävningar med band/, [{ from: "sh", to: "ha" }]],
+  [/chins med band/, [{ from: "ha", to: "ft" }]],
+];
+
+/** The band's strands in pose `p`, each from its anchor to the joint it pulls; none without a band. */
+export function bandLines(
+  sc: Pick<Scene, "band" | "bandBetween">,
+  su: Pick<Setup, "gear">,
+  p: Pose,
+): [P, P][] {
+  if (su.gear !== "band") return [];
+  if (sc.band)
+    return sc.band.map(({ from, to }) => [typeof from === "string" ? p[from] : from, p[to]]);
+  if (sc.bandBetween) return [[p.ha2, p.ha]];
+  return [[[p.ft[0], 91], p.ha]];
+}
+
 /** The scene for an exercise with its two end poses, after variant, incline and one-sided limbs. */
 const IRON = "color-mix(in oklab, var(--foreground) 20%, var(--card))";
 const IRON_EDGE = "color-mix(in oklab, var(--foreground) 48%, var(--card))";
@@ -4363,7 +4417,13 @@ export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
   const v = VARIANTS.find(([re]) => re.test(n))?.[2];
   const pat = patternFor(ex);
   const cue = CUES.find(([re]) => re.test(n));
-  const base: Scene = { ...SCENES[pat], ...v, ...(cue?.[1] ? { labels: cue[1] } : {}) };
+  const band = BANDS.find(([re]) => re.test(n))?.[1];
+  const base: Scene = {
+    ...SCENES[pat],
+    ...v,
+    ...(cue?.[1] ? { labels: cue[1] } : {}),
+    ...(band ? { band } : {}),
+  };
   const su = setupFor(ex);
   const tilt = (p: Pose): Pose => {
     if (!(su.incline || su.decline) || !base.bench || base.bench === "seat") return p;
@@ -4949,16 +5009,22 @@ export function ExerciseDemo({
             className="fill-foreground/60"
           />
         )}
-        {su.gear === "band" && !sc.bandBetween && (
-          <line
-            x1={a.ft[0]}
-            y1="91"
-            x2={a.ha[0]}
-            y2={a.ha[1]}
-            strokeWidth="1.4"
-            className="stroke-coral/70"
-          />
-        )}
+        {!sc.bandBetween &&
+          bandLines(sc, su, a).map(([p, q], i) => (
+            <g key={`band${i}`}>
+              <line
+                x1={p[0]}
+                y1={p[1]}
+                x2={q[0]}
+                y2={q[1]}
+                strokeWidth="1.4"
+                className="stroke-coral/70"
+              />
+              {sc.band && typeof sc.band[i]?.from !== "string" && (
+                <circle cx={p[0]} cy={p[1]} r="1.3" className="fill-foreground/60" />
+              )}
+            </g>
+          ))}
         {su.machine && !base.bench && (
           <g className="fill-foreground/30">
             <rect x="8" y="10" width="5" height="83" rx="2" />
