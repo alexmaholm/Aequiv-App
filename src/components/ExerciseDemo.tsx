@@ -141,6 +141,12 @@ interface Scene {
   turn?: Partial<Record<J, 1 | -1>>;
   /** Joints that move towards or away from the viewer, so they foreshorten halfway. */
   depth?: J[];
+  /** Force the view when the pose alone does not tell (a side plank is seen from the front). */
+  view?: "side" | "front";
+  /** The band runs between the two hands (pull-apart), not from the foot to the hand. */
+  bandBetween?: boolean;
+  /** Captain's chair: a tall frame with a back pad and a pad under each forearm. */
+  armrests?: boolean;
   gear: Gear;
   gearAt?: J;
   labels: [string, string];
@@ -2116,7 +2122,8 @@ export function setupFor(ex: Pick<ExercisePreset, "name" | "muscle"> & { eq?: st
       !banded);
   const eq = ex.eq ?? [];
   if (cable) gear = "cable";
-  else if (/kettlebell|sving|swing|goblet/.test(n)) gear = "kettlebell";
+  else if (/kettlebell|sving|swing|goblet/.test(n) && !/hantel|hantlar/.test(n))
+    gear = "kettlebell";
   else if (banded) gear = "band";
   else if (/skulderblad|wall ball|slam ball|sandsäck|bälte/.test(n)) gear = "none";
   else if (/hantel|dumbbell|hantlar|renegade/.test(n)) gear = "dumbbell";
@@ -2298,6 +2305,38 @@ const seatedPull: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [68, 86],
 };
 export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
+  // ── Sving: höften skjuter fram vikten till brösthöjd med raka armar, inget marklyft ──
+  [
+    /sving|swing/,
+    "swing",
+    {
+      work: ["torso", "thigh"],
+      labels: ["Vikten mellan benen, rak rygg", "Höften fram, vikten till brösthöjd"],
+      a: full({
+        head: [70, 38],
+        sh: [63, 43],
+        hip: [42, 56],
+        kn: [54, 72],
+        ft: [50, 91],
+        el: [56, 56],
+        ha: [48, 66],
+      }),
+      b: S({ el: [62, 33], ha: [74, 34] }),
+    },
+  ],
+  // ── Omvända flyes med band: stående, bandet dras isär mellan händerna ──
+  [
+    /omvända? flyes med band/,
+    "bandpullapart",
+    {
+      bandBetween: true,
+      depth: ["el", "ha", "el2", "ha2"],
+      work: ["upper"],
+      labels: ["Armarna raka framför bröstet", "Dra isär till T, skulderbladen ihop"],
+      a: F({ el: [57, 33], ha: [54, 32], el2: [43, 33], ha2: [46, 32] }),
+      b: F({ el: [66, 29], ha: [80, 29], el2: [34, 29], ha2: [20, 29] }),
+    },
+  ],
   // ── Precisionsvarianter: övningar som rör sig annorlunda än sin grundrörelse ──
   // Moderna kabelövningar – framifrån eller från sidan med exakt trissposition.
   [
@@ -2722,25 +2761,36 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /sidoplanka/,
     "sideplank",
     {
+      // Seen from the front: the body a straight line from the stacked feet to the shoulder, the
+      // bottom forearm on the floor under the shoulder, the top hand on the hip.
+      view: "front",
       labels: ["Underarmen under axeln", "Lyft höften i rak linje"],
-      a: full({
-        head: [78, 72],
-        sh: [70, 78],
-        hip: [46, 86],
-        kn: [30, 88],
-        ft: [16, 90],
-        el: [70, 90],
-        ha: [80, 90],
-      }),
-      b: full({
-        head: [78, 72],
-        sh: [70, 78],
-        hip: [46, 80],
-        kn: [30, 85],
-        ft: [16, 90],
-        el: [70, 90],
-        ha: [80, 90],
-      }),
+      a: {
+        head: [73.3, 66.4],
+        sh: [64, 70],
+        hip: [45, 81.4],
+        kn: [28.7, 82.1],
+        ft: [14.8, 86.6],
+        kn2: [30.7, 87.5],
+        ft2: [14, 89.6],
+        el: [66.5, 89.4],
+        ha: [76, 90],
+        el2: [49, 63],
+        ha2: [43.5, 74],
+      },
+      b: {
+        head: [73.3, 66.4],
+        sh: [64, 70],
+        hip: [45, 77.4],
+        kn: [29.1, 79.9],
+        ft: [14.8, 86.6],
+        kn2: [30.3, 85.7],
+        ft2: [14, 89.6],
+        el: [66.5, 89.4],
+        ha: [76, 90],
+        el2: [50, 61],
+        ha2: [43.5, 70.5],
+      },
     },
   ],
   [
@@ -3088,6 +3138,8 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         el: [63, 62],
         ha: [61, 80],
       }),
+      // Halfway the bar rests on the shoulders (rack), so the arm turns up in front, not behind.
+      mid: S({ el: [60, 38], ha: [58, 26], el2: [59, 38], ha2: [57, 26] }),
       b: S({ el: [54, 13], ha: [52, 1] }),
     },
   ],
@@ -3287,25 +3339,25 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     "captain",
     {
       bar: false,
-      backrest: true,
+      armrests: true,
       labels: ["Underarmarna på stöden, ryggen mot dynan", "Lyft knäna till höfthöjd"],
       a: full({
-        head: [50, 24],
-        sh: [50, 35],
-        hip: [50, 60],
-        kn: [51, 76],
-        ft: [50, 92],
-        el: [52, 46],
-        ha: [62, 46],
+        head: [50, 17],
+        sh: [50, 28],
+        hip: [50, 53],
+        kn: [51, 69],
+        ft: [50, 85],
+        el: [52, 39],
+        ha: [62, 39],
       }),
       b: full({
-        head: [50, 24],
-        sh: [50, 35],
-        hip: [50, 60],
-        kn: [66, 56],
-        ft: [64, 74],
-        el: [52, 46],
-        ha: [62, 46],
+        head: [50, 17],
+        sh: [50, 28],
+        hip: [50, 53],
+        kn: [66, 49],
+        ft: [64, 67],
+        el: [52, 39],
+        ha: [62, 39],
       }),
     },
   ],
@@ -3849,7 +3901,8 @@ export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
       ha2: reach(p.sh, 22),
     };
   };
-  const bare = pat === "squat" && su.gear === "none";
+  // A variant with its own poses (hack squat in the machine) keeps its own arms.
+  const bare = pat === "squat" && su.gear === "none" && !(v && (v.a || v.b));
   const sa = bare ? armsForward(base.a) : base.a;
   const sb = bare ? armsForward(base.b) : base.b;
   // A variant with its own end poses keeps its own path: the pattern's halfway pose would not fit.
@@ -3862,6 +3915,22 @@ export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
     b: pin(tilt(sb)),
     mid: sm ? pin(tilt(sm)) : undefined,
   };
+  // The pattern's text says "stången"; with dumbbells or a kettlebell it names that weight instead.
+  const held =
+    su.gear === "dumbbell"
+      ? uniArm
+        ? "hanteln"
+        : "hantlarna"
+      : su.gear === "kettlebell"
+        ? "kettlebellen"
+        : "";
+  if (held) {
+    const Held = held[0]!.toUpperCase() + held.slice(1);
+    sc.labels = sc.labels.map((l) => l.replace(/Stången/g, Held).replace(/stången/g, held)) as [
+      string,
+      string,
+    ];
+  }
   return { sc, su, pat, base, n, cue, uniArm, uniLeg };
 }
 
@@ -3985,7 +4054,7 @@ export function ExerciseDemo({
     Math.hypot(sc.a[gearAt][0] - sc.b[gearAt][0], sc.a[gearAt][1] - sc.b[gearAt][1]) > 4;
   const moved = travels && Math.hypot(ha[0] - hb[0], ha[1] - hb[1]) > 4;
   const isHuman = body === "human";
-  const view = viewOf(sc.a, sc.b);
+  const view = sc.view ?? viewOf(sc.a, sc.b);
   const regions = regionsFor(ex, pat);
   // A closed hand round any handle; flat when the hands are on the floor; relaxed otherwise.
   const grip: Grip =
@@ -4312,6 +4381,13 @@ export function ExerciseDemo({
         {sc.backrest && (
           <rect x="22" y="22" width="5" height="44" rx="2" className="fill-foreground/35" />
         )}
+        {sc.armrests && (
+          <g className="fill-foreground/35">
+            <rect x="37" y="16" width="3.5" height="77" rx="1.5" />
+            <rect x="40.5" y="22" width="3.5" height="36" rx="1.5" />
+            <rect x="37" y={a.el[1] + 1.6} width={a.ha[0] - 35} height="3" rx="1.5" />
+          </g>
+        )}
         {pat === "pecdeck" && (
           <>
             <rect
@@ -4342,7 +4418,7 @@ export function ExerciseDemo({
             className="fill-foreground/60"
           />
         )}
-        {su.gear === "band" && (
+        {su.gear === "band" && !sc.bandBetween && (
           <line
             x1={a.ft[0]}
             y1="91"
@@ -4531,6 +4607,17 @@ export function ExerciseDemo({
               <circle r="1.6" className="fill-card" />
             </g>,
           )}
+        {su.gear === "band" && sc.bandBetween && (
+          <line
+            x1={a.ha2[0]}
+            y1={a.ha2[1]}
+            x2={a.ha[0]}
+            y2={a.ha[1]}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            className="stroke-coral/80"
+          />
+        )}
         {moved &&
           (() => {
             // Pilen ritas vid sidan av rörelsebanan, på den sida som är längst från kroppen, så den aldrig skär genom figuren.
