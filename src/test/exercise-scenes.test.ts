@@ -437,13 +437,40 @@ describe("hack squat-maskinen", () => {
   it("ryggen ligger mot en bakåtlutad dyna som glider längs skenan", () => {
     const tilt = (p: Record<"sh" | "hip", [number, number]>) =>
       (Math.atan2(p.hip[0] - p.sh[0], p.hip[1] - p.sh[1]) * 180) / Math.PI;
-    for (const name of ["Hack squat", "Vänd benpress"]) {
-      const sc = scene(name);
-      expect(sc.hackSled, name).toBe(true);
-      const tilts = T.map((t) => tilt(poseAt(sc, t)));
-      // Leaned back against the pad (the shoulders behind the hips) and at the sled's angle throughout.
-      expect(Math.min(...tilts), name).toBeGreaterThan(15);
-      expect(Math.max(...tilts) - Math.min(...tilts), name).toBeLessThan(3);
+    const sc = scene("Hack squat");
+    expect(sc.hackSled).toBe(true);
+    const tilts = T.map((t) => tilt(poseAt(sc, t)));
+    // Leaned back against the pad (the shoulders behind the hips) and at the sled's angle throughout.
+    expect(Math.min(...tilts)).toBeGreaterThan(15);
+    expect(Math.max(...tilts) - Math.min(...tilts)).toBeLessThan(3);
+  });
+
+  it("vänd benpress: ryggen ligger mot en pendel som svänger runt en led, inte längs en skena", () => {
+    const sc = scene("Vänd benpress");
+    expect(sc.hackSled).not.toBe(true);
+    const pivot = sc.pendulum!;
+    expect(pivot).toBeDefined();
+    const r = (p: { sh: readonly number[] }) =>
+      Math.hypot(p.sh[0]! - pivot[0], p.sh[1]! - pivot[1]);
+    const R = r(sc.a);
+    for (const t of T) expect(Math.abs(r(poseAt(sc, t)) - R), `t ${t}`).toBeLessThan(1);
+    const back = (p: Record<"sh" | "hip", readonly number[]>) =>
+      (Math.atan2(p.hip[1]! - p.sh[1]!, p.hip[0]! - p.sh[0]!) * 180) / Math.PI;
+    expect(Math.abs(back(sc.b) - back(sc.a))).toBeGreaterThan(15);
+    expect(sc.b.hip[1] - sc.a.hip[1]).toBeGreaterThan(10);
+  });
+});
+
+describe("detaljer i maskiner och kabel", () => {
+  it("multihip står i en maskin", () => {
+    expect(setupFor(EXERCISES.find((e) => e.name === "Multihip")!).machine).toBe(true);
+  });
+
+  it("kabelcrunch rullar ner utan att hamna vid viktmagasinet", () => {
+    const sc = scene("Kabelcrunch");
+    for (const t of T) {
+      const p = poseAt(sc, t);
+      expect(Math.max(p.head[0], p.ha[0], p.el[0]), `t ${t}`).toBeLessThanOrEqual(78);
     }
   });
 });

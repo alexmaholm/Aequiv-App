@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ExerciseDemo, sceneFor, setupFor } from "@/components/ExerciseDemo";
 import { EXERCISES } from "@/lib/exercises";
+import { faceOf } from "@/lib/figurePose";
 import { poseAt } from "@/lib/poseMotion";
 
 describe("övningsfiguren", () => {
@@ -147,5 +148,85 @@ describe("redskapen syns", () => {
     const { container, unmount } = drawn("Framåtlyft med viktskiva", 1);
     expect(container.querySelector('[data-gear="plate"]')).not.toBeNull();
     unmount();
+  });
+});
+
+describe("gummibandet och kettlebellen ritas rätt", () => {
+  const show = (name: string, still = 0) =>
+    render(<ExerciseDemo ex={EXERCISES.find((e) => e.name === name)!} still={still} />);
+
+  it("bandet från golvet syns framför kroppen, utom när det går upp längs ryggen", () => {
+    const after = (name: string) => {
+      const { container, unmount } = show(name);
+      const figure = container.querySelector("[data-figure]")!;
+      const band = container.querySelector("[data-band]")!;
+      expect(figure, name).not.toBeNull();
+      expect(band, name).not.toBeNull();
+      const following = !!(figure.compareDocumentPosition(band) & Node.DOCUMENT_POSITION_FOLLOWING);
+      unmount();
+      return following;
+    };
+    for (const name of [
+      "Knäböj med band",
+      "Axelpress med band",
+      "Bandrodd",
+      "Bicepscurls med band",
+    ])
+      expect(after(name), name).toBe(true);
+    // The hands start behind the head, so the band runs up the back.
+    expect(after("Triceps overhead med band")).toBe(false);
+    // A band fixed to the room (a door, a post) is drawn behind the body as before.
+    const anchored = EXERCISES.find((e) => sceneFor(e).sc.band && !sceneFor(e).sc.bandBetween)!;
+    expect(after(anchored.name), anchored.name).toBe(false);
+  });
+
+  it("kettlebellen i waiters walk vilar på underarmen, inne i bilden", () => {
+    const { container, unmount } = show("Waiters walk");
+    const bell = container.querySelector('[data-gear="kettlebell"]')!;
+    expect(bell).not.toBeNull();
+    const [, ty] = (bell.parentElement!.getAttribute("transform") ?? "")
+      .match(/-?\d+(\.\d+)?/g)!
+      .map(Number);
+    const circle = bell.querySelector("circle")!;
+    const top = ty! + Number(circle.getAttribute("cy")) - Number(circle.getAttribute("r"));
+    expect(top).toBeGreaterThanOrEqual(0);
+    // The handle's heights are the V commands of its path.
+    const d = bell.querySelector("path")!.getAttribute("d") ?? "";
+    const ys = [...d.matchAll(/V(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[1]));
+    expect(ys.length).toBe(2);
+    expect(ty! + Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    // Overhead it rests on the back of the forearm, behind the hand.
+    const sc = sceneFor(EXERCISES.find((e) => e.name === "Waiters walk")!).sc;
+    const face = faceOf(sc.a, sc.b, sc.chest, sc.mid);
+    expect(Number(circle.getAttribute("cx")) * face).toBeLessThan(0);
+    unmount();
+  });
+
+  it("framifrån hänger kettlebellen mitt på underarmen, inte vid sidan", () => {
+    const { container, unmount } = show("Kettlebell windmill");
+    const circle = container.querySelector('[data-gear="kettlebell"] circle')!;
+    expect(Number(circle.getAttribute("cx") ?? 0)).toBe(0);
+    unmount();
+  });
+
+  it("multihip: maskinens spak följer låret, med dynan bakom knät", () => {
+    const sc = sceneFor(EXERCISES.find((e) => e.name === "Multihip")!).sc;
+    // The figure faces right in this scene; "behind" below assumes it.
+    expect(sc.a.ha[0]).toBeGreaterThan(sc.a.sh[0]);
+    for (const still of [0, 1]) {
+      const { container, unmount } = show("Multihip", still);
+      expect(container.querySelector('[data-machine="multihip"]'), `${still}`).not.toBeNull();
+      const pad = container.querySelector('[data-gear="hiplever"] [data-pad]');
+      expect(pad, `${still}`).not.toBeNull();
+      const c = [Number(pad!.getAttribute("cx")), Number(pad!.getAttribute("cy"))] as const;
+      unmount();
+      const p = poseAt(sc, still);
+      expect(Math.hypot(c[0] - p.kn[0], c[1] - p.kn[1]), `${still}`).toBeLessThan(9);
+      // On the back of the thigh: to the left of the thigh line when it points down.
+      const L = Math.hypot(p.kn[0] - p.hip[0], p.kn[1] - p.hip[1]);
+      const back = [-(p.kn[1] - p.hip[1]) / L, (p.kn[0] - p.hip[0]) / L] as const;
+      const off = (c[0] - p.hip[0]) * back[0] + (c[1] - p.hip[1]) * back[1];
+      expect(off, `${still}`).toBeGreaterThan(3);
+    }
   });
 });
