@@ -148,3 +148,25 @@ describe("scener som visar övningen som den görs", () => {
     }
   });
 });
+
+describe("bänkens lutning", () => {
+  const benchEx = (re: RegExp) =>
+    EXERCISES.filter((ex) => re.test(ex.name.toLowerCase()) && sceneFor(ex).sc.bench);
+
+  it("nedåtlutande bänk: huvudet ligger lägre än höften hela repetitionen", () => {
+    const list = benchEx(/nedåtlutande|decline/);
+    expect(list.length).toBeGreaterThan(0);
+    const wrong = list.flatMap((ex) => {
+      const sc = sceneFor(ex).sc;
+      return T.filter((t) => {
+        const p = poseAt(sc, t);
+        return p.head[1] <= p.hip[1];
+      }).map((t) => `${ex.name} t=${t}`);
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it("nedåtlutande räknas inte som lutande", () => {
+    for (const ex of benchEx(/nedåtlutande/)) expect(setupFor(ex).incline).toBe(false);
+  });
+});

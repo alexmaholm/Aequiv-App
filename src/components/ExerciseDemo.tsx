@@ -2234,9 +2234,12 @@ export function setupFor(ex: Pick<ExercisePreset, "name" | "muscle"> & { eq?: st
     /maskin|machine|pec deck|benpress|hack|smith|bensträck|bencurl/.test(n) &&
     !(["legpress", "pecdeck", "machinepress"] as Pattern[]).includes(pat) &&
     !SCENES[pat].bench;
-  const incline =
-    /lutande|incline/.test(n) && ["bench", "fly", "row", "curl", "lateral"].includes(pat);
+  // "Nedåtlutande" contains "lutande", so the decline is ruled out before the incline is matched.
   const decline = /decline|nedåtlutande/.test(n);
+  const incline =
+    !decline &&
+    /lutande|incline/.test(n) &&
+    ["bench", "fly", "row", "curl", "lateral"].includes(pat);
   const c: Setup["cable"] = cable
     ? /nerifrån/.test(n)
       ? "low"
@@ -4059,8 +4062,10 @@ export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
   const base: Scene = { ...SCENES[pat], ...v, ...(cue?.[1] ? { labels: cue[1] } : {}) };
   const su = setupFor(ex);
   const tilt = (p: Pose): Pose => {
-    if (!su.incline || !base.bench || base.bench === "seat") return p;
-    const lift = (q: P, k: number): P => [q[0] + 4 * k, q[1] - 16 * k];
+    if (!(su.incline || su.decline) || !base.bench || base.bench === "seat") return p;
+    // An incline lifts the head end of the bench; a decline lowers it, half as steep.
+    const s = su.incline ? 1 : -0.5;
+    const lift = (q: P, k: number): P => [q[0] + 4 * k * s, q[1] - 16 * k * s];
     return {
       ...p,
       head: lift(p.head, 1.2),
@@ -4189,6 +4194,8 @@ export function ExerciseDemo({
   const other = sc.b;
   const gearAt = sc.gearAt ?? "ha";
   const benchY = sc.bench === "low" ? 70 : sc.bench === "seat" ? 62 : 63;
+  // A decline bench: the back of the bench slopes down to the head, the flat part is only the seat.
+  const declined = su.decline && !!base.bench && base.bench !== "seat";
 
   // Skulpterad silhuett: avsmalnande lemmar med muskelbuk, arbetande muskel tonas in i accentfärg
   const limbPath = (p: P, q: P, w1: number, w2: number, bulge: number, at = 0.4) => {
@@ -4321,17 +4328,17 @@ export function ExerciseDemo({
         {sc.bench && (
           <g className="fill-foreground/35">
             <rect
-              x={sc.bench === "seat" ? 26 : 12}
+              x={sc.bench === "seat" ? 26 : declined ? 50 : 12}
               y={benchY}
-              width={sc.bench === "seat" ? 30 : sc.bench === "low" ? 24 : 60}
+              width={sc.bench === "seat" ? 30 : sc.bench === "low" ? 24 : declined ? 22 : 60}
               height="5"
               rx="2.5"
             />
             <rect
-              x={sc.bench === "seat" ? 30 : 18}
-              y={benchY + 5}
+              x={sc.bench === "seat" ? 30 : declined ? 27 : 18}
+              y={declined ? 73 : benchY + 5}
               width="3"
-              height={93 - benchY - 5}
+              height={declined ? 20 : 93 - benchY - 5}
             />
             <rect
               x={sc.bench === "seat" ? 50 : sc.bench === "low" ? 30 : 64}
@@ -4643,6 +4650,17 @@ export function ExerciseDemo({
             <rect x="8" y="10" width="5" height="83" rx="2" />
             <rect x="8" y="66" width="22" height="5" rx="2" />
           </g>
+        )}
+        {declined && (
+          <line
+            x1="54"
+            y1="63"
+            x2="26"
+            y2="72"
+            strokeWidth="5"
+            strokeLinecap="round"
+            className="stroke-foreground/35"
+          />
         )}
         {su.incline && base.bench && base.bench !== "seat" && (
           <line
