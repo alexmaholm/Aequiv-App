@@ -115,20 +115,61 @@ export function frame(p: P, q: P, face: number): Frame {
   };
 }
 
+/** The angle that turns direction u into direction v, the short way (positive: clockwise on screen). */
+export const turnBetween = (u: P, v: P) =>
+  Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]);
+
+/** How far a fully turned end is drawn in towards its joint (see PartOpts.bend). */
+const TUCK = 0.35;
+
+export type PartOpts = {
+  /**
+   * Turn the part's end past its end joint (profile rows past u = 1) round that joint, by this
+   * angle at the far end and less nearer the joint, and draw it in towards the joint as it turns.
+   * The torso's end is the buttocks: bent towards the thigh, they wrap round a bent hip instead of
+   * sticking out along the torso.
+   */
+  bend?: number;
+  /** How far the rounded start reaches past the first profile row, as `round` does for both ends. */
+  startRound?: number;
+};
+
 /** A body part along a bone: the front contour down one side, the back contour up the other. */
-export function part(p: P, q: P, face: number, prof: Profile, round = 0.7): string {
+export function part(
+  p: P,
+  q: P,
+  face: number,
+  prof: Profile,
+  round = 0.7,
+  opts: PartOpts = {},
+): string {
   const { at, d, n } = frame(p, q, face);
   const first = prof[0]!;
   const last = prof[prof.length - 1]!;
-  const front = prof.map(([u, f]) => add(at(u), mul(n, f)));
-  const back = [...prof].reverse().map(([u, , b]) => add(at(u), mul(n, -b)));
-  const end = add(
-    at(last[0]),
-    add(mul(d, ((last[1] + last[2]) / 2) * round), mul(n, (last[1] - last[2]) / 2)),
+  const bend = opts.bend ?? 0;
+  const span = last[0] - 1;
+  const bent = (pt: P, u: number): P => {
+    if (!bend || u <= 1 || span <= 0) return pt;
+    const w = Math.min(1, (u - 1) / span);
+    const r = bend * w;
+    const k = 1 - TUCK * w * Math.min(1, Math.abs(bend) / (Math.PI / 2));
+    const [x, y] = [(pt[0] - q[0]) * k, (pt[1] - q[1]) * k];
+    return [q[0] + x * Math.cos(r) - y * Math.sin(r), q[1] + x * Math.sin(r) + y * Math.cos(r)];
+  };
+  const front = prof.map(([u, f]) => bent(add(at(u), mul(n, f)), u));
+  const back = [...prof].reverse().map(([u, , b]) => bent(add(at(u), mul(n, -b)), u));
+  // The rounded end lies past the last row, so it turns all the way.
+  const end = bent(
+    add(
+      at(last[0]),
+      add(mul(d, ((last[1] + last[2]) / 2) * round), mul(n, (last[1] - last[2]) / 2)),
+    ),
+    1 + 2 * Math.max(span, 0),
   );
+  const startRound = opts.startRound ?? round;
   const start = add(
     at(first[0]),
-    add(mul(d, (-(first[1] + first[2]) / 2) * round), mul(n, (first[1] - first[2]) / 2)),
+    add(mul(d, (-(first[1] + first[2]) / 2) * startRound), mul(n, (first[1] - first[2]) / 2)),
   );
   return smooth([...front, end, ...back, start]);
 }
@@ -263,9 +304,9 @@ export function hand(el: P, ha: P, face: number, grip: Grip, floor: number): Han
 
 /** One shaded part inside a mass: its outline and where the light falls across it. */
 export type Piece = { d: string; lit: P; dark: P };
-export const piece = (p: P, q: P, face: number, prof: Profile): Piece => {
+export const piece = (p: P, q: P, face: number, prof: Profile, opts: PartOpts = {}): Piece => {
   const [lit, dark] = lightAcross(p, q, face, prof);
-  return { d: part(p, q, face, prof), lit, dark };
+  return { d: part(p, q, face, prof, 0.7, opts), lit, dark };
 };
 export const SHADE_STOPS = (
   <>

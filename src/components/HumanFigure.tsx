@@ -19,9 +19,11 @@ import {
   SKIN_FAR,
   smooth,
   taper,
+  turnBetween,
   type Grip,
   type J,
   type P,
+  type PartOpts,
   type Piece,
   type Profile,
 } from "@/components/figureKit";
@@ -164,17 +166,29 @@ export function HumanBody({
   const neckBase = headPt([-0.9, -3.9]);
   const headD = smooth(HEAD.map(headPt));
 
+  // The hip. Bent, the buttocks (the torso's end past the hip joint) turn with the near thigh
+  // and wrap round the joint, and the near thigh's top ends at the joint, so its rounded edge
+  // reads as the fold under the buttocks. Straight, both are drawn as they are standing.
+  const hipBend = turnBetween(
+    norm([a.hip[0] - a.sh[0], a.hip[1] - a.sh[1]]),
+    norm([a.kn[0] - a.hip[0], a.kn[1] - a.hip[1]]),
+  );
+  const flex = Math.min(1, Math.abs(hipBend) / (Math.PI / 2));
+  const torsoOpts: PartOpts = { bend: hipBend };
+  const nearThigh: Profile = THIGH.map(([u, f, b], i) => [i === 0 ? u * (1 - flex) : u, f, b]);
+  const thighOpts: PartOpts = { startRound: 0.7 * (1 - 0.5 * flex) };
+
   const nearHand = hand(a.el, a.ha, face, grip, floor);
   const farHand = hand(a.el2, a.ha2, face, grip, floor);
   const end = (q: P, r: number) => ({ lit: add(q, mul(LIGHT, r)), dark: add(q, mul(LIGHT, -r)) });
   // Three masses, front to back: the near arm, the near leg, and the core (torso, neck, head).
   const core: Piece[] = [
-    piece(a.sh, a.hip, face, TORSO),
+    piece(a.sh, a.hip, face, TORSO, torsoOpts),
     piece(neckBase, a.sh, face, NECK),
     { d: headD, ...end(a.head, 6) },
   ];
   const leg: Piece[] = [
-    piece(a.hip, a.kn, face, THIGH),
+    piece(a.hip, a.kn, face, nearThigh, thighOpts),
     piece(a.kn, a.ft, face, SHIN),
     { d: smooth(footPoints(a.kn, a.ft, face, floor, pointedFeet)), ...end(a.ft, 3) },
   ];
@@ -194,14 +208,23 @@ export function HumanBody({
     { d: farHand.d, ...end(a.ha2, 3) },
   ];
 
-  /** A muscle region on a part, lit when the exercise works it. */
-  const muscle = (key: string, r: Region, p: P, q: P, prof: Profile, host: Profile, far = false) =>
+  /** A muscle region on a part, lit when the exercise works it; `opts` shape the part as drawn. */
+  const muscle = (
+    key: string,
+    r: Region,
+    p: P,
+    q: P,
+    prof: Profile,
+    host: Profile,
+    far = false,
+    opts: PartOpts = {},
+  ) =>
     on(r)
       ? renderMuscle(
           uid,
           key,
-          part(p, q, face, prof, 0.4),
-          part(p, q, face, host),
+          part(p, q, face, prof, 0.4, { bend: opts.bend ?? 0 }),
+          part(p, q, face, host, 0.7, opts),
           far ? glow * 0.55 : glow * 0.92,
         )
       : null;
@@ -275,16 +298,16 @@ export function HumanBody({
         strokeWidth="0.45"
         strokeLinecap="round"
       />
-      {muscle("chest", "chest", a.sh, a.hip, CHEST, TORSO)}
-      {muscle("abs", "abs", a.sh, a.hip, ABS, TORSO)}
-      {muscle("obliques", "obliques", a.sh, a.hip, OBLIQUES, TORSO)}
-      {muscle("upperBack", "upperBack", a.sh, a.hip, UPPER_BACK, TORSO)}
-      {muscle("lats", "lats", a.sh, a.hip, LATS, TORSO)}
-      {muscle("glutes", "glutes", a.sh, a.hip, GLUTES, TORSO)}
+      {muscle("chest", "chest", a.sh, a.hip, CHEST, TORSO, false, torsoOpts)}
+      {muscle("abs", "abs", a.sh, a.hip, ABS, TORSO, false, torsoOpts)}
+      {muscle("obliques", "obliques", a.sh, a.hip, OBLIQUES, TORSO, false, torsoOpts)}
+      {muscle("upperBack", "upperBack", a.sh, a.hip, UPPER_BACK, TORSO, false, torsoOpts)}
+      {muscle("lats", "lats", a.sh, a.hip, LATS, TORSO, false, torsoOpts)}
+      {muscle("glutes", "glutes", a.sh, a.hip, GLUTES, TORSO, false, torsoOpts)}
 
       {renderMass(uid, "leg", leg, { shadowOn: "core" })}
-      {muscle("quads", "quads", a.hip, a.kn, QUADS, THIGH)}
-      {muscle("hams", "hamstrings", a.hip, a.kn, HAMSTRINGS, THIGH)}
+      {muscle("quads", "quads", a.hip, a.kn, QUADS, nearThigh, false, thighOpts)}
+      {muscle("hams", "hamstrings", a.hip, a.kn, HAMSTRINGS, nearThigh, false, thighOpts)}
       {muscle("calf", "calves", a.kn, a.ft, CALF, SHIN)}
 
       {renderMass(uid, "arm", arm, { shadowOn: "core" })}
