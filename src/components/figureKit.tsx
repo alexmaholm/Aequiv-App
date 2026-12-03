@@ -43,6 +43,64 @@ export function smooth(pts: P[]): string {
   return `${d}Z`;
 }
 
+/** The foot's outline from the heel to the toe: x along the foot, y up from the sole. */
+const FOOT: P[] = [
+  [-2.9, 0.5],
+  [-2.6, -1.8],
+  [-0.6, -2.4],
+  [2.6, -1.9],
+  [6.0, -1.1],
+  [8.2, -0.6],
+  [8.6, 0.7],
+  [6.4, 1.5],
+  [3.4, 1.0],
+  [0.4, 1.6],
+];
+
+/** How far the sole lies below the ankle: a standing foot's sole is this far under the floor line. */
+const SOLE = -Math.min(...FOOT.map(([, y]) => y));
+const turn = ([x, y]: P, r: number): P => [
+  x * Math.cos(r) - y * Math.sin(r),
+  x * Math.sin(r) + y * Math.cos(r),
+];
+
+/**
+ * The outline of a foot at the ankle `ft`: flat when the ankle is near the floor, otherwise
+ * pointing along the front of the shin, or stretched out in line with the shin when `pointed`
+ * (lying on the stomach). A foot never goes through the floor: where it would, the ankle turns
+ * until the toes rest on it.
+ */
+export function footPoints(kn: P, ft: P, face: number, floor: number, pointed = false): P[] {
+  const dx = ft[0] - kn[0];
+  const dy = ft[1] - kn[1];
+  const L = Math.hypot(dx, dy) || 1;
+  const grounded = ft[1] > floor - 5 && Math.abs(dy / L) > 0.6;
+  // Square to the shin, on its front: where the toes point with the ankle at rest.
+  const front: P = [face * (dy / L), -face * (dx / L)];
+  let along: P = grounded ? [face, 0] : pointed ? [dx / L, dy / L] : front;
+  let up: P = grounded ? [0, -1] : pointed ? front : [-dx / L, -dy / L];
+  const outline = (al: P, u: P) => FOOT.map(([x, y]) => add(ft, add(mul(al, x), mul(u, y))));
+  const lowest = (pts: P[]) => Math.max(...pts.map((q) => q[1]));
+  // A standing foot's sole is exactly at the limit; only a foot below it turns.
+  const limit = floor + SOLE + 1e-6;
+  let pts = outline(along, up);
+  if (lowest(pts) > limit) {
+    // Turn the shortest way towards lying flat, with the toes on the side they already point to
+    // (away from the knee when they point straight up or down), until the foot rests on the floor.
+    const forward = Math.abs(along[0]) > 0.1 ? along[0] > 0 : dx >= 0;
+    let d = (forward ? 0 : Math.PI) - Math.atan2(along[1], along[0]);
+    while (d <= -Math.PI) d += 2 * Math.PI;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    const step = (Math.sign(d) * Math.PI) / 180;
+    for (let i = 0; i < Math.round(Math.abs(d) / Math.abs(step || 1)) && lowest(pts) > limit; i++) {
+      along = turn(along, step);
+      up = turn(up, step);
+      pts = outline(along, up);
+    }
+  }
+  return pts;
+}
+
 export type Frame = { at: (u: number) => P; d: P; n: P; L: number };
 export function frame(p: P, q: P, face: number): Frame {
   const dx = q[0] - p[0];

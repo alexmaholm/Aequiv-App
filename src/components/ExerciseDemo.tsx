@@ -141,6 +141,8 @@ interface Scene {
   /** Which way the chest faces while the torso is horizontal. Required when a side-view scene has
    * a horizontal torso in any pose; it turns the whole figure (see faceOf). */
   chest?: Chest;
+  /** Lying on the stomach: the feet stretch out in line with the shins instead of standing square. */
+  pointedFeet?: boolean;
   /** Direction for a joint that turns more than 90° between a and b (see interpolatePose). */
   turn?: Partial<Record<J, 1 | -1>>;
   /** Joints that move towards or away from the viewer, so they foreshorten halfway. */
@@ -909,6 +911,7 @@ const SCENES: Record<Pattern, Scene> = {
   },
   superman: {
     chest: "down",
+    pointedFeet: true,
     gear: "none",
     mat: true,
     work: ["torso", "thigh"],
@@ -1323,6 +1326,7 @@ const SCENES: Record<Pattern, Scene> = {
   },
   revhyper: {
     chest: "down",
+    pointedFeet: true,
     gear: "none",
     bench: "high",
     work: ["thigh", "torso"],
@@ -3540,6 +3544,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
       // The recovering arm comes forward over the back, not back under the body.
       turn: { el2: 1, ha2: 1 },
       chest: "down",
+      pointedFeet: true,
       work: ["torso", "upper"],
       labels: ["Höger arm drar", "Vänster arm drar"],
       a: full({
@@ -5198,6 +5203,8 @@ export function ExerciseDemo({
               regions={regions}
               t={t}
               grip={grip}
+              floor={sc.floorAt ?? 91}
+              pointedFeet={sc.pointedFeet}
             />
           )
         ) : (

@@ -4,6 +4,7 @@ import {
   add,
   f2,
   figureFilters,
+  footPoints,
   hand,
   HAIR,
   LIGHT,
@@ -138,33 +139,6 @@ function headFrame(h: P, sh: P, face: number) {
   return ([x, y]: P): P => add(h, add(mul(fwd, x), mul(up, y)));
 }
 
-/** Foot: flat when the ankle is near the floor, otherwise pointing along the front of the shin. */
-function foot(kn: P, ft: P, face: number, floor: number): string {
-  const dx = ft[0] - kn[0];
-  const dy = ft[1] - kn[1];
-  const L = Math.hypot(dx, dy) || 1;
-  const grounded = ft[1] > floor - 5 && Math.abs(dy / L) > 0.6;
-  const along: P = grounded ? [face, 0] : [face * (dy / L), -face * (dx / L)];
-  const upv: P = grounded ? [0, -1] : [-dx / L, -dy / L];
-  const pt = ([x, y]: P): P => add(ft, add(mul(along, x), mul(upv, y)));
-  return smooth(
-    (
-      [
-        [-2.9, 0.5],
-        [-2.6, -1.8],
-        [-0.6, -2.4],
-        [2.6, -1.9],
-        [6.0, -1.1],
-        [8.2, -0.6],
-        [8.6, 0.7],
-        [6.4, 1.5],
-        [3.4, 1.0],
-        [0.4, 1.6],
-      ] as P[]
-    ).map(pt),
-  );
-}
-
 export function HumanBody({
   a,
   face,
@@ -172,6 +146,7 @@ export function HumanBody({
   t,
   grip,
   floor = 91,
+  pointedFeet = false,
 }: {
   a: Record<J, P>;
   face: 1 | -1;
@@ -179,6 +154,8 @@ export function HumanBody({
   t: number;
   grip: Grip;
   floor?: number;
+  /** Lying on the stomach: the feet stretch out in line with the shins. */
+  pointedFeet?: boolean | undefined;
 }) {
   const uid = useId().replace(/:/g, "");
   const on = (r: Region) => regions.includes(r);
@@ -199,7 +176,7 @@ export function HumanBody({
   const leg: Piece[] = [
     piece(a.hip, a.kn, face, THIGH),
     piece(a.kn, a.ft, face, SHIN),
-    { d: foot(a.kn, a.ft, face, floor), ...end(a.ft, 3) },
+    { d: smooth(footPoints(a.kn, a.ft, face, floor, pointedFeet)), ...end(a.ft, 3) },
   ];
   const arm: Piece[] = [
     piece(a.sh, a.el, face, UPPER),
@@ -209,7 +186,7 @@ export function HumanBody({
   const farLeg: Piece[] = [
     piece(a.hip, a.kn2, face, THIGH),
     piece(a.kn2, a.ft2, face, SHIN),
-    { d: foot(a.kn2, a.ft2, face, floor), ...end(a.ft2, 3) },
+    { d: smooth(footPoints(a.kn2, a.ft2, face, floor, pointedFeet)), ...end(a.ft2, 3) },
   ];
   const farArm: Piece[] = [
     piece(a.sh, a.el2, face, UPPER),

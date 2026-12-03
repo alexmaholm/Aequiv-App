@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { footPoints } from "@/components/figureKit";
 import { EXERCISES } from "@/lib/exercises";
-import type { Point } from "@/lib/poseMotion";
+import { poseAt, type Point } from "@/lib/poseMotion";
 import { bendSin, deg, framesOf, T } from "./figureChecks";
 
 const all = EXERCISES.map(framesOf);
@@ -121,5 +122,60 @@ describe("figurens kvalitet i alla övningar", () => {
       }
     }
     expect([...bent]).toEqual([]);
+  });
+});
+
+describe("fötterna", () => {
+  // A standing foot's sole is drawn 2.4 below the ankle, and the ankle stands on the floor.
+  const SOLE = 2.4;
+  const feet = [
+    ["kn", "ft"],
+    ["kn2", "ft2"],
+  ] as const;
+
+  it("ingen fot ritas genom golvet", () => {
+    const wrong = new Set<string>();
+    for (const { name, view, face, frames, sc } of all) {
+      if (view !== "side") continue;
+      const floor = sc.floorAt ?? 91;
+      for (const p of frames) {
+        for (const [kn, ft] of feet) {
+          const low = Math.max(
+            ...footPoints(p[kn], p[ft], face, floor, sc.pointedFeet).map((q) => q[1]),
+          );
+          if (low > floor + SOLE + 0.05) wrong.add(`${name} ${ft}`);
+        }
+      }
+    }
+    expect([...wrong]).toEqual([]);
+  });
+
+  it("den som ligger på magen har sträckta fötter, i linje med smalbenet", () => {
+    const cases: [string, number[]][] = [
+      ["Superman", [0, 1]],
+      ["Superman med armlyft", [0, 1]],
+      ["Ryggresning på golvet", [0, 1]],
+      ["Simning", [0, 0.5, 1]],
+      ["Reverse hyper", [1]],
+    ];
+    const wrong: string[] = [];
+    for (const [name, ts] of cases) {
+      const { face, sc } = all.find((f) => f.name === name)!;
+      for (const t of ts) {
+        const p = poseAt(sc, t);
+        const pts = footPoints(p.kn, p.ft, face, 91, sc.pointedFeet);
+        const toe = pts.reduce((m, q) =>
+          Math.hypot(q[0] - p.ft[0], q[1] - p.ft[1]) > Math.hypot(m[0] - p.ft[0], m[1] - p.ft[1])
+            ? q
+            : m,
+        );
+        const shin = Math.atan2(p.ft[1] - p.kn[1], p.ft[0] - p.kn[0]);
+        const foot = Math.atan2(toe[1] - p.ft[1], toe[0] - p.ft[0]);
+        let d = Math.abs(shin - foot);
+        if (d > Math.PI) d = 2 * Math.PI - d;
+        if (deg(d) > 30) wrong.push(`${name} t=${t}: ${deg(d).toFixed(0)}°`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 });
