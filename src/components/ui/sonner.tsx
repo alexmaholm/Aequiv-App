@@ -6,6 +6,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
+      // The app draws under the status bar and Dynamic Island (viewport-fit=cover), so toasts at
+      // the top start below the top safe area. Without one (desktop, most browsers) this is sonner's default.
+      offset={{ top: "max(24px, calc(env(safe-area-inset-top) + 8px))" }}
+      mobileOffset={{ top: "max(16px, calc(env(safe-area-inset-top) + 8px))" }}
       toastOptions={{
         classNames: {
           toast:
