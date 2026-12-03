@@ -249,3 +249,72 @@ describe("posen stämmer med övningen", () => {
     expect(wrong).toEqual([]);
   });
 });
+
+describe("lådan, bänken och fötterna", () => {
+  type Sc = ReturnType<typeof scene>;
+  type End = "ft" | "ft2" | "ha";
+  const onBox = (sc: Sc, p: Sc["a"], j: End) => {
+    const box = sc.box;
+    if (!box) return false;
+    const [x, top, w] = box;
+    const q = p[j];
+    return q[0] >= x - 1 && q[0] <= x + w + 1 && Math.abs(q[1] - top) <= 2;
+  };
+  const same = (u: readonly number[], v: readonly number[]) =>
+    Math.hypot(u[0]! - v[0]!, u[1]! - v[1]!);
+
+  it("step-ups: främre foten står på lådan och kroppen kliver upp", () => {
+    for (const name of ["Bänksteg", "Step-ups med skivstång", "Laterala step-ups"]) {
+      const sc = scene(name);
+      expect(onBox(sc, sc.a, "ft") && onBox(sc, sc.b, "ft"), name).toBe(true);
+      expect(sc.b.hip[1], name).toBeLessThan(sc.a.hip[1] - 8);
+    }
+  });
+
+  it("boxjumps landar med båda fötterna på lådan", () => {
+    const sc = scene("Boxjumps");
+    expect(onBox(sc, sc.b, "ft") && onBox(sc, sc.b, "ft2")).toBe(true);
+  });
+
+  it("bulgariska utfall: bakre foten på bänken och fötterna står still", () => {
+    for (const name of [
+      "Bulgariska utfall",
+      "Bulgariska utfall med skivstång",
+      "Bulgarian med kroppsvikt",
+    ]) {
+      const sc = scene(name);
+      expect(onBox(sc, sc.a, "ft2") && onBox(sc, sc.b, "ft2"), name).toBe(true);
+      // Knees either side of the hip would otherwise read as legs seen from the front.
+      expect(sc.view ?? viewOf(sc.a, sc.b), name).toBe("side");
+      expect(same(sc.a.ft, sc.b.ft), name).toBeLessThan(0.5);
+      expect(same(sc.a.ft2, sc.b.ft2), name).toBeLessThan(0.5);
+    }
+  });
+
+  it("lutande armhävningar har händerna på bänken, nedåtlutande fötterna", () => {
+    const inc = scene("Lutande armhävningar");
+    expect(onBox(inc, inc.a, "ha") && onBox(inc, inc.b, "ha")).toBe(true);
+    const dec = scene("Nedåtlutande armhävningar");
+    expect(onBox(dec, dec.a, "ft") && onBox(dec, dec.b, "ft")).toBe(true);
+  });
+
+  it("ringrodd med fötterna upp har fötterna på en låda", () => {
+    const sc = scene("Ringrodd med fötterna upp");
+    expect(onBox(sc, sc.a, "ft") && onBox(sc, sc.b, "ft")).toBe(true);
+  });
+
+  it("statiska utfall sänker kroppen med fötterna kvar", () => {
+    for (const name of ["Statisk utfallshållning", "Utfallssteg på stället"]) {
+      const sc = scene(name);
+      expect(same(sc.a.ft, sc.b.ft), name).toBeLessThan(0.5);
+      expect(same(sc.a.ft2, sc.b.ft2), name).toBeLessThan(0.5);
+      expect(sc.b.hip[1], name).toBeGreaterThan(sc.a.hip[1] + 6);
+    }
+  });
+
+  it("bakåtutfall: främre foten står kvar och den bakre kliver bakåt", () => {
+    const sc = scene("Bakåtutfall");
+    expect(same(sc.a.ft, sc.b.ft)).toBeLessThan(0.5);
+    expect(sc.b.ft2[0]).toBeLessThan(sc.a.ft2[0] - 15);
+  });
+});

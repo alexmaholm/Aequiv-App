@@ -158,6 +158,8 @@ interface Scene {
   labels: [string, string];
   work: Seg[];
   bench?: "high" | "low" | "seat";
+  /** A box or step standing on the floor: its left edge, its top and its width. */
+  box?: [number, number, number];
   bar?: boolean;
   mat?: boolean;
   dipbars?: boolean;
@@ -2405,6 +2407,220 @@ const seatedPull: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [68, 86],
 };
 export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
+  // ── Step-ups: främre foten på lådan, kroppen kliver upp och står på den ──
+  [
+    /bänksteg|step-?up/,
+    "stepup",
+    {
+      view: "side",
+      box: [55, 81, 26],
+      labels: ["Ena foten på lådan", "Kliv upp, sträck höften"],
+      a: full({
+        head: [52, 17],
+        sh: [51, 29],
+        hip: [48, 57],
+        kn: [65, 63],
+        ft: [64, 81],
+        kn2: [51.6, 74.7],
+        ft2: [44, 91],
+        el: [53, 43],
+        ha: [54, 57],
+      }),
+      b: full({
+        head: [63, 5],
+        sh: [63, 17],
+        hip: [63, 45],
+        kn: [64, 63],
+        ft: [64, 81],
+        kn2: [63.5, 63],
+        ft2: [62, 81],
+        el: [65, 31],
+        ha: [66, 45],
+      }),
+    },
+  ],
+  // ── Boxjumps: från knäböj upp på lådan ──
+  [
+    /^box ?jumps?$/,
+    "boxjump",
+    {
+      box: [62, 81, 24],
+      labels: ["Sitt ner och ladda", "Hoppa upp, landa mjukt på lådan"],
+      b: S({
+        head: [68, 5],
+        sh: [68, 17],
+        hip: [68, 45],
+        kn: [69, 63],
+        ft: [68, 81],
+        el: [70, 31],
+        ha: [71, 45],
+      }),
+    },
+  ],
+  // ── Bulgariska utfall: bakre foten på bänken, fötterna står kvar och kroppen sänks rakt ner ──
+  [
+    /bulgar/,
+    "bulgarian",
+    {
+      view: "side",
+      box: [14, 70, 22],
+      labels: ["Bakre foten på bänken", "Sänk rakt ner"],
+      a: full({
+        head: [52, 17],
+        sh: [51, 29],
+        hip: [50, 57],
+        kn: [57, 73.6],
+        ft: [61.5, 91],
+        kn2: [45.5, 74.4],
+        ft2: [28, 70],
+        el: [53, 43],
+        ha: [54, 57],
+      }),
+      b: full({
+        head: [48, 30],
+        sh: [47, 42],
+        hip: [46, 70],
+        kn: [63.7, 73.1],
+        ft: [61.5, 91],
+        kn2: [37, 85.6],
+        ft2: [28, 70],
+        el: [49, 56],
+        ha: [50, 70],
+      }),
+    },
+  ],
+  // ── Statiska utfall: delad fotställning, fötterna står kvar och bakre knät sänks mot golvet ──
+  [
+    /statisk utfall|utfallssteg på stället/,
+    "splitsquat",
+    {
+      view: "side",
+      labels: ["Delad fotställning, fötterna kvar", "Sänk bakre knät mot golvet"],
+      a: full({
+        head: [47, 20],
+        sh: [47, 32],
+        hip: [47, 60],
+        kn: [58.5, 73.9],
+        ft: [64, 91],
+        kn2: [41.5, 77.1],
+        ft2: [30, 91],
+        el: [48, 46],
+        ha: [49, 60],
+      }),
+      b: full({
+        head: [47, 30],
+        sh: [47, 42],
+        hip: [47, 70],
+        kn: [64.8, 73],
+        ft: [64, 91],
+        kn2: [47.8, 88],
+        ft2: [30, 91],
+        el: [48, 56],
+        ha: [49, 70],
+      }),
+    },
+  ],
+  // ── Bakåtutfall: främre foten står kvar, den bakre kliver bakåt ──
+  [
+    /bakåtutfall/,
+    "revlunge",
+    {
+      view: "side",
+      labels: ["Stå upp", "Kliv bakåt och sänk"],
+      b: full({
+        head: [34, 30],
+        sh: [34, 42],
+        hip: [32, 68],
+        kn: [48, 72],
+        ft: [50, 91],
+        kn2: [22, 86],
+        ft2: [10, 91],
+        el: [34, 56],
+        ha: [35, 70],
+      }),
+    },
+  ],
+  // ── Nedåtlutande armhävningar: fötterna på bänken, kroppen lutar ner mot händerna ──
+  [
+    /nedåtlutande armhävningar/,
+    "declinepush",
+    {
+      chest: "down",
+      box: [2, 72, 22],
+      a: full({
+        head: [79.6, 61.4],
+        sh: [70, 65],
+        hip: [44.2, 68.1],
+        kn: [28.2, 70],
+        ft: [11, 72],
+        el: [70, 78],
+        ha: [70, 91],
+      }),
+      b: full({
+        head: [80.2, 79],
+        sh: [70, 80],
+        hip: [44.2, 76.5],
+        kn: [28.3, 74.4],
+        ft: [11, 72],
+        el: [58.2, 85.5],
+        ha: [70, 91],
+      }),
+    },
+  ],
+  // ── Lutande armhävningar: händerna på bänken, kroppen vrids kring fötterna ──
+  [
+    /lutande armhävningar/,
+    "inclinepush",
+    {
+      chest: "down",
+      box: [60, 72, 24],
+      a: full({
+        head: [74.4, 36.2],
+        sh: [69.5, 45.2],
+        hip: [52.1, 64.5],
+        kn: [42, 77.2],
+        ft: [30, 89],
+        el: [70.8, 58.6],
+        ha: [72, 72],
+      }),
+      b: full({
+        head: [88.6, 52.4],
+        sh: [81.1, 59.5],
+        hip: [58.6, 72.5],
+        kn: [45.1, 81.4],
+        ft: [30, 89],
+        el: [68.1, 59.6],
+        ha: [72, 72],
+      }),
+    },
+  ],
+  // ── Ringrodd med fötterna upp: som ringrodd, vriden kring ringarna så att fötterna vilar på en låda ──
+  [
+    /ringrodd med fötterna upp/,
+    "invrowfeetup",
+    {
+      chest: "up",
+      box: [80, 74, 16],
+      a: full({
+        head: [12.3, 73.6],
+        sh: [22.3, 73.5],
+        hip: [52.3, 73],
+        kn: [70.3, 71.5],
+        ft: [87.4, 72.5],
+        el: [28.8, 61],
+        ha: [34, 48],
+      }),
+      b: full({
+        head: [17.2, 46.1],
+        sh: [26.5, 49.6],
+        hip: [54.6, 60.2],
+        kn: [71.9, 65.4],
+        ft: [87.4, 72.5],
+        el: [33, 61.9],
+        ha: [34, 48],
+      }),
+    },
+  ],
   // ── Negativa chins: börjar uppe och sänker kroppen, chins baklänges ──
   [/negativa chins/, "negchins", { a: SCENES.vpull.b, b: SCENES.vpull.a }],
   // ── Waiters walk: vikten rakt upp med låst arm medan benen går ──
@@ -4435,6 +4651,16 @@ export function ExerciseDemo({
               height={93 - benchY - 5}
             />
           </g>
+        )}
+        {sc.box && (
+          <rect
+            x={sc.box[0]}
+            y={sc.box[1]}
+            width={sc.box[2]}
+            height={91 - sc.box[1]}
+            rx="1.5"
+            className="fill-foreground/35"
+          />
         )}
         {su.cable &&
           (() => {
