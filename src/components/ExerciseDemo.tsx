@@ -164,6 +164,8 @@ interface Scene {
   sled?: boolean;
   /** Var kabeln går ut ur trissan (annars på tornet till höger). */
   cableAt?: P;
+  /** The stand is beside the person on the far side: drawn behind the figure at `cableAt`. */
+  cableBehind?: boolean;
   dualCable?: boolean;
   /** Korsade vajrar: höger trissa till vänster hand och tvärtom (omvända flyes, Y-lyft i kabel). */
   cross?: boolean;
@@ -829,6 +831,8 @@ const SCENES: Record<Pattern, Scene> = {
   cablepress: {
     gear: "cable",
     cableAt: [8, 38],
+    // The staggered stance would otherwise read as a front view; from the side the press shows.
+    view: "side",
     work: ["torso", "upper"],
     labels: ["Handtagen vid bröstet", "Pressa fram och ihop"],
     a: S({ kn: [56, 73], ft: [60, 91], kn2: [44, 74], ft2: [36, 91], el: [38, 40], ha: [52, 38] }),
@@ -836,11 +840,14 @@ const SCENES: Record<Pattern, Scene> = {
   },
   pallof: {
     gear: "cable",
-    cableAt: [8, 40],
+    // Seen from the side so the press forward shows; the stand is beside the person, behind the
+    // figure, and the cable runs out from it to the hands.
+    cableAt: [47, 37],
+    cableBehind: true,
     work: ["torso"],
     labels: ["Handtaget mot bröstet", "Pressa ut – låt inte kroppen vrida"],
-    a: F({ el: [56, 42], ha: [51, 39], el2: [44, 42], ha2: [49, 39] }),
-    b: F({ el: [53, 38], ha: [51, 34], el2: [47, 38], ha2: [49, 34], sh: [50, 27] }),
+    a: S({ el: [49, 40], ha: [57, 34] }),
+    b: S({ el: [62, 30], ha: [76, 31] }),
   },
   chop: {
     gear: "cable",
@@ -965,10 +972,13 @@ const SCENES: Record<Pattern, Scene> = {
     dualCable: true,
     cross: true,
     cableAt: [92, 30],
+    // The hands travel straight out at shoulder height; the arms swing forward of the body. Soft
+    // elbows sit a little above the hands, so the forearm turns smoothly as it points at the viewer.
+    depth: ["el", "ha", "el2", "ha2"],
     work: ["upper"],
     labels: ["Händerna korsade framför", "Dra isär till T, armar raka"],
-    a: F({ el: [56, 32], ha: [44, 31], el2: [44, 32], ha2: [56, 31] }),
-    b: F({ el: [66, 29], ha: [80, 29], el2: [34, 29], ha2: [20, 29] }),
+    a: F({ el: [56, 29], ha: [44, 34], el2: [44, 29], ha2: [56, 34] }),
+    b: F({ el: [66, 27], ha: [80, 32], el2: [34, 27], ha2: [20, 32] }),
   },
   reardelt: {
     gear: "dumbbell",
@@ -1561,6 +1571,8 @@ const SCENES: Record<Pattern, Scene> = {
   },
   uprightrow: {
     gear: "barbell",
+    // In the cable version the pulley sits on the floor in front of the feet.
+    cableAt: [50, 90],
     work: ["upper"],
     labels: ["Armarna nere framför låren", "Dra upp till hakan, armbågar högt"],
     a: F({ el: [55, 42], ha: [52, 56], el2: [45, 42], ha2: [48, 56] }),
@@ -2149,7 +2161,15 @@ export interface Setup {
 }
 
 const HIGH_CABLE: Pattern[] = ["vpull", "triceps", "fly"];
-const LOW_CABLE: Pattern[] = ["curl", "lateral", "front", "shrug", "kickback", "glute"];
+const LOW_CABLE: Pattern[] = [
+  "curl",
+  "lateral",
+  "front",
+  "shrug",
+  "kickback",
+  "glute",
+  "uprightrow",
+];
 
 /** Övningsspecifik uppsättning: redskap, bänkvinkel, kabelhöjd och exakt muskeltext. */
 export function setupFor(ex: Pick<ExercisePreset, "name" | "muscle"> & { eq?: string[] }): Setup {
@@ -2237,6 +2257,13 @@ export function setupFor(ex: Pick<ExercisePreset, "name" | "muscle"> & { eq?: st
   const cue = CUES.find(([re]) => re.test(n));
   if (cue?.[2]) primary = cue[2];
   return { gear, cable: c, incline, decline, machine, primary };
+}
+
+/** Where the cable leaves the pulley: the scene's own point, else the tower's high, low or middle pulley. */
+export function cableAnchor(sc: Pick<Scene, "cableAt">, su: Pick<Setup, "cable">): P | null {
+  if (!su.cable) return null;
+  const y0 = su.cable === "high" ? 8 : su.cable === "low" ? 86 : 45;
+  return sc.cableAt ?? [88, y0];
 }
 
 export function patternFor(ex: Pick<ExercisePreset, "name" | "muscle">): Pattern {
@@ -2460,12 +2487,53 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
       dualCable: true,
       cross: true,
       cableAt: [92, 30],
+      depth: ["el", "ha", "el2", "ha2"],
       labels: [
         "Manschetter på handlederna, armarna korsade",
         "Dra isär till T, leda med armbågarna",
       ],
-      a: F({ el: [56, 32], ha: [44, 31], el2: [44, 32], ha2: [56, 31] }),
-      b: F({ el: [66, 29], ha: [80, 29], el2: [34, 29], ha2: [20, 29] }),
+      a: F({ el: [56, 29], ha: [44, 34], el2: [44, 29], ha2: [56, 34] }),
+      b: F({ el: [66, 27], ha: [80, 32], el2: [34, 27], ha2: [20, 32] }),
+    },
+  ],
+  [
+    /kryssdrag nerifrån/,
+    "crossoverlow",
+    {
+      labels: ["Handtagen nere vid sidorna, lätt böj", "För upp och ihop framför bröstet"],
+      a: F({ el: [61, 43], ha: [70, 58], el2: [39, 43], ha2: [30, 58] }),
+      // Halfway the hands are still apart and rising, so they meet at the chest, not at the belly.
+      mid: F({ el: [61, 38], ha: [61, 45], el2: [39, 38], ha2: [39, 45] }),
+      b: F({ el: [58, 37], ha: [53, 30], el2: [42, 37], ha2: [47, 30] }),
+    },
+  ],
+  [
+    /vedhuggare nerifrån/,
+    "choplow",
+    {
+      cableAt: [10, 86],
+      // The arms sweep across the front of the body, towards the viewer and back.
+      depth: ["el", "ha", "el2", "ha2"],
+      labels: ["Händerna nere vid trissan, vrid i höften", "Dra diagonalt upp över motsatt axel"],
+      a: F({
+        head: [46, 17],
+        sh: [48, 28],
+        kn: [55, 72],
+        kn2: [44, 72],
+        el: [40, 46],
+        ha: [30, 60],
+        el2: [42, 48],
+        ha2: [32, 62],
+      }),
+      mid: F({ el: [52, 38], ha: [54, 46], el2: [50, 39], ha2: [52, 47] }),
+      b: F({
+        head: [53, 15],
+        sh: [51, 27],
+        el: [62, 20],
+        ha: [72, 10],
+        el2: [60, 22],
+        ha2: [70, 12],
+      }),
     },
   ],
   [
@@ -4253,10 +4321,11 @@ export function ExerciseDemo({
         {su.cable &&
           (() => {
             // Kabelstation: torn med viktmagasin som lyfts när vajern dras ut, trissa vid utgången.
-            const y0 = su.cable === "high" ? 8 : su.cable === "low" ? 86 : 45;
-            const anchor: P = sc.cableAt ?? [88, y0];
+            const anchor = cableAnchor(sc, su)!;
             const left = anchor[0] < 30;
-            const tx = left ? 4 : 88;
+            const tx = left ? 4 : sc.cableBehind ? anchor[0] - 4 : 88;
+            // A low pulley away from the tower is fed along the floor, a high one along the top.
+            const low = anchor[1] > 60;
             const lift = 9 * t;
             const plates = [0, 1, 2, 3, 4, 5];
             const tower = (x: number, k: string) => (
@@ -4308,7 +4377,11 @@ export function ExerciseDemo({
                 {sc.dualCable && tower(4, "t2")}
                 {Math.abs(anchor[0] - (tx + 4)) > 6 && (
                   <path
-                    d={`M${tx + 4} 5 L${anchor[0]} 5 L${anchor[0]} ${anchor[1]}`}
+                    d={
+                      low
+                        ? `M${tx + 4} ${anchor[1]} L${anchor[0]} ${anchor[1]}`
+                        : `M${tx + 4} 5 L${anchor[0]} 5 L${anchor[0]} ${anchor[1]}`
+                    }
                     fill="none"
                     strokeWidth="0.6"
                     className="stroke-foreground/50"

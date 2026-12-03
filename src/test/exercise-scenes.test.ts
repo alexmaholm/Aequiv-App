@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { sceneFor } from "@/components/ExerciseDemo";
+import { cableAnchor, patternFor, sceneFor, setupFor } from "@/components/ExerciseDemo";
 import { EXERCISES } from "@/lib/exercises";
 import { faceOf, viewOf } from "@/lib/figurePose";
 import { poseAt } from "@/lib/poseMotion";
+import { T } from "./figureChecks";
 
 const scene = (name: string) => {
   const ex = EXERCISES.find((e) => e.name === name);
@@ -93,6 +94,57 @@ describe("scener som visar övningen som den görs", () => {
         if (p.el[1] < p.sh[1])
           expect((p.el[0] - p.sh[0]) * face, `${ex.name} t=${t}`).toBeGreaterThan(-6);
       }
+    }
+  });
+
+  it("omvända flyes och rear delt-flyes: händerna går aldrig över axelhöjd", () => {
+    const flyes = EXERCISES.filter((e) => ["revfly", "reardelt"].includes(patternFor(e)));
+    expect(flyes.length).toBeGreaterThanOrEqual(5);
+    const high = flyes.flatMap((ex) => {
+      const sc = sceneFor(ex).sc;
+      return T.filter((t) => {
+        const p = poseAt(sc, t);
+        return p.ha[1] < p.sh[1] - 2 || p.ha2[1] < p.sh[1] - 2;
+      }).map((t) => `${ex.name} t=${t}`);
+    });
+    expect(high).toEqual([]);
+  });
+
+  it("nerifrån börjar under höften och slutar i axelhöjd eller högre", () => {
+    const lows = EXERCISES.filter((e) => setupFor(e).cable && /nerifrån/i.test(e.name));
+    expect(lows.length).toBeGreaterThanOrEqual(2);
+    const wrong = lows.flatMap((ex) => {
+      const sc = sceneFor(ex).sc;
+      const start = poseAt(sc, 0);
+      const end = poseAt(sc, 1);
+      return [
+        ...(start.ha[1] > start.hip[1] ? [] : [`${ex.name} börjar vid y=${start.ha[1]}`]),
+        ...(end.ha[1] <= end.sh[1] + 3 ? [] : [`${ex.name} slutar vid y=${end.ha[1]}`]),
+      ];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it("kabelns fäste stämmer med nerifrån och uppifrån i namnet", () => {
+    const wrong = EXERCISES.flatMap((ex) => {
+      const at = cableAnchor(sceneFor(ex).sc, setupFor(ex));
+      if (!at) return [];
+      if (/nerifrån/i.test(ex.name) && at[1] < 80) return [`${ex.name} y=${at[1]}`];
+      if (/uppifrån/i.test(ex.name) && at[1] > 20) return [`${ex.name} y=${at[1]}`];
+      return [];
+    });
+    expect(wrong).toEqual([]);
+  });
+
+  it("dragkedja i kabel drar från golvet", () => {
+    const ex = EXERCISES.find((e) => e.name === "Dragkedja i kabel")!;
+    expect(cableAnchor(sceneFor(ex).sc, setupFor(ex))![1]).toBeGreaterThanOrEqual(85);
+  });
+
+  it("kabelpress och Pallof press visas från sidan", () => {
+    for (const name of ["Kabelpress", "Bröstpress med band", "Pallof press med hållning"]) {
+      const sc = scene(name);
+      expect(sc.view ?? viewOf(sc.a, sc.b), name).toBe("side");
     }
   });
 });
