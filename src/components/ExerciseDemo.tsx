@@ -359,8 +359,8 @@ const SCENES: Record<Pattern, Scene> = {
       head: [50, 30],
       sh: [50, 40],
       hip: [50, 66],
-      kn: [53, 79],
-      ft: [42.8, 89.4],
+      kn: [54.5, 78.5],
+      ft: [43, 87.5],
       el: [52, 22],
       ha: [50, 7],
     }),
@@ -519,12 +519,13 @@ const SCENES: Record<Pattern, Scene> = {
     bar: true,
     work: ["torso"],
     labels: ["Häng still", "Lyft knäna mot bröstet"],
+    // Knees a little bent with the feet back, so the hanging feet clear the floor.
     a: full({
       head: [50, 20],
       sh: [50, 31],
       hip: [50, 57],
-      kn: [51, 74],
-      ft: [50, 91],
+      kn: [55.7, 73],
+      ft: [47.7, 88],
       el: [51, 19],
       ha: [50, 7],
     }),
@@ -2404,6 +2405,89 @@ const seatedPull: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [68, 86],
 };
 export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
+  // ── Negativa chins: börjar uppe och sänker kroppen, chins baklänges ──
+  [/negativa chins/, "negchins", { a: SCENES.vpull.b, b: SCENES.vpull.a }],
+  // ── Waiters walk: vikten rakt upp med låst arm medan benen går ──
+  [
+    /waiters walk/,
+    "waiters",
+    {
+      view: "side",
+      work: ["upper", "torso"],
+      a: S({ kn: [58, 72], ft: [60, 91], kn2: [44, 73], ft2: [40, 91], el: [54, 13], ha: [52, 1] }),
+      b: S({ kn: [44, 73], ft: [40, 91], kn2: [58, 72], ft2: [60, 91], el: [54, 13], ha: [52, 1] }),
+    },
+  ],
+  // ── Good mornings: stången ligger på övre ryggen, händerna vid axlarna ──
+  [
+    /good morning/,
+    "goodmorning",
+    {
+      chest: "down",
+      labels: ["Stången på ryggen, fäll fram", "Res dig, höften fram"],
+      a: full({
+        head: [72, 40],
+        sh: [65, 45],
+        hip: [42, 56],
+        kn: [54, 72],
+        ft: [50, 91],
+        el: [55.1, 47.8],
+        ha: [63.5, 42.6],
+      }),
+      b: S({ el: [42, 32], ha: [49, 25], el2: [40, 32], ha2: [47, 25] }),
+    },
+  ],
+  // ── Armhävningar på knä: kroppen vrids kring knäna, som ligger kvar i golvet ──
+  [
+    /armhävningar på knä/,
+    "kneepush",
+    {
+      chest: "down",
+      a: full({
+        head: [74.7, 60],
+        sh: [65.7, 65],
+        hip: [47.8, 76.6],
+        kn: [30, 89],
+        ft: [20, 76],
+        el: [66.9, 78],
+        ha: [68, 91],
+      }),
+      b: full({
+        head: [82.3, 78],
+        sh: [72.3, 81],
+        hip: [46.7, 85.8],
+        kn: [30, 89],
+        ft: [20, 76],
+        el: [60, 82],
+        ha: [68, 91],
+      }),
+    },
+  ],
+  // ── Kneeling press: på knä, överkroppen upprätt, pressen som stående ──
+  [
+    /kneeling press/,
+    "kneelpress",
+    {
+      a: S({
+        head: [50, 31],
+        sh: [50, 43],
+        hip: [50, 71],
+        kn: [51, 89],
+        ft: [33, 90],
+        el: [60, 50],
+        ha: [57, 38],
+      }),
+      b: S({
+        head: [50, 31],
+        sh: [50, 43],
+        hip: [50, 71],
+        kn: [51, 89],
+        ft: [33, 90],
+        el: [54, 29],
+        ha: [52, 17],
+      }),
+    },
+  ],
   // ── Sving: höften skjuter fram vikten till brösthöjd med raka armar, inget marklyft ──
   [
     /sving|swing/,
@@ -2708,12 +2792,13 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
       bar: true,
       work: ["fore", "upper"],
       labels: ["Greppa stången, häng still", "Låt axlarna sjunka, andas lugnt"],
+      // Knees a little bent with the feet back, so the hanging feet clear the floor.
       a: full({
         head: [50, 20],
         sh: [50, 31],
         hip: [50, 57],
-        kn: [51, 74],
-        ft: [50, 91],
+        kn: [55.7, 73],
+        ft: [47.7, 86],
         el: [51, 19],
         ha: [50, 7],
       }),
@@ -2721,8 +2806,8 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [50, 22],
         sh: [50, 33],
         hip: [50, 59],
-        kn: [51, 76],
-        ft: [50, 92],
+        kn: [55.7, 75],
+        ft: [47.7, 88],
         el: [51, 20],
         ha: [50, 7],
       }),
@@ -2740,8 +2825,8 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [50, 24],
         sh: [50, 35],
         hip: [50, 61],
-        kn: [51, 78],
-        ft: [42, 90],
+        kn: [55, 77.5],
+        ft: [44, 87.5],
         el: [51, 21],
         ha: [50, 7],
       }),
@@ -3050,6 +3135,8 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /suitcase carry|farmers walk|bondgång|waiters walk/,
     "carry",
     {
+      // A stride has the knees either side of the hip, which would read as legs seen from the front.
+      view: "side",
       work: ["fore", "torso"],
       labels: ["Vikten i handen, rak bål", "Gå med korta, kontrollerade steg"],
       a: S({

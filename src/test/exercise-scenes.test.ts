@@ -185,3 +185,67 @@ describe("namnen matchas rätt", () => {
     }
   });
 });
+
+describe("posen stämmer med övningen", () => {
+  it("negativa chins börjar i toppläget och sänker kroppen", () => {
+    const sc = scene("Negativa chins");
+    expect(sc.a.sh[1]).toBeLessThan(sc.b.sh[1] - 8);
+  });
+
+  it("waiters walk håller vikten över huvudet hela vägen", () => {
+    const sc = scene("Waiters walk");
+    const low = T.filter((t) => {
+      const p = poseAt(sc, t);
+      return p.ha[1] >= p.head[1];
+    });
+    expect(low).toEqual([]);
+  });
+
+  it("good mornings bär stången på övre ryggen, inte i händerna", () => {
+    const sc = scene("Good mornings");
+    const off = T.filter((t) => {
+      const p = poseAt(sc, t);
+      return Math.hypot(p.ha[0] - p.sh[0], p.ha[1] - p.sh[1]) > 10;
+    });
+    expect(off).toEqual([]);
+  });
+
+  it("armhävningar på knä och kneeling press står på knäna", () => {
+    for (const name of ["Armhävningar på knä", "Kneeling press"]) {
+      const sc = scene(name);
+      const up = T.filter((t) => {
+        const p = poseAt(sc, t);
+        return p.kn[1] < 86 || p.kn2[1] < 86;
+      });
+      expect(up, name).toEqual([]);
+    }
+  });
+
+  it("den som hänger i stången har fötterna ovanför golvet", () => {
+    const wrong = EXERCISES.flatMap((e) => {
+      const sc = sceneFor(e).sc;
+      if (!sc.bar) return [];
+      return T.filter((t) => {
+        const p = poseAt(sc, t);
+        return p.ha[1] < 12 && Math.max(p.ft[1], p.ft2[1]) > 88;
+      }).map((t) => `${e.name} t=${t}`);
+    });
+    expect([...new Set(wrong.map((w) => w.split(" t=")[0]))]).toEqual([]);
+  });
+
+  it("i framvy byter benen inte sida", () => {
+    // Curtsy-utfall crosses one leg behind the other on purpose.
+    const CROSSES = [/curtsy/i];
+    const wrong = EXERCISES.flatMap((e) => {
+      const sc = sceneFor(e).sc;
+      if ((sc.view ?? viewOf(sc.a, sc.b)) !== "front" || CROSSES.some((re) => re.test(e.name)))
+        return [];
+      const side = T.map((t) => {
+        const p = poseAt(sc, t);
+        return Math.sign(Math.round(p.ft[0] - p.ft2[0]));
+      }).filter((s) => s !== 0);
+      return new Set(side).size > 1 ? [e.name] : [];
+    });
+    expect(wrong).toEqual([]);
+  });
+});
