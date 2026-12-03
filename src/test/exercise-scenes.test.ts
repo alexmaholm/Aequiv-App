@@ -50,6 +50,25 @@ describe("scener som visar övningen som den görs", () => {
     expect(sc.b.ha[1]).toBeLessThan(sc.b.sh[1] + 4);
   });
 
+  it("L-sittning lyfter kroppen på paralletter med raka armar, inte på en pall", () => {
+    const sc = scene("L-sittning");
+    expect(sc.parallettes).toBe(true);
+    expect(sc.dipbars).toBeFalsy();
+    expect(sc.b.ft[1]).toBeLessThan(88);
+    expect(sc.b.hip[1]).toBeLessThan(88);
+    const arm = Math.hypot(sc.b.ha[0] - sc.b.sh[0], sc.b.ha[1] - sc.b.sh[1]);
+    const bones =
+      Math.hypot(sc.b.el[0] - sc.b.sh[0], sc.b.el[1] - sc.b.sh[1]) +
+      Math.hypot(sc.b.ha[0] - sc.b.el[0], sc.b.ha[1] - sc.b.el[1]);
+    expect(arm / bones).toBeGreaterThan(0.98);
+  });
+
+  it("latsdrag med band talar om bandet, chins med band om stången man hänger i", () => {
+    expect(scene("Latsdrag med band").labels.join(" ")).not.toMatch(/stången/i);
+    expect(scene("Raka armars pulldown med band").labels.join(" ")).not.toMatch(/stången/i);
+    expect(scene("Chins med band").labels.join(" ")).toMatch(/stången/i);
+  });
+
   it("hack squat håller i maskinens handtag, inte armarna rakt fram", () => {
     const sc = scene("Hack squat");
     expect(sc.a.ha[0] - sc.a.sh[0]).toBeLessThan(6);

@@ -147,6 +147,8 @@ interface Scene {
   bandBetween?: boolean;
   /** Captain's chair: a tall frame with a back pad and a pad under each forearm. */
   armrests?: boolean;
+  /** Low handles on the floor under the hands (L-sit). */
+  parallettes?: boolean;
   gear: Gear;
   gearAt?: J;
   labels: [string, string];
@@ -1863,26 +1865,27 @@ const SCENES: Record<Pattern, Scene> = {
   },
   lsit: {
     gear: "none",
-    dipbars: true,
+    parallettes: true,
     work: ["torso", "upper"],
     labels: ["Tryck upp kroppen", "Håll benen raka framåt"],
+    // Seated between the parallettes, then pressed up on straight arms with the legs held level.
     a: full({
-      head: [48, 26],
-      sh: [48, 37],
-      hip: [48, 62],
-      kn: [66, 62],
-      ft: [84, 62],
-      el: [53, 47],
-      ha: [56, 57],
+      head: [51, 54],
+      sh: [50, 65],
+      hip: [48.5, 89.5],
+      kn: [64.5, 89.8],
+      ft: [80.5, 89.9],
+      el: [43, 73.6],
+      ha: [52, 80],
     }),
     b: full({
-      head: [48, 25],
-      sh: [48, 36],
-      hip: [48, 61],
-      kn: [66, 60],
-      ft: [84, 58],
-      el: [53, 47],
-      ha: [56, 57],
+      head: [51, 47],
+      sh: [50, 58],
+      hip: [49, 82.5],
+      kn: [65, 82],
+      ft: [81, 81.5],
+      el: [50.7, 69],
+      ha: [52, 80],
     }),
   },
   extrot: {
@@ -3916,14 +3919,17 @@ export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
     mid: sm ? pin(tilt(sm)) : undefined,
   };
   // The pattern's text says "stången"; with dumbbells or a kettlebell it names that weight instead.
+  // With a band and no bar to hang from (a pulldown, not chins) the band is what is pulled.
   const held =
-    su.gear === "dumbbell"
-      ? uniArm
-        ? "hanteln"
-        : "hantlarna"
-      : su.gear === "kettlebell"
-        ? "kettlebellen"
-        : "";
+    su.gear === "band" && !sc.bar
+      ? "bandet"
+      : su.gear === "dumbbell"
+        ? uniArm
+          ? "hanteln"
+          : "hantlarna"
+        : su.gear === "kettlebell"
+          ? "kettlebellen"
+          : "";
   if (held) {
     const Held = held[0]!.toUpperCase() + held.slice(1);
     sc.labels = sc.labels.map((l) => l.replace(/Stången/g, Held).replace(/stången/g, held)) as [
@@ -4053,6 +4059,19 @@ export function ExerciseDemo({
   const travels =
     Math.hypot(sc.a[gearAt][0] - sc.b[gearAt][0], sc.a[gearAt][1] - sc.b[gearAt][1]) > 4;
   const moved = travels && Math.hypot(ha[0] - hb[0], ha[1] - hb[1]) > 4;
+  /** A low handle on the floor (L-sit), its grip just under the hand; the near one in graphite. */
+  const parallette = (h: P, near: boolean) => {
+    const d = `M${h[0] - 7} 91 L${h[0] - 5} ${h[1] + 1.4} L${h[0] + 5} ${h[1] + 1.4} L${h[0] + 7} 91`;
+    const line = { d, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" } as const;
+    return near ? (
+      <g>
+        <path {...line} stroke={IRON_EDGE} strokeWidth="2.6" />
+        <path {...line} stroke={IRON} strokeWidth="1.5" />
+      </g>
+    ) : (
+      <path {...line} className="stroke-foreground/30" strokeWidth="1.6" />
+    );
+  };
   const isHuman = body === "human";
   const view = sc.view ?? viewOf(sc.a, sc.b);
   const regions = regionsFor(ex, pat);
@@ -4381,6 +4400,7 @@ export function ExerciseDemo({
         {sc.backrest && (
           <rect x="22" y="22" width="5" height="44" rx="2" className="fill-foreground/35" />
         )}
+        {sc.parallettes && parallette(sc.a.ha2, false)}
         {sc.armrests && (
           <g className="fill-foreground/35">
             <rect x="37" y="16" width="3.5" height="77" rx="1.5" />
@@ -4607,6 +4627,7 @@ export function ExerciseDemo({
               <circle r="1.6" className="fill-card" />
             </g>,
           )}
+        {sc.parallettes && parallette(sc.a.ha, true)}
         {su.gear === "band" && sc.bandBetween && (
           <line
             x1={a.ha2[0]}
