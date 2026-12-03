@@ -170,3 +170,18 @@ describe("bänkens lutning", () => {
     for (const ex of benchEx(/nedåtlutande/)) expect(setupFor(ex).incline).toBe(false);
   });
 });
+
+describe("namnen matchas rätt", () => {
+  it("nedåtlutande armhävningar har fötterna på bänken och tränar övre bröstet", () => {
+    const ex = EXERCISES.find((e) => e.name === "Nedåtlutande armhävningar")!;
+    expect(sceneFor(ex).sc.labels.join(" ")).toMatch(/fötterna på bänken/i);
+    expect(setupFor(ex).primary).toMatch(/övre bröst/i);
+  });
+
+  it("bencurl med boll och glidande bencurl ritas utan maskin", () => {
+    for (const name of ["Bencurl med boll", "Glidande bencurl"]) {
+      const ex = EXERCISES.find((e) => e.name === name)!;
+      expect(setupFor(ex).machine, name).toBe(false);
+    }
+  });
+});

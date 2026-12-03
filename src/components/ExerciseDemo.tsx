@@ -2232,7 +2232,7 @@ export function setupFor(ex: Pick<ExercisePreset, "name" | "muscle"> & { eq?: st
   else if (eq[0] === "kettlebell" && gear !== "none") gear = "kettlebell";
   const machine =
     /maskin|machine|pec deck|benpress|hack|smith|bensträck|bencurl/.test(n) &&
-    !(["legpress", "pecdeck", "machinepress"] as Pattern[]).includes(pat) &&
+    !(["legpress", "pecdeck", "machinepress", "ballcurl"] as Pattern[]).includes(pat) &&
     !SCENES[pat].bench;
   // "Nedåtlutande" contains "lutande", so the decline is ruled out before the incline is matched.
   const decline = /decline|nedåtlutande/.test(n);
@@ -3946,15 +3946,16 @@ const CUES: [RegExp, [string, string] | null, string?][] = [
     "Triceps & inre bröst",
   ],
   [/breda armhävningar/, ["Händerna brett isär", "Sänk bröstet mellan händerna"], "Bröst (yttre)"],
-  [
-    /lutande armhävningar/,
-    ["Händerna på bänken, rak kropp", "Sänk bröstet mot bänkkanten"],
-    "Nedre bröst & triceps",
-  ],
+  // The first match wins, and "nedåtlutande" contains "lutande": the decline goes first.
   [
     /nedåtlutande armhävningar/,
     ["Fötterna på bänken, rak kropp", "Sänk bröstet mot golvet"],
     "Övre bröst & axlar",
+  ],
+  [
+    /lutande armhävningar/,
+    ["Händerna på bänken, rak kropp", "Sänk bröstet mot bänkkanten"],
+    "Nedre bröst & triceps",
   ],
   [/adduktormaskin/, null, "Insida lår (adduktorer)"],
   [/abduktormaskin/, null, "Utsida höft (gluteus medius)"],
