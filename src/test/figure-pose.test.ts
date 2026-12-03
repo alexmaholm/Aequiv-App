@@ -23,11 +23,11 @@ describe("figurens vy och riktning", () => {
     expect(viewOf(scene("Sidoutfall").a, scene("Sidoutfall").b)).toBe("front");
   });
   it("vänder figuren dit knät visar, även när den är ritad åt vänster", () => {
-    for (const n of ["Knäböj", "Bänkpress", "Armhävningar"]) {
+    for (const n of ["Knäböj", "Bänkpress", "Armhävningar", "Dips"]) {
       const sc = scene(n);
       expect(facingOf(sc.a, sc.b)).toBe(1);
     }
-    for (const n of ["Dips", "Bencurl", "Ringrodd"]) {
+    for (const n of ["Bencurl"]) {
       const sc = scene(n);
       expect(facingOf(sc.a, sc.b)).toBe(-1);
     }

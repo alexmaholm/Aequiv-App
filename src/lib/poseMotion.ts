@@ -29,8 +29,9 @@ function delta(a: number, b: number): number {
 }
 
 /**
- * The pose at t (0 = a, 1 = b). `turn` picks the direction for a joint whose rotation is close to
- * 180°, where the shortest way round is ambiguous: 1 = clockwise on screen, -1 = counter-clockwise.
+ * The pose at t (0 = a, 1 = b). `turn` picks the direction for a joint that turns more than 90°,
+ * where the short way round can pass through the body (a forearm swinging up into a clean's rack
+ * position): 1 = clockwise on screen, -1 = counter-clockwise. Smaller turns always take the short way.
  * `depth` lists joints that move towards or away from the viewer (a fly, an external rotation):
  * on a flat figure those look shorter halfway, so they move in a straight line instead.
  */
@@ -78,7 +79,7 @@ export function interpolatePose<K extends string>(
     const aa = Math.atan2(va[1], va[0]);
     let d = delta(aa, Math.atan2(vb[1], vb[0]));
     const hint = turn[j];
-    if (hint && Math.abs(d) > (150 * Math.PI) / 180 && Math.sign(d) !== hint) {
+    if (hint && Math.abs(d) > Math.PI / 2 && Math.sign(d) !== hint) {
       d += hint * 2 * Math.PI;
     }
     const ang = aa + d * t;
@@ -87,14 +88,22 @@ export function interpolatePose<K extends string>(
     out[j] = [p[0] + Math.cos(ang) * l, p[1] + Math.sin(ang) * l];
   }
   // Planted hands and feet (same place at both ends) stay put: solve the elbow or knee so the
-  // limb reaches them with its own length, bending to the same side as in the first pose.
+  // limb reaches them with its own length, bending to the side of the end pose where it is bent
+  // most. A limb drawn nearly straight can lean a hair either way, which says nothing.
   for (const [root, mid, end] of LIMBS) {
     if (!A[end] || !B[end] || !A[mid] || !A[root] || depth.includes(end) || depth.includes(mid))
       continue;
     if (Math.hypot(A[end]![0] - B[end]![0], A[end]![1] - B[end]![1]) > 0.5) continue;
     const l1 = lerpLen(A, B, root, mid, t);
     const l2 = lerpLen(A, B, mid, end, t);
-    const side = Math.sign(cross(sub(A[end]!, A[root]!), sub(A[mid]!, A[root]!))) || 1;
+    const bend = (P: Record<string, Point>) => {
+      const u = sub(P[end]!, P[root]!);
+      const v = sub(P[mid]!, P[root]!);
+      return cross(u, v) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]) || 1);
+    };
+    const bendA = bend(A);
+    const bendB = B[mid] ? bend(B) : 0;
+    const side = Math.sign(Math.abs(bendA) >= Math.abs(bendB) ? bendA : bendB) || 1;
     const target = lin(end);
     const r = out[root]!;
     const m = twoBone(r, target, l1, l2, side);

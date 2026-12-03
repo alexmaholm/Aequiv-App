@@ -74,3 +74,27 @@ describe("läget vid en tidpunkt", () => {
     expect(poseAt({ a, b }, 0.3)).toEqual(interpolatePose(a, b, 0.3));
   });
 });
+
+describe("en arm eller ett ben som står still i änden", () => {
+  it("böjer åt samma håll som det läge där den är mest böjd", () => {
+    // Straight arm at the start, bent elbow at the end, the hand planted on a bar.
+    // The start leans a hair the other way, as a drawn "straight" arm often does.
+    const a = { sh: [50, 30] as Point, el: [50.1, 43] as Point, ha: [50, 56] as Point };
+    const b = { sh: [52, 42] as Point, el: [38, 49] as Point, ha: [50, 56] as Point };
+    const side = (p: typeof a) =>
+      Math.sign(
+        (p.ha[0] - p.sh[0]) * (p.el[1] - p.sh[1]) - (p.ha[1] - p.sh[1]) * (p.el[0] - p.sh[0]),
+      );
+    for (const t of [0.25, 0.5, 0.75]) expect(side(interpolatePose(a, b, t))).toBe(side(b));
+  });
+});
+
+describe("vridriktning", () => {
+  it("följer scenens riktning för en led som vrider sig mer än 90°", () => {
+    // The shoulder turns 120° around the hip; the short way is clockwise on screen.
+    const a = { hip: [0, 0] as Point, sh: [10, 0] as Point };
+    const b = { hip: [0, 0] as Point, sh: [-5, 8.66] as Point };
+    expect(interpolatePose(a, b, 0.5).sh[1]).toBeGreaterThan(0);
+    expect(interpolatePose(a, b, 0.5, { sh: -1 }).sh[1]).toBeLessThan(0);
+  });
+});

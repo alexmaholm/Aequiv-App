@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { sceneFor } from "@/components/ExerciseDemo";
 import { EXERCISES } from "@/lib/exercises";
-import { viewOf } from "@/lib/figurePose";
+import { faceOf, viewOf } from "@/lib/figurePose";
+import { poseAt } from "@/lib/poseMotion";
 
 const scene = (name: string) => {
   const ex = EXERCISES.find((e) => e.name === name);
@@ -72,5 +73,26 @@ describe("scener som visar övningen som den görs", () => {
   it("hack squat håller i maskinens handtag, inte armarna rakt fram", () => {
     const sc = scene("Hack squat");
     expect(sc.a.ha[0] - sc.a.sh[0]).toBeLessThan(6);
+  });
+
+  it("latsdrag drar stången till övre bröstet med armbågarna ner och bak", () => {
+    const pulls = EXERCISES.filter((e) => /latsdrag/i.test(e.name));
+    expect(pulls.length).toBeGreaterThanOrEqual(5);
+    for (const ex of pulls) {
+      const sc = sceneFor(ex).sc;
+      const face = faceOf(sc.a, sc.b, sc.chest, sc.mid);
+      const end = poseAt(sc, 1);
+      expect(end.el[1], ex.name).toBeGreaterThan(end.sh[1]);
+      expect((end.el[0] - end.sh[0]) * face, ex.name).toBeLessThan(0);
+      expect(end.ha[1], ex.name).toBeGreaterThanOrEqual(end.sh[1] - 4);
+      expect(end.ha[1], ex.name).toBeLessThanOrEqual(end.sh[1] + 6);
+      expect((end.ha[0] - end.sh[0]) * face, ex.name).toBeGreaterThan(2);
+      // On the way down the elbow never swings round behind the head.
+      for (const t of [0.25, 0.5, 0.75]) {
+        const p = poseAt(sc, t);
+        if (p.el[1] < p.sh[1])
+          expect((p.el[0] - p.sh[0]) * face, `${ex.name} t=${t}`).toBeGreaterThan(-6);
+      }
+    }
   });
 });
