@@ -395,3 +395,33 @@ describe("gummibandet", () => {
     expect(wrong).toEqual([]);
   });
 });
+
+describe("sidoliggande", () => {
+  const bend = (p: ReturnType<typeof scene>["a"]) => {
+    const u = [p.kn[0] - p.hip[0], p.kn[1] - p.hip[1]];
+    const v = [p.ft[0] - p.kn[0], p.ft[1] - p.kn[1]];
+    const c =
+      (u[0]! * v[0]! + u[1]! * v[1]!) / (Math.hypot(u[0]!, u[1]!) * Math.hypot(v[0]!, v[1]!));
+    return (Math.acos(Math.min(1, Math.max(-1, c))) * 180) / Math.PI;
+  };
+
+  it("visas framifrån, med bröstet mot betraktaren", () => {
+    for (const name of ["Clamshells", "Sidoliggande benlyft"]) {
+      const sc = scene(name);
+      expect(sc.view ?? viewOf(sc.a, sc.b), name).toBe("front");
+    }
+  });
+
+  it("sidoliggande benlyft lyfter det övre benet rakt", () => {
+    const sc = scene("Sidoliggande benlyft");
+    expect(sc.b.ft[1]).toBeLessThan(sc.a.ft[1] - 12);
+    expect(bend(sc.b)).toBeLessThan(10);
+  });
+
+  it("clamshells: knäna böjda, fötterna ihop och övre knät öppnas uppåt", () => {
+    const sc = scene("Clamshells");
+    expect(bend(sc.a)).toBeGreaterThan(45);
+    expect(Math.hypot(sc.a.ft[0] - sc.b.ft[0], sc.a.ft[1] - sc.b.ft[1])).toBeLessThan(0.5);
+    expect(sc.b.kn[1]).toBeLessThan(sc.a.kn[1] - 8);
+  });
+});
