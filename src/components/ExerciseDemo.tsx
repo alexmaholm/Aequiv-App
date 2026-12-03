@@ -1,6 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import type { ExercisePreset } from "@/lib/exercises";
+import { interpolatePose } from "@/lib/poseMotion";
+import { HumanBody } from "@/components/HumanFigure";
+import { FrontBody } from "@/components/FrontFigure";
+import type { Grip } from "@/components/figureKit";
+import { facingOf, viewOf } from "@/lib/figurePose";
+import { regionsFor } from "@/lib/muscleRegions";
 
 type P = [number, number];
 type J = "head" | "sh" | "hip" | "kn" | "ft" | "el" | "ha" | "kn2" | "ft2" | "el2" | "ha2";
@@ -129,6 +135,18 @@ const F = (o: Partial<Pose>) =>
 interface Scene {
   a: Pose;
   b: Pose;
+  /** Optional pose halfway, for a natural arc (a squat sends the hips back before the knees). */
+  mid?: Pose;
+  /** Direction for a joint that turns about 180° between a and b (see interpolatePose). */
+  turn?: Partial<Record<J, 1 | -1>>;
+  /** Joints that move towards or away from the viewer, so they foreshorten halfway. */
+  depth?: J[];
+  /** Force the view when the pose alone does not tell (a side plank is seen from the front). */
+  view?: "side" | "front";
+  /** The band runs between the two hands (pull-apart), not from the foot to the hand. */
+  bandBetween?: boolean;
+  /** Captain's chair: a tall frame with a back pad and a pad under each forearm. */
+  armrests?: boolean;
   gear: Gear;
   gearAt?: J;
   labels: [string, string];
@@ -189,6 +207,17 @@ const SCENES: Record<Pattern, Scene> = {
     work: ["thigh"],
     labels: ["Stå upp", "Sitt ner djupt"],
     a: S({ el: [42, 32], ha: [49, 25], el2: [40, 32], ha2: [47, 25] }),
+    mid: full({
+      head: [55.1, 22.3],
+      sh: [53.1, 33.9],
+      hip: [40.3, 57.4],
+      kn: [55.4, 71.5],
+      ft: [50, 91],
+      el: [44.6, 38.9],
+      ha: [51.6, 31.9],
+      el2: [43.1, 38.9],
+      ha2: [50.1, 31.9],
+    }),
     b: full({
       head: [58, 39],
       sh: [55, 50],
@@ -2093,7 +2122,8 @@ export function setupFor(ex: Pick<ExercisePreset, "name" | "muscle"> & { eq?: st
       !banded);
   const eq = ex.eq ?? [];
   if (cable) gear = "cable";
-  else if (/kettlebell|sving|swing|goblet/.test(n)) gear = "kettlebell";
+  else if (/kettlebell|sving|swing|goblet/.test(n) && !/hantel|hantlar/.test(n))
+    gear = "kettlebell";
   else if (banded) gear = "band";
   else if (/skulderblad|wall ball|slam ball|sandsäck|bälte/.test(n)) gear = "none";
   else if (/hantel|dumbbell|hantlar|renegade/.test(n)) gear = "dumbbell";
@@ -2275,6 +2305,38 @@ const seatedPull: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [68, 86],
 };
 export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
+  // ── Sving: höften skjuter fram vikten till brösthöjd med raka armar, inget marklyft ──
+  [
+    /sving|swing/,
+    "swing",
+    {
+      work: ["torso", "thigh"],
+      labels: ["Vikten mellan benen, rak rygg", "Höften fram, vikten till brösthöjd"],
+      a: full({
+        head: [70, 38],
+        sh: [63, 43],
+        hip: [42, 56],
+        kn: [54, 72],
+        ft: [50, 91],
+        el: [56, 56],
+        ha: [48, 66],
+      }),
+      b: S({ el: [62, 33], ha: [74, 34] }),
+    },
+  ],
+  // ── Omvända flyes med band: stående, bandet dras isär mellan händerna ──
+  [
+    /omvända? flyes med band/,
+    "bandpullapart",
+    {
+      bandBetween: true,
+      depth: ["el", "ha", "el2", "ha2"],
+      work: ["upper"],
+      labels: ["Armarna raka framför bröstet", "Dra isär till T, skulderbladen ihop"],
+      a: F({ el: [57, 33], ha: [54, 32], el2: [43, 33], ha2: [46, 32] }),
+      b: F({ el: [66, 29], ha: [80, 29], el2: [34, 29], ha2: [20, 29] }),
+    },
+  ],
   // ── Precisionsvarianter: övningar som rör sig annorlunda än sin grundrörelse ──
   // Moderna kabelövningar – framifrån eller från sidan med exakt trissposition.
   [
@@ -2699,25 +2761,36 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /sidoplanka/,
     "sideplank",
     {
+      // Seen from the front: the body a straight line from the stacked feet to the shoulder, the
+      // bottom forearm on the floor under the shoulder, the top hand on the hip.
+      view: "front",
       labels: ["Underarmen under axeln", "Lyft höften i rak linje"],
-      a: full({
-        head: [78, 72],
-        sh: [70, 78],
-        hip: [46, 86],
-        kn: [30, 88],
-        ft: [16, 90],
-        el: [70, 90],
-        ha: [80, 90],
-      }),
-      b: full({
-        head: [78, 72],
-        sh: [70, 78],
-        hip: [46, 80],
-        kn: [30, 85],
-        ft: [16, 90],
-        el: [70, 90],
-        ha: [80, 90],
-      }),
+      a: {
+        head: [73.3, 66.4],
+        sh: [64, 70],
+        hip: [45, 81.4],
+        kn: [28.7, 82.1],
+        ft: [14.8, 86.6],
+        kn2: [30.7, 87.5],
+        ft2: [14, 89.6],
+        el: [66.5, 89.4],
+        ha: [76, 90],
+        el2: [49, 63],
+        ha2: [43.5, 74],
+      },
+      b: {
+        head: [73.3, 66.4],
+        sh: [64, 70],
+        hip: [45, 77.4],
+        kn: [29.1, 79.9],
+        ft: [14.8, 86.6],
+        kn2: [30.3, 85.7],
+        ft2: [14, 89.6],
+        el: [66.5, 89.4],
+        ha: [76, 90],
+        el2: [50, 61],
+        ha2: [43.5, 70.5],
+      },
     },
   ],
   [
@@ -3065,6 +3138,8 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         el: [63, 62],
         ha: [61, 80],
       }),
+      // Halfway the bar rests on the shoulders (rack), so the arm turns up in front, not behind.
+      mid: S({ el: [60, 38], ha: [58, 26], el2: [59, 38], ha2: [57, 26] }),
       b: S({ el: [54, 13], ha: [52, 1] }),
     },
   ],
@@ -3264,25 +3339,25 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     "captain",
     {
       bar: false,
-      backrest: true,
+      armrests: true,
       labels: ["Underarmarna på stöden, ryggen mot dynan", "Lyft knäna till höfthöjd"],
       a: full({
-        head: [50, 24],
-        sh: [50, 35],
-        hip: [50, 60],
-        kn: [51, 76],
-        ft: [50, 92],
-        el: [52, 46],
-        ha: [62, 46],
+        head: [50, 17],
+        sh: [50, 28],
+        hip: [50, 53],
+        kn: [51, 69],
+        ft: [50, 85],
+        el: [52, 39],
+        ha: [62, 39],
       }),
       b: full({
-        head: [50, 24],
-        sh: [50, 35],
-        hip: [50, 60],
-        kn: [66, 56],
-        ft: [64, 74],
-        el: [52, 46],
-        ha: [62, 46],
+        head: [50, 17],
+        sh: [50, 28],
+        hip: [50, 53],
+        kn: [66, 49],
+        ft: [64, 67],
+        el: [52, 39],
+        ha: [62, 39],
       }),
     },
   ],
@@ -3777,43 +3852,11 @@ export function variantFor(ex: Pick<ExercisePreset, "name">): string | null {
 }
 
 /** Steg-för-steg teknikguide: Startläge och Toppläge med skuggad 3D-känsla; arbetande muskler markeras. */
-export function ExerciseDemo({
-  ex,
-  className = "",
-}: {
-  ex: Pick<ExercisePreset, "name" | "muscle" | "track">;
-  className?: string;
-}) {
-  const [playing, setPlaying] = useState(true);
-  const [t, setT] = useState(0);
-  useEffect(() => {
-    if (!playing) return;
-    let raf = 0;
-    const start = performance.now();
-    const loop = (now: number) => {
-      // 3,2 s per rep: ner/upp med kort paus i ändlägena
-      const c = ((now - start) / 3200) % 1;
-      const k =
-        c < 0.1
-          ? 0
-          : c < 0.45
-            ? (c - 0.1) / 0.35
-            : c < 0.55
-              ? 1
-              : c < 0.9
-                ? 1 - (c - 0.55) / 0.35
-                : 0;
-      setT(0.5 - Math.cos(k * Math.PI) / 2);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [playing]);
-  const phase: 0 | 1 = t > 0.5 ? 1 : 0;
-  const setPhase = (p: 0 | 1) => {
-    setPlaying(false);
-    setT(p);
-  };
+/** The scene for an exercise with its two end poses, after variant, incline and one-sided limbs. */
+const IRON = "color-mix(in oklab, var(--foreground) 20%, var(--card))";
+const IRON_EDGE = "color-mix(in oklab, var(--foreground) 48%, var(--card))";
+
+export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
   const n = ex.name.toLowerCase();
   const v = VARIANTS.find(([re]) => re.test(n))?.[2];
   const pat = patternFor(ex);
@@ -3847,12 +3890,110 @@ export function ExerciseDemo({
       ...(uniLeg ? { kn2: rel("kn2", "hip"), ft2: rel("ft2", "hip") } : {}),
     };
   };
-  const sc = { ...base, gear: su.gear, a: pin(tilt(base.a)), b: pin(tilt(base.b)) };
-  const a = Object.fromEntries(
-    (Object.keys(sc.a) as J[]).map((j) => [
-      j,
-      [sc.a[j][0] + (sc.b[j][0] - sc.a[j][0]) * t, sc.a[j][1] + (sc.b[j][1] - sc.a[j][1]) * t],
-    ]),
+  // A squat without weight: arms straight forward for balance instead of holding a bar on the back.
+  const armsForward = (p: Pose): Pose => {
+    const reach = (sh: P, k: number): P => [sh[0] + k, sh[1] + 1];
+    return {
+      ...p,
+      el: reach(p.sh, 12),
+      ha: reach(p.sh, 24),
+      el2: reach(p.sh, 10),
+      ha2: reach(p.sh, 22),
+    };
+  };
+  // A variant with its own poses (hack squat in the machine) keeps its own arms.
+  const bare = pat === "squat" && su.gear === "none" && !(v && (v.a || v.b));
+  const sa = bare ? armsForward(base.a) : base.a;
+  const sb = bare ? armsForward(base.b) : base.b;
+  // A variant with its own end poses keeps its own path: the pattern's halfway pose would not fit.
+  const ownMid = v && (v.a || v.b) && !v.mid ? undefined : base.mid;
+  const sm = ownMid ? (bare ? armsForward(ownMid) : ownMid) : undefined;
+  const sc = {
+    ...base,
+    gear: su.gear,
+    a: pin(tilt(sa)),
+    b: pin(tilt(sb)),
+    mid: sm ? pin(tilt(sm)) : undefined,
+  };
+  // The pattern's text says "stången"; with dumbbells or a kettlebell it names that weight instead.
+  const held =
+    su.gear === "dumbbell"
+      ? uniArm
+        ? "hanteln"
+        : "hantlarna"
+      : su.gear === "kettlebell"
+        ? "kettlebellen"
+        : "";
+  if (held) {
+    const Held = held[0]!.toUpperCase() + held.slice(1);
+    sc.labels = sc.labels.map((l) => l.replace(/Stången/g, Held).replace(/stången/g, held)) as [
+      string,
+      string,
+    ];
+  }
+  return { sc, su, pat, base, n, cue, uniArm, uniLeg };
+}
+
+export function ExerciseDemo({
+  ex,
+  className = "",
+  still,
+  body = "human",
+}: {
+  ex: Pick<ExercisePreset, "name" | "muscle" | "track">;
+  className?: string;
+  /** Show one moment without playing (0 = start, 1 = top), e.g. in a still preview. */
+  still?: number;
+  /** The anatomical human figure (default), or the earlier stylised figure for comparison. */
+  body?: "classic" | "human";
+}) {
+  const [playing, setPlaying] = useState(still === undefined);
+  const [t, setT] = useState<number>(still ?? 0);
+  useEffect(() => {
+    if (!playing) return;
+    let raf = 0;
+    const start = performance.now();
+    const loop = (now: number) => {
+      // Classic figure: 3.2 s per rep, sine. Human figure: 2.4 s, a firm cubic move with short holds.
+      const human = body === "human";
+      const c = ((now - start) / (human ? 2400 : 3200)) % 1;
+      const [h0, h1, h2, h3] = human ? [0.08, 0.42, 0.58, 0.92] : [0.1, 0.45, 0.55, 0.9];
+      const k =
+        c < h0
+          ? 0
+          : c < h1
+            ? (c - h0) / (h1 - h0)
+            : c < h2
+              ? 1
+              : c < h3
+                ? 1 - (c - h2) / (h3 - h2)
+                : 0;
+      setT(
+        human
+          ? k < 0.5
+            ? 4 * k * k * k
+            : 1 - Math.pow(-2 * k + 2, 3) / 2
+          : 0.5 - Math.cos(k * Math.PI) / 2,
+      );
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, body]);
+  const phase: 0 | 1 = t > 0.5 ? 1 : 0;
+  const setPhase = (p: 0 | 1) => {
+    setPlaying(false);
+    setT(p);
+  };
+  const { sc, su, pat, base, n, cue, uniArm, uniLeg } = sceneFor(ex);
+  // Joints turn around their parents and keep their length, like a skeleton.
+  const linear = sc.depth;
+  const a = (
+    sc.mid
+      ? t < 0.5
+        ? interpolatePose(sc.a, sc.mid, t * 2, sc.turn, linear)
+        : interpolatePose(sc.mid, sc.b, (t - 0.5) * 2, sc.turn, linear)
+      : interpolatePose(sc.a, sc.b, t, sc.turn, linear)
   ) as Pose;
   const other = sc.b;
   const gearAt = sc.gearAt ?? "ha";
@@ -3908,7 +4049,16 @@ export function ExerciseDemo({
   );
   const ha = a[gearAt],
     hb = other[gearAt];
-  const moved = Math.hypot(ha[0] - hb[0], ha[1] - hb[1]) > 4;
+  // An arrow only for a point that really travels between the two end poses.
+  const travels =
+    Math.hypot(sc.a[gearAt][0] - sc.b[gearAt][0], sc.a[gearAt][1] - sc.b[gearAt][1]) > 4;
+  const moved = travels && Math.hypot(ha[0] - hb[0], ha[1] - hb[1]) > 4;
+  const isHuman = body === "human";
+  const view = sc.view ?? viewOf(sc.a, sc.b);
+  const regions = regionsFor(ex, pat);
+  // A closed hand round any handle; flat when the hands are on the floor; relaxed otherwise.
+  const grip: Grip =
+    sc.gear !== "none" ? "fist" : sc.mat || sc.a.ha[1] > 86 || sc.b.ha[1] > 86 ? "flat" : "open";
 
   return (
     <div className={`overflow-hidden rounded-2xl bg-card ${className}`}>
@@ -4231,6 +4381,13 @@ export function ExerciseDemo({
         {sc.backrest && (
           <rect x="22" y="22" width="5" height="44" rx="2" className="fill-foreground/35" />
         )}
+        {sc.armrests && (
+          <g className="fill-foreground/35">
+            <rect x="37" y="16" width="3.5" height="77" rx="1.5" />
+            <rect x="40.5" y="22" width="3.5" height="36" rx="1.5" />
+            <rect x="37" y={a.el[1] + 1.6} width={a.ha[0] - 35} height="3" rx="1.5" />
+          </g>
+        )}
         {pat === "pecdeck" && (
           <>
             <rect
@@ -4261,7 +4418,7 @@ export function ExerciseDemo({
             className="fill-foreground/60"
           />
         )}
-        {su.gear === "band" && (
+        {su.gear === "band" && !sc.bandBetween && (
           <line
             x1={a.ft[0]}
             y1="91"
@@ -4288,56 +4445,100 @@ export function ExerciseDemo({
             className="stroke-foreground/35"
           />
         )}
-        {seg("hip", "kn2", 9, "thigh", true)}
-        {seg("kn2", "ft2", 6.5, "shin", true)}
-        {seg("sh", "el2", 6.5, "upper", true)}
-        {seg("el2", "ha2", 5, "fore", true)}
-        {(["ft2"] as J[]).map((f) => (
-          <path
-            key={f}
-            d={`M${a[f][0] - 2.4} ${a[f][1] + 1.4} Q${a[f][0] - 2.6} ${a[f][1] - 2.4} ${a[f][0] + 0.5} ${a[f][1] - 2} L${a[f][0] + 5.2} ${a[f][1] - 0.2} Q${a[f][0] + 6.4} ${a[f][1] + 1.4} ${a[f][0] + 5} ${a[f][1] + 1.6} Z`}
-            className="fill-muted-foreground"
-          />
-        ))}
-        <path d={limbPath(a.sh, a.head, 5.5, 4.6, 5, 0.5)} className="fill-foreground" />
-        {seg("sh", "hip", 15, "torso")}
-        {seg("hip", "kn", 10, "thigh")}
-        {seg("kn", "ft", 7, "shin")}
-        <path
-          d={`M${a.ft[0] - 2.4} ${a.ft[1] + 1.4} Q${a.ft[0] - 2.6} ${a.ft[1] - 2.4} ${a.ft[0] + 0.5} ${a.ft[1] - 2} L${a.ft[0] + 5.2} ${a.ft[1] - 0.2} Q${a.ft[0] + 6.4} ${a.ft[1] + 1.4} ${a.ft[0] + 5} ${a.ft[1] + 1.6} Z`}
-          className="fill-foreground"
-        />
-        {seg("sh", "el", 7, "upper")}
-        {seg("el", "ha", 5.5, "fore")}
-        <circle
-          cx={a.sh[0]}
-          cy={a.sh[1] + 1.2}
-          r="4.4"
-          className={sc.work.includes("upper") ? "fill-foreground" : "fill-foreground"}
-        />
-        {sc.work.includes("upper") && (
-          <circle
-            cx={a.sh[0]}
-            cy={a.sh[1] + 1.2}
-            r="4.4"
-            className="fill-coral"
-            opacity={0.25 + 0.75 * t}
-          />
+        {body === "human" ? (
+          view === "front" ? (
+            <FrontBody
+              a={a}
+              regions={regions}
+              t={t}
+              grip={grip}
+              armSide={sc.a.el[0] >= sc.a.sh[0] ? 1 : -1}
+              legSide={sc.a.kn[0] >= sc.a.hip[0] ? 1 : -1}
+            />
+          ) : (
+            <HumanBody a={a} face={facingOf(sc.a, sc.b)} regions={regions} t={t} grip={grip} />
+          )
+        ) : (
+          <>
+            {seg("hip", "kn2", 9, "thigh", true)}
+            {seg("kn2", "ft2", 6.5, "shin", true)}
+            {seg("sh", "el2", 6.5, "upper", true)}
+            {seg("el2", "ha2", 5, "fore", true)}
+            {(["ft2"] as J[]).map((f) => (
+              <path
+                key={f}
+                d={`M${a[f][0] - 2.4} ${a[f][1] + 1.4} Q${a[f][0] - 2.6} ${a[f][1] - 2.4} ${a[f][0] + 0.5} ${a[f][1] - 2} L${a[f][0] + 5.2} ${a[f][1] - 0.2} Q${a[f][0] + 6.4} ${a[f][1] + 1.4} ${a[f][0] + 5} ${a[f][1] + 1.6} Z`}
+                className="fill-muted-foreground"
+              />
+            ))}
+            <path d={limbPath(a.sh, a.head, 5.5, 4.6, 5, 0.5)} className="fill-foreground" />
+            {seg("sh", "hip", 15, "torso")}
+            {seg("hip", "kn", 10, "thigh")}
+            {seg("kn", "ft", 7, "shin")}
+            <path
+              d={`M${a.ft[0] - 2.4} ${a.ft[1] + 1.4} Q${a.ft[0] - 2.6} ${a.ft[1] - 2.4} ${a.ft[0] + 0.5} ${a.ft[1] - 2} L${a.ft[0] + 5.2} ${a.ft[1] - 0.2} Q${a.ft[0] + 6.4} ${a.ft[1] + 1.4} ${a.ft[0] + 5} ${a.ft[1] + 1.6} Z`}
+              className="fill-foreground"
+            />
+            {seg("sh", "el", 7, "upper")}
+            {seg("el", "ha", 5.5, "fore")}
+            <circle
+              cx={a.sh[0]}
+              cy={a.sh[1] + 1.2}
+              r="4.4"
+              className={sc.work.includes("upper") ? "fill-foreground" : "fill-foreground"}
+            />
+            {sc.work.includes("upper") && (
+              <circle
+                cx={a.sh[0]}
+                cy={a.sh[1] + 1.2}
+                r="4.4"
+                className="fill-coral"
+                opacity={0.25 + 0.75 * t}
+              />
+            )}
+            <circle cx={a.ha[0]} cy={a.ha[1]} r="2.3" className="fill-foreground" />
+            <ellipse rx="5" ry="6" cx={a.head[0]} cy={a.head[1]} className="fill-foreground" />
+          </>
         )}
-        <circle cx={a.ha[0]} cy={a.ha[1]} r="2.3" className="fill-foreground" />
-        <ellipse rx="5" ry="6" cx={a.head[0]} cy={a.head[1]} className="fill-foreground" />
         {sc.gear === "barbell" &&
           at(
             gearAt,
-            <g>
-              <circle r="8" className="fill-foreground" />
-              <circle r="2.2" className="fill-card" />
-            </g>,
+            body === "human" ? (
+              <g>
+                <ellipse cx="-2.2" cy="-1.4" rx="2.4" ry="7.2" fill={IRON} opacity="0.7" />
+                <path
+                  d="M-2.2 -1.4 L2.2 1.4"
+                  stroke={IRON_EDGE}
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+                <ellipse
+                  cx="2.2"
+                  cy="1.4"
+                  rx="2.7"
+                  ry="7.6"
+                  fill={IRON}
+                  stroke={IRON_EDGE}
+                  strokeWidth="0.8"
+                />
+                <ellipse cx="2.2" cy="1.4" rx="0.8" ry="2.0" className="fill-card" />
+              </g>
+            ) : (
+              <g>
+                <circle r="8" className="fill-foreground" />
+                <circle r="2.2" className="fill-card" />
+              </g>
+            ),
           )}
         {sc.gear === "dumbbell" &&
           at(
             gearAt,
-            <g className="fill-foreground">
+            <g
+              className={body === "human" ? undefined : "fill-foreground"}
+              fill={body === "human" ? IRON : undefined}
+              stroke={body === "human" ? IRON_EDGE : undefined}
+              strokeWidth={body === "human" ? 0.6 : undefined}
+            >
               <rect x="-6" y="-2" width="12" height="4" rx="1" />
               <rect x="-7" y="-4.5" width="4" height="9" rx="1.5" />
               <rect x="3" y="-4.5" width="4" height="9" rx="1.5" />
@@ -4347,12 +4548,20 @@ export function ExerciseDemo({
           at(
             gearAt,
             <g>
-              <circle cy="3" r="4.5" className="fill-foreground" />
+              <circle
+                cy="3"
+                r="4.5"
+                className={isHuman ? undefined : "fill-foreground"}
+                fill={isHuman ? IRON : undefined}
+                stroke={isHuman ? IRON_EDGE : undefined}
+                strokeWidth={isHuman ? 0.6 : undefined}
+              />
               <path
                 d="M-2.5 -0.5 V-4 H2.5 V-0.5"
                 fill="none"
                 strokeWidth="1.4"
-                className="stroke-foreground"
+                className={isHuman ? undefined : "stroke-foreground"}
+                stroke={isHuman ? IRON_EDGE : undefined}
               />
             </g>,
           )}
@@ -4388,10 +4597,27 @@ export function ExerciseDemo({
           at(
             gearAt,
             <g>
-              <circle r="5" className="fill-foreground" />
+              <circle
+                r="5"
+                className={isHuman ? undefined : "fill-foreground"}
+                fill={isHuman ? IRON : undefined}
+                stroke={isHuman ? IRON_EDGE : undefined}
+                strokeWidth={isHuman ? 0.6 : undefined}
+              />
               <circle r="1.6" className="fill-card" />
             </g>,
           )}
+        {su.gear === "band" && sc.bandBetween && (
+          <line
+            x1={a.ha2[0]}
+            y1={a.ha2[1]}
+            x2={a.ha[0]}
+            y2={a.ha[1]}
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            className="stroke-coral/80"
+          />
+        )}
         {moved &&
           (() => {
             // Pilen ritas vid sidan av rörelsebanan, på den sida som är längst från kroppen, så den aldrig skär genom figuren.
@@ -4411,12 +4637,14 @@ export function ExerciseDemo({
               nx = -nx;
               ny = -ny;
             }
-            const off = 10,
-              cl = (v: number) => Math.min(96, Math.max(4, v));
+            // The human figure is fuller, so its arrow sits further out and stays above the floor.
+            const off = isHuman ? 16 : 10,
+              cl = (v: number) => Math.min(96, Math.max(4, v)),
+              cy2 = (v: number) => (isHuman ? Math.min(84, cl(v)) : cl(v));
             const x1 = cl(s0[0] + dx * 0.15 + nx * off),
-              y1 = cl(s0[1] + dy * 0.15 + ny * off);
+              y1 = cy2(s0[1] + dy * 0.15 + ny * off);
             const x2 = cl(s0[0] + dx * 0.85 + nx * off),
-              y2 = cl(s0[1] + dy * 0.85 + ny * off);
+              y2 = cy2(s0[1] + dy * 0.85 + ny * off);
             return (
               <line
                 x1={x1}
