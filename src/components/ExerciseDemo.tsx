@@ -229,6 +229,18 @@ const plankBody: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [16, 88],
 };
 
+/** A plank on the forearms, and one on straight arms (the top of a push-up). */
+const forearmPlank = full({ ...plankBody, el: [71, 90], ha: [81, 90] });
+const highPlank = full({
+  head: [79, 60],
+  sh: [70, 65],
+  hip: [45, 72],
+  kn: [31, 80],
+  ft: [16, 88],
+  el: [70, 78],
+  ha: [70, 91],
+});
+
 const seatSide: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   head: [42, 24],
   sh: [42, 36],
@@ -2448,6 +2460,176 @@ const seatedPull: Pick<Pose, "head" | "sh" | "hip" | "kn" | "ft"> = {
   ft: [68, 86],
 };
 export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
+  // ── Planks that move: a hand to the opposite shoulder, a straight leg up, the feet hopping. ──
+  [
+    /planka med axeltryck/,
+    "shouldertap",
+    {
+      chest: "down",
+      labels: ["Rak planka på händerna", "Lyft handen till motsatt axel"],
+      a: highPlank,
+      b: { ...highPlank, el: [62.2, 75.4], ha: [74, 70] },
+    },
+  ],
+  [
+    /planka med benlyft/,
+    "plankleg",
+    {
+      chest: "down",
+      labels: ["Planka på underarmarna", "Lyft ena benet rakt bakåt"],
+      a: forearmPlank,
+      b: { ...forearmPlank, kn: [28.3, 74.9], ft: [10.5, 71.7] },
+    },
+  ],
+  // Seen from the side the feet only hop: apart, the legs point partly towards the viewer and
+  // look a little shorter.
+  [
+    /plankjack|plank jack/,
+    "plankjack",
+    {
+      chest: "down",
+      labels: ["Raka armar, fötterna ihop", "Hoppa isär med fötterna"],
+      a: highPlank,
+      mid: full({ ...highPlank, kn: [30.4, 77], ft: [15.1, 82.3] }),
+      b: full({ ...highPlank, kn: [32.6, 79.8], ft: [19.5, 88] }),
+    },
+  ],
+  // ── On the back: the whole V-up, the reverse crunch's curl and the full sit-up. ──
+  [
+    /v-ups?/,
+    "vup",
+    {
+      chest: "up",
+      mat: true,
+      work: ["torso"],
+      labels: ["Ligg raklång, armarna bakåt", "Lyft armar och ben till ett V"],
+      // The arms swing up over the head, not down through the floor.
+      turn: { el: 1, ha: 1, el2: 1, ha2: 1 },
+      a: full({
+        head: [20, 84],
+        sh: [30, 86],
+        hip: [56, 88],
+        kn: [72, 88],
+        ft: [88, 89],
+        el: [17.5, 86.5],
+        ha: [5, 87],
+      }),
+      b: full({
+        head: [33.4, 57.7],
+        sh: [39.3, 66.1],
+        hip: [56, 86],
+        kn: [66.3, 73.7],
+        ft: [76.6, 61.5],
+        el: [51.3, 69.5],
+        ha: [63.4, 72.9],
+      }),
+    },
+  ],
+  [
+    /omvända crunch|reverse crunch/,
+    "revcrunch",
+    {
+      chest: "up",
+      mat: true,
+      work: ["torso"],
+      labels: ["Knäna böjda över höften", "Rulla upp höften mot bröstet"],
+      a: full({
+        head: [16, 84],
+        sh: [26, 86],
+        hip: [52, 88],
+        kn: [54, 72],
+        ft: [70, 72],
+        el: [36, 90],
+        ha: [46, 90],
+      }),
+      b: full({
+        head: [16, 84],
+        sh: [26, 86],
+        hip: [51.3, 80.2],
+        kn: [40, 68.9],
+        ft: [51.3, 57.6],
+        el: [36, 90],
+        ha: [46, 90],
+      }),
+    },
+  ],
+  [
+    /sit-?ups/,
+    "situp",
+    {
+      chest: "up",
+      mat: true,
+      work: ["torso"],
+      labels: ["Ligg ner, fötterna i golvet", "Rulla hela vägen upp till sittande"],
+      a: full({
+        head: [17, 83],
+        sh: [27, 85],
+        hip: [55, 87],
+        kn: [70, 70],
+        ft: [84, 90],
+        el: [40, 86.5],
+        ha: [53, 88],
+      }),
+      b: full({
+        head: [62.5, 49.4],
+        sh: [59.9, 59.3],
+        hip: [55, 87],
+        kn: [70, 70],
+        ft: [84, 90],
+        el: [72.1, 63.7],
+        ha: [84.9, 66],
+      }),
+    },
+  ],
+  // ── Hanging: straight legs up to hip height (the knee raise is the hang pattern). Straight
+  // legs do not fit hanging straight down above the floor, so they start a little forward. ──
+  [
+    /hängande benlyft/,
+    "hanglegs",
+    {
+      labels: ["Häng still, raka ben", "Lyft raka ben till höfthöjd"],
+      a: full({
+        head: [50, 20],
+        sh: [50, 31],
+        hip: [50, 57],
+        kn: [57.2, 72.4],
+        ft: [64.4, 87.8],
+        el: [51, 19],
+        ha: [50, 7],
+      }),
+      b: full({
+        head: [50, 20],
+        sh: [50, 31],
+        hip: [50, 57],
+        kn: [66.9, 58.5],
+        ft: [83.9, 60],
+        el: [51, 19],
+        ha: [50, 7],
+      }),
+    },
+  ],
+  // ── Fire hydrants: the bent knee lifts out to the side, towards the viewer, so the thigh looks
+  // short and the knee and foot rise together. ──
+  [
+    /fire hydrant/,
+    "hydrant",
+    {
+      chest: "down",
+      labels: ["På alla fyra, knät böjt", "Lyft knät ut åt sidan"],
+      depth: ["kn", "ft"],
+      b: full({
+        head: [74, 66],
+        sh: [66, 71],
+        hip: [42, 71],
+        kn: [43, 78],
+        ft: [23, 79],
+        kn2: [41, 90],
+        ft2: [21, 91],
+        el: [66, 81],
+        ha: [66, 91],
+      }),
+    },
+  ],
   // ── Hopprep: seen from the front, small hops on the balls of the feet; the rope goes over the
   // head and under the feet (Scene.jumpRope). Double unders jump higher. ──
   [
@@ -4532,7 +4714,6 @@ const CUES: [RegExp, [string, string] | null, string?][] = [
   [/copenhagen/, null, "Insida lår & sneda magmuskler"],
   [/sidoplanka med höftlyft/, ["Sänk höften mot golvet", "Lyft höften i rak linje"]],
   [/sågplanka|planka med axeltryck|plankjack|planka med benlyft/, null, "Hela bålen"],
-  [/planka med axeltryck/, ["Rak planka på händerna", "Tryck ena handen mot motsatt axel"]],
   [/dragon flag/, null, "Hela magen (rak kropp)"],
   [/goblet march/, null, "Bål & höftböjare"],
   [/vindrutetorkare/, null, "Sneda magmuskler"],

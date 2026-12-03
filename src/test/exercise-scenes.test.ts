@@ -447,3 +447,81 @@ describe("hack squat-maskinen", () => {
     }
   });
 });
+
+describe("bålövningarna visar sin egen rörelse, inte en enklare", () => {
+  type Sc = ReturnType<typeof scene>;
+  type Pt = readonly [number, number] | readonly number[];
+  const dist = (p: Pt, q: Pt) => Math.hypot(p[0]! - q[0]!, p[1]! - q[1]!);
+  /** Degrees above the floor of the line from p to q. */
+  const rise = (p: Pt, q: Pt) =>
+    (Math.atan2(Math.abs(q[1]! - p[1]!), Math.abs(q[0]! - p[0]!)) * 180) / Math.PI;
+  const on = (q: Pt) => q[1]! >= 86;
+  /** The leg is straight: hip to foot as long as the thigh and shin together. */
+  const straight = (hip: Pt, kn: Pt, ft: Pt) =>
+    dist(hip, ft) / (dist(hip, kn) + dist(kn, ft)) > 0.97;
+  const at = (sc: Sc, t: number) => poseAt(sc, t);
+
+  it("planka med axeltryck: raka armar, ena handen upp till motsatt axel", () => {
+    const sc = scene("Planka med axeltryck");
+    expect(on(sc.a.ha) && on(sc.a.ha2)).toBe(true);
+    expect(dist(sc.a.sh, sc.a.ha)).toBeGreaterThan(24);
+    expect(dist(sc.b.ha, sc.b.sh)).toBeLessThan(10);
+    expect(on(sc.b.ha2)).toBe(true);
+  });
+
+  it("planka med benlyft: ena benet lyfts rakt, det andra står kvar", () => {
+    const sc = scene("Planka med benlyft");
+    expect(sc.b.ft[1]).toBeLessThan(sc.a.ft[1] - 8);
+    expect(straight(sc.b.hip, sc.b.kn, sc.b.ft)).toBe(true);
+    expect(on(sc.b.ft2)).toBe(true);
+  });
+
+  it("plankjack: händerna står kvar och fötterna hoppar", () => {
+    const sc = scene("Plankjack");
+    for (const t of [0, 0.5, 1]) expect(on(at(sc, t).ha), `t ${t}`).toBe(true);
+    expect(on(sc.a.ft) && on(sc.b.ft)).toBe(true);
+    expect(at(sc, 0.5).ft[1]).toBeLessThan(86);
+    expect(sc.labels.join(" ")).toMatch(/isär/);
+  });
+
+  it("v-ups: ligger raklång och lyfter raka ben och överkropp till ett V", () => {
+    const sc = scene("V-ups");
+    expect(rise(sc.a.hip, sc.a.sh)).toBeLessThan(12);
+    expect(rise(sc.a.hip, sc.a.ft)).toBeLessThan(12);
+    expect(rise(sc.b.hip, sc.b.sh)).toBeGreaterThan(35);
+    expect(rise(sc.b.hip, sc.b.ft)).toBeGreaterThan(35);
+    expect(straight(sc.b.hip, sc.b.kn, sc.b.ft)).toBe(true);
+    expect(dist(sc.b.ha, sc.b.kn)).toBeLessThan(12);
+  });
+
+  it("omvända crunches: knäna böjda över höften, höften lyfter mot bröstet", () => {
+    const sc = scene("Omvända crunches");
+    expect(rise(sc.a.hip, sc.a.kn)).toBeGreaterThan(60);
+    expect(dist(sc.a.hip, sc.a.ft)).toBeLessThan(30);
+    expect(sc.b.hip[1]).toBeLessThan(sc.a.hip[1] - 4);
+    expect(dist(sc.b.kn, sc.b.sh)).toBeLessThan(dist(sc.a.kn, sc.a.sh) - 6);
+  });
+
+  it("sit-ups: från liggande hela vägen upp till sittande", () => {
+    const sc = scene("Sit-ups");
+    expect(rise(sc.a.hip, sc.a.sh)).toBeLessThan(12);
+    expect(rise(sc.b.hip, sc.b.sh)).toBeGreaterThan(60);
+    expect(on(sc.a.ft) && on(sc.b.ft)).toBe(true);
+  });
+
+  it("hängande benlyft: raka ben upp till höfthöjd", () => {
+    const sc = scene("Hängande benlyft");
+    expect(straight(sc.a.hip, sc.a.kn, sc.a.ft)).toBe(true);
+    expect(straight(sc.b.hip, sc.b.kn, sc.b.ft)).toBe(true);
+    expect(sc.b.ft[1]).toBeLessThanOrEqual(sc.b.hip[1] + 4);
+    expect(sc.labels.join(" ")).not.toMatch(/knäna/);
+  });
+
+  it("fire hydrants: knät lyfts ut åt sidan, mot betraktaren", () => {
+    const sc = scene("Fire hydrants");
+    expect(sc.b.kn[1]).toBeLessThan(sc.a.kn[1] - 8);
+    expect(sc.depth ?? []).toContain("kn");
+    expect(sc.labels.join(" ")).toMatch(/sidan/);
+    expect(sc.labels.join(" ")).not.toMatch(/taket/);
+  });
+});
