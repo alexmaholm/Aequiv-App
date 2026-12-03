@@ -50,3 +50,28 @@ export function facingOf(a: Pose, b: Pose): 1 | -1 {
   }
   return score < 0 ? -1 : 1;
 }
+
+/** Which way the chest faces while the torso is horizontal: up when lying on the back, down when
+ * lying on the stomach, in a plank, on all fours or bent forward. */
+export type Chest = "up" | "down";
+
+/** The torso is horizontal when the shoulders are further from the hips sideways than up or down. */
+export function torsoHorizontal(p: Pose): boolean {
+  if (!p.sh || !p.hip) return false;
+  return Math.abs(p.sh[0] - p.hip[0]) > 1.3 * Math.abs(p.sh[1] - p.hip[1]);
+}
+
+/**
+ * Which way the figure faces (1 = right, -1 = left). A scene that states its chest is turned from
+ * the first pose (a, mid, b) where the torso is horizontal: chest up means the front faces the
+ * sky. The front of a body part is drawn on the side of `[-face·u.y, face·u.x]`, where u runs from
+ * hip to shoulder, so chest up gives face = -sign(u.x). Without a stated chest, or without a
+ * horizontal torso, the joints decide (`facingOf`).
+ */
+export function faceOf(a: Pose, b: Pose, chest?: Chest, mid?: Pose): 1 | -1 {
+  const flat = chest ? [a, mid, b].find((p) => p && torsoHorizontal(p)) : undefined;
+  if (!chest || !flat?.sh || !flat.hip) return facingOf(a, b);
+  const right = flat.sh[0] > flat.hip[0];
+  const up = chest === "up";
+  return right === up ? -1 : 1;
+}

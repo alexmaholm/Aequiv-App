@@ -5,7 +5,7 @@ import { interpolatePose } from "@/lib/poseMotion";
 import { HumanBody } from "@/components/HumanFigure";
 import { FrontBody } from "@/components/FrontFigure";
 import type { Grip } from "@/components/figureKit";
-import { facingOf, viewOf } from "@/lib/figurePose";
+import { faceOf, viewOf, type Chest } from "@/lib/figurePose";
 import { regionsFor } from "@/lib/muscleRegions";
 
 type P = [number, number];
@@ -137,6 +137,9 @@ interface Scene {
   b: Pose;
   /** Optional pose halfway, for a natural arc (a squat sends the hips back before the knees). */
   mid?: Pose;
+  /** Which way the chest faces while the torso is horizontal. Required when a side-view scene has
+   * a horizontal torso in any pose; it turns the whole figure (see faceOf). */
+  chest?: Chest;
   /** Direction for a joint that turns about 180° between a and b (see interpolatePose). */
   turn?: Partial<Record<J, 1 | -1>>;
   /** Joints that move towards or away from the viewer, so they foreshorten halfway. */
@@ -250,6 +253,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   hinge: {
+    chest: "down",
     gear: "barbell",
     work: ["torso", "thigh"],
     labels: ["Stången nere, rak rygg", "Res dig, höften fram"],
@@ -265,6 +269,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: S({ el: [51, 42], ha: [53, 58] }),
   },
   bench: {
+    chest: "up",
     gear: "barbell",
     bench: "high",
     work: ["torso", "upper"],
@@ -273,6 +278,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: full({ ...benchLie, el: [36, 46], ha: [34, 30] }),
   },
   fly: {
+    chest: "up",
     gear: "dumbbell",
     bench: "high",
     work: ["torso", "upper"],
@@ -281,6 +287,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: full({ ...benchLie, el: [36, 70], ha: [30, 80], el2: [34, 70], ha2: [28, 80] }),
   },
   pushup: {
+    chest: "down",
     gear: "none",
     mat: true,
     work: ["torso", "upper"],
@@ -358,6 +365,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   row: {
+    chest: "down",
     gear: "barbell",
     work: ["torso", "upper"],
     labels: ["Armarna raka", "Dra mot magen"],
@@ -381,6 +389,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: S({ el: [52, 42], ha: [55, 60] }),
   },
   kickback: {
+    chest: "down",
     gear: "dumbbell",
     work: ["upper"],
     labels: ["Överarmen still, armbågen böjd", "Sträck armen bakåt"],
@@ -412,6 +421,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   core: {
+    chest: "up",
     gear: "none",
     mat: true,
     work: ["torso"],
@@ -436,6 +446,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   plank: {
+    chest: "down",
     gear: "none",
     mat: true,
     work: ["torso"],
@@ -444,6 +455,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: full({ ...plankBody, hip: [46, 77], el: [71, 90], ha: [81, 90] }),
   },
   rollout: {
+    chest: "down",
     gear: "wheel",
     mat: true,
     work: ["torso"],
@@ -468,6 +480,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   legraise: {
+    chest: "up",
     gear: "none",
     mat: true,
     work: ["torso"],
@@ -516,6 +529,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   climber: {
+    chest: "down",
     gear: "none",
     mat: true,
     work: ["torso", "thigh"],
@@ -544,6 +558,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   bridge: {
+    chest: "up",
     gear: "none",
     mat: true,
     work: ["thigh", "torso"],
@@ -568,6 +583,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   hipthrust: {
+    chest: "up",
     gear: "barbell",
     gearAt: "hip",
     bench: "low",
@@ -639,6 +655,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   legcurl: {
+    chest: "down",
     gear: "none",
     bench: "high",
     work: ["thigh"],
@@ -663,6 +680,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   sled: {
+    chest: "down",
     gear: "none",
     sled: true,
     work: ["thigh"],
@@ -858,6 +876,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   superman: {
+    chest: "down",
     gear: "none",
     mat: true,
     work: ["torso", "thigh"],
@@ -882,6 +901,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   hyperext: {
+    chest: "down",
     gear: "none",
     hyper: true,
     work: ["torso", "thigh"],
@@ -1052,6 +1072,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   skullcrusher: {
+    chest: "up",
     gear: "barbell",
     bench: "high",
     work: ["upper"],
@@ -1068,6 +1089,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: S({ el: [53, 13], ha: [52, 0], el2: [50, 13], ha2: [49, 0] }),
   },
   pullover: {
+    chest: "up",
     gear: "dumbbell",
     bench: "high",
     work: ["torso", "upper"],
@@ -1108,6 +1130,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   birddog: {
+    chest: "down",
     gear: "none",
     mat: true,
     work: ["torso", "thigh"],
@@ -1140,6 +1163,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   deadbug: {
+    chest: "up",
     gear: "none",
     mat: true,
     work: ["torso"],
@@ -1186,6 +1210,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   kneelcrunch: {
+    chest: "down",
     gear: "cable",
     cableAt: [66, 4],
     work: ["torso"],
@@ -1233,6 +1258,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: F({ hip: [53, 58], kn: [64, 75], ft: [70, 91], kn2: [46, 75], ft2: [43, 91] }),
   },
   quadkick: {
+    chest: "down",
     gear: "none",
     mat: true,
     work: ["thigh"],
@@ -1259,6 +1285,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   revhyper: {
+    chest: "down",
     gear: "none",
     bench: "high",
     work: ["thigh", "torso"],
@@ -1283,6 +1310,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   sidelie: {
+    chest: "up",
     gear: "none",
     mat: true,
     work: ["thigh"],
@@ -1363,6 +1391,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   burpee: {
+    chest: "down",
     gear: "none",
     work: ["thigh", "torso", "upper"],
     labels: ["Stå upp", "Ner i armhävningsläge"],
@@ -1496,6 +1525,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   invrow: {
+    chest: "up",
     gear: "none",
     rings: true,
     work: ["torso", "upper"],
@@ -1527,6 +1557,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: F({ el: [66, 26], ha: [54, 28], el2: [34, 26], ha2: [46, 28] }),
   },
   nordic: {
+    chest: "down",
     gear: "none",
     mat: true,
     work: ["thigh"],
@@ -1583,6 +1614,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: S({ el: [60, 40], ha: [68, 46], kn: [53, 73], ft: [36, 62] }),
   },
   ballcurl: {
+    chest: "up",
     gear: "none",
     mat: true,
     ball: true,
@@ -1664,6 +1696,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   floorpress: {
+    chest: "up",
     gear: "dumbbell",
     mat: true,
     work: ["torso", "upper"],
@@ -1688,6 +1721,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   floorfly: {
+    chest: "up",
     gear: "dumbbell",
     mat: true,
     work: ["torso", "upper"],
@@ -1714,6 +1748,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   sealrow: {
+    chest: "down",
     gear: "dumbbell",
     bench: "high",
     work: ["torso", "upper"],
@@ -1738,6 +1773,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   spidercurl: {
+    chest: "down",
     gear: "dumbbell",
     bench: "high",
     work: ["upper", "fore"],
@@ -1762,6 +1798,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   renegade: {
+    chest: "down",
     gear: "dumbbell",
     mat: true,
     work: ["torso", "upper"],
@@ -1840,6 +1877,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   hollow: {
+    chest: "up",
     gear: "none",
     mat: true,
     work: ["torso"],
@@ -1897,6 +1935,7 @@ const SCENES: Record<Pattern, Scene> = {
     b: F({ el: [58, 42], ha: [70, 40] }),
   },
   crab: {
+    chest: "up",
     gear: "none",
     work: ["upper", "thigh"],
     labels: ["Händer och fötter i golvet", "Gå framåt, höften uppe"],
@@ -1920,6 +1959,7 @@ const SCENES: Record<Pattern, Scene> = {
     }),
   },
   getup: {
+    chest: "up",
     gear: "kettlebell",
     work: ["torso", "upper", "thigh"],
     labels: ["Ligg ner, vikten rakt upp", "Res dig med armen låst"],
@@ -2313,6 +2353,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /sving|swing/,
     "swing",
     {
+      chest: "down",
       work: ["torso", "thigh"],
       labels: ["Vikten mellan benen, rak rygg", "Höften fram, vikten till brösthöjd"],
       a: full({
@@ -2483,6 +2524,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /lutande sidolyft/,
     "inclinelateral",
     {
+      chest: "up",
       bench: "high",
       labels: ["Ligg på sidan mot lutande bänk", "Lyft armen ut i en båge"],
       a: full({ ...benchLie, el: [42, 62], ha: [52, 62] }),
@@ -2511,6 +2553,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /kroksrodd/,
     "chestrow",
     {
+      chest: "down",
       bench: "high",
       labels: ["Bröstet mot bänken, armarna raka", "Dra hantlarna mot höften"],
       a: full({
@@ -2537,6 +2580,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /pendlay/,
     "pendlay",
     {
+      chest: "down",
       labels: ["Stången vilar på golvet, ryggen vågrät", "Explosivt drag till nedre bröstet"],
       a: full({
         head: [74, 44],
@@ -2616,6 +2660,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /armhävningar med klapp/,
     "clappush",
     {
+      chest: "down",
       labels: ["Sänk bröstet mot golvet", "Explodera upp, klappa händerna"],
       a: full({
         head: [80, 78],
@@ -2736,6 +2781,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /copenhagen/,
     "copenhagen",
     {
+      chest: "down",
       bench: "low",
       mat: false,
       work: ["thigh", "torso"],
@@ -2800,6 +2846,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /sågplanka/,
     "sawplank",
     {
+      chest: "down",
       labels: ["Underarmsplanka, rak kropp", "Skjut kroppen bakåt och tillbaka"],
       a: full({ ...plankBody, el: [71, 90], ha: [81, 90] }),
       b: full({
@@ -2817,6 +2864,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /dragon flag/,
     "dragonflag",
     {
+      chest: "up",
       bench: "high",
       mat: false,
       labels: ["Rak kropp, sänk mot bänken", "Lyft hela kroppen från skuldrorna"],
@@ -2844,6 +2892,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /vindrutetorkare liggande/,
     "wiper",
     {
+      chest: "up",
       labels: ["Benen rakt upp, armarna ut", "Fäll benen åt sidan, axlarna i golvet"],
       a: full({
         head: [16, 84],
@@ -2940,6 +2989,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /slam ball/,
     "slam",
     {
+      chest: "down",
       ball: false,
       work: ["torso", "upper"],
       labels: ["Bollen högt över huvudet", "Slå ner bollen i golvet"],
@@ -2959,6 +3009,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /bear crawl/,
     "bear",
     {
+      chest: "down",
       labels: ["Knäna strax över golvet", "Kryp fram, motsatt hand och fot"],
       a: full({
         head: [78, 62],
@@ -3010,6 +3061,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /simning/,
     "swim",
     {
+      chest: "down",
       work: ["torso", "upper"],
       labels: ["Höger arm drar", "Vänster arm drar"],
       a: full({
@@ -3130,6 +3182,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /rensa och pressa/,
     "cleanpress",
     {
+      chest: "down",
       work: ["torso", "thigh", "upper"],
       labels: ["Stången vid smalbenen", "Vänd upp till axlarna och pressa"],
       a: full({
@@ -3150,6 +3203,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /kettlebell clean/,
     "kbclean",
     {
+      chest: "down",
       work: ["torso", "thigh"],
       labels: ["Vikten mellan benen", "Dra upp till rackläge vid bröstet"],
       a: full({
@@ -3186,6 +3240,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /snatch/,
     "snatch",
     {
+      chest: "down",
       work: ["torso", "thigh", "upper"],
       labels: ["Vikten mellan fötterna", "Dra upp i en båge till rak arm"],
       a: full({
@@ -3206,6 +3261,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /devil press|man makers/,
     "devil",
     {
+      chest: "down",
       work: ["torso", "thigh", "upper"],
       labels: ["Bröstet ner, händerna på hantlarna", "Hoppa in och svinga upp över huvudet"],
       a: full({
@@ -3224,6 +3280,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /inchworm/,
     "inchworm",
     {
+      chest: "down",
       work: ["torso", "upper"],
       labels: ["Fäll fram, händerna i golvet", "Gå ut med händerna till planka"],
       a: full({
@@ -3270,6 +3327,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /boxknäböj/,
     "boxsquat",
     {
+      chest: "down",
       bench: "low",
       labels: ["Stå upp", "Sitt kort på boxen, res dig"],
       b: full({
@@ -3323,6 +3381,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /landmine rodd|t-bar/,
     "tbar",
     {
+      chest: "down",
       labels: ["Stången mellan benen, rak rygg", "Dra handtaget mot bröstet"],
       a: full({ ...bentOver, el: [60, 58], ha: [58, 72] }),
       b: full({ ...bentOver, el: [48, 46], ha: [56, 58] }),
@@ -3368,6 +3427,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /toe touches/,
     "toetouch",
     {
+      chest: "up",
       labels: ["Benen rakt upp", "Nå fingrarna mot tårna"],
       a: full({
         head: [16, 84],
@@ -3422,6 +3482,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /fladderspark|saxspark/,
     "flutter",
     {
+      chest: "up",
       labels: ["Höger ben upp", "Vänster ben upp"],
       a: full({
         head: [16, 84],
@@ -3509,6 +3570,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /sandsäck/,
     "sandbag",
     {
+      chest: "down",
       labels: ["Säcken mellan fötterna", "Lyft upp till axeln"],
       a: full({
         head: [72, 40],
@@ -3526,6 +3588,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /ettbens marklyft/,
     "slrdl",
     {
+      chest: "down",
       labels: ["Stå på ett ben", "Fäll fram, bakre benet i linje med ryggen"],
       a: S({ el: [51, 42], ha: [53, 58], kn2: [47, 73], ft2: [46, 88] }),
       b: full({
@@ -3584,6 +3647,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
     /rumänsk|rdl|stela ben/,
     "rdl",
     {
+      chest: "down",
       labels: ["Stå rakt, stången vid låren", "Fäll höften bakåt, mjuka knän"],
       a: S({ el: [51, 42], ha: [53, 58] }),
       b: full({
@@ -4476,7 +4540,13 @@ export function ExerciseDemo({
               legSide={sc.a.kn[0] >= sc.a.hip[0] ? 1 : -1}
             />
           ) : (
-            <HumanBody a={a} face={facingOf(sc.a, sc.b)} regions={regions} t={t} grip={grip} />
+            <HumanBody
+              a={a}
+              face={faceOf(sc.a, sc.b, sc.chest, sc.mid)}
+              regions={regions}
+              t={t}
+              grip={grip}
+            />
           )
         ) : (
           <>
