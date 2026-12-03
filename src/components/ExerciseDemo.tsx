@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import type { ExercisePreset } from "@/lib/exercises";
-import { interpolatePose } from "@/lib/poseMotion";
+import { poseAt } from "@/lib/poseMotion";
 import { HumanBody } from "@/components/HumanFigure";
 import { FrontBody } from "@/components/FrontFigure";
 import type { Grip } from "@/components/figureKit";
-import { faceOf, viewOf, type Chest } from "@/lib/figurePose";
+import { faceOf, farJoint, viewOf, type Chest } from "@/lib/figurePose";
 import { regionsFor } from "@/lib/muscleRegions";
 
 type P = [number, number];
@@ -109,10 +109,11 @@ export type Pattern =
 type Gear = "barbell" | "dumbbell" | "wheel" | "kettlebell" | "cable" | "band" | "none";
 type Seg = "torso" | "thigh" | "shin" | "upper" | "fore";
 
+/** The far arm and leg drawn 3 units behind the near ones, bending the same way (see farJoint). */
 const full = (p: Base): Pose => ({
-  kn2: [p.kn[0] - 3, p.kn[1]],
+  kn2: farJoint(p.hip, p.kn, p.ft),
   ft2: [p.ft[0] - 3, p.ft[1]],
-  el2: [p.el[0] - 3, p.el[1]],
+  el2: farJoint(p.sh, p.el, p.ha),
   ha2: [p.ha[0] - 3, p.ha[1]],
   ...p,
 });
@@ -1294,7 +1295,7 @@ const SCENES: Record<Pattern, Scene> = {
       head: [18, 56],
       sh: [27, 59],
       hip: [62, 60],
-      kn: [70, 76],
+      kn: [65.5, 75.5],
       ft: [72, 91],
       el: [18, 66],
       ha: [14, 76],
@@ -2560,7 +2561,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [76, 52],
         sh: [68, 57],
         hip: [40, 60],
-        kn: [26, 74],
+        kn: [32, 76],
         ft: [20, 91],
         el: [68, 70],
         ha: [68, 84],
@@ -2569,7 +2570,7 @@ export const VARIANTS: [RegExp, string, Partial<Scene>][] = [
         head: [76, 52],
         sh: [68, 57],
         hip: [40, 60],
-        kn: [26, 74],
+        kn: [32, 76],
         ft: [20, 91],
         el: [54, 52],
         ha: [60, 62],
@@ -4057,14 +4058,7 @@ export function ExerciseDemo({
   };
   const { sc, su, pat, base, n, cue, uniArm, uniLeg } = sceneFor(ex);
   // Joints turn around their parents and keep their length, like a skeleton.
-  const linear = sc.depth;
-  const a = (
-    sc.mid
-      ? t < 0.5
-        ? interpolatePose(sc.a, sc.mid, t * 2, sc.turn, linear)
-        : interpolatePose(sc.mid, sc.b, (t - 0.5) * 2, sc.turn, linear)
-      : interpolatePose(sc.a, sc.b, t, sc.turn, linear)
-  ) as Pose;
+  const a = poseAt(sc, t) as Pose;
   const other = sc.b;
   const gearAt = sc.gearAt ?? "ha";
   const benchY = sc.bench === "low" ? 70 : sc.bench === "seat" ? 62 : 63;

@@ -139,3 +139,21 @@ export function twoBone(root: Point, target: Point, l1: number, l2: number, side
   const a = base + side * ang;
   return [root[0] + Math.cos(a) * l1, root[1] + Math.sin(a) * l1];
 }
+
+/** The two end poses of a movement, an optional pose halfway, and the hints for `interpolatePose`. */
+export type SceneMotion<K extends string> = {
+  a: Record<K, Point>;
+  b: Record<K, Point>;
+  mid?: Record<K, Point> | undefined;
+  turn?: Partial<Record<K, 1 | -1>> | undefined;
+  depth?: readonly K[] | undefined;
+};
+
+/** The pose at t (0 = a, 1 = b), through the halfway pose at t = 0.5 when there is one. */
+export function poseAt<K extends string>(sc: SceneMotion<K>, t: number): Record<K, Point> {
+  const { a, b, mid, turn, depth } = sc;
+  if (!mid) return interpolatePose(a, b, t, turn, depth);
+  return t < 0.5
+    ? interpolatePose(a, mid, t * 2, turn, depth)
+    : interpolatePose(mid, b, (t - 0.5) * 2, turn, depth);
+}

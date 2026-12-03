@@ -75,3 +75,18 @@ export function faceOf(a: Pose, b: Pose, chest?: Chest, mid?: Pose): 1 | -1 {
   const up = chest === "up";
   return right === up ? -1 : 1;
 }
+
+/**
+ * Where the far elbow or knee goes when the far hand or foot is drawn `shift` units left of the
+ * near one and the root (shoulder, hip) is shared. Moving the joint by the same share of the shift
+ * as its place along the limb keeps it on the same side of the limb's line, so the far limb bends
+ * the way the near one does. Moving the whole joint by `shift` (as the poses used to) can put a
+ * nearly straight far knee behind its line, and the movement then bends it backwards.
+ */
+export function farJoint(root: P, joint: P, end: P, shift = 3): P {
+  const v = sub(end, root);
+  const w = sub(joint, root);
+  const L2 = v[0] * v[0] + v[1] * v[1];
+  const s = L2 > 0 ? Math.min(1, Math.max(0, (w[0] * v[0] + w[1] * v[1]) / L2)) : 0;
+  return [joint[0] - shift * s, joint[1]];
+}

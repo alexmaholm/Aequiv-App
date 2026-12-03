@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { interpolatePose, type Point } from "@/lib/poseMotion";
+import { interpolatePose, poseAt, type Point } from "@/lib/poseMotion";
 
 const dist = (p: Point, q: Point) => Math.hypot(q[0] - p[0], q[1] - p[1]);
 
@@ -56,5 +56,21 @@ describe("rörelse mellan två ställningar", () => {
       expect(p.ha[0]).toBeCloseTo(70, 1);
       expect(p.ha[1]).toBeCloseTo(91, 1);
     }
+  });
+});
+
+describe("läget vid en tidpunkt", () => {
+  const a = { hip: [50, 55] as Point, sh: [50, 27] as Point };
+  const mid = { hip: [45, 60] as Point, sh: [55, 33] as Point };
+  const b = { hip: [40, 66] as Point, sh: [60, 40] as Point };
+  it("går från a via mellanläget till b", () => {
+    expect(poseAt({ a, b, mid }, 0)).toEqual(a);
+    expect(poseAt({ a, b, mid }, 0.5)).toEqual(mid);
+    expect(poseAt({ a, b, mid }, 1)).toEqual(b);
+    expect(poseAt({ a, b, mid }, 0.25)).toEqual(interpolatePose(a, mid, 0.5));
+    expect(poseAt({ a, b, mid }, 0.75)).toEqual(interpolatePose(mid, b, 0.5));
+  });
+  it("utan mellanläge går den rakt från a till b", () => {
+    expect(poseAt({ a, b }, 0.3)).toEqual(interpolatePose(a, b, 0.3));
   });
 });
