@@ -18,7 +18,6 @@
   --sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
   --bg: oklch(0.11 0.003 260);
   --surface: oklch(0.155 0.004 260);
-  --body: oklch(0.23 0.006 260);
   --line: oklch(1 0 0 / 0.1);
   --text: oklch(0.95 0.005 260);
   --muted: oklch(0.68 0.01 260);
@@ -95,7 +94,39 @@ header.site {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 0;
+  padding: 12px 0;
+}
+
+/* The header stays with the reader, so the one action is always a tap away. */
+header.site {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+header.site::before {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  border-bottom: 1px solid var(--line);
+  background: oklch(0.11 0.003 260 / 0.78);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  content: "";
+}
+
+nav.site a.pill {
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transition: background-color 150ms;
+}
+
+nav.site a.pill:hover {
+  background: oklch(0.94 0.17 120);
+  color: var(--accent-ink);
 }
 
 header.site .brand {
@@ -259,15 +290,15 @@ h1 {
   max-height: min(62vh, 560px);
 }
 
-.torso {
-  fill: var(--body);
+/* The same clay as the app's muscle map (MAP_SKIN in BodyFigure.tsx). */
+.week {
+  --skin: color-mix(in oklab, var(--text) 34%, var(--surface));
+  --hair: color-mix(in oklab, var(--text) 24%, var(--surface));
 }
 
 .m {
   fill: var(--accent);
-  stroke: var(--body);
-  stroke-width: 1;
-  stroke-linejoin: round;
+  opacity: 0.9;
   transition: fill 600ms var(--ease);
 }
 
@@ -478,10 +509,14 @@ section.product {
 .screens img {
   width: 100%;
   height: auto;
-  margin-bottom: 18px;
-  border: 1px solid var(--line);
-  border-radius: clamp(20px, 2.4vw, 34px);
+  margin-bottom: 22px;
+  border: clamp(4px, 0.5vw, 7px) solid oklch(0.2 0.005 260);
+  border-radius: clamp(24px, 2.8vw, 40px);
+  outline: 1px solid oklch(1 0 0 / 0.12);
   background: var(--surface);
+  box-shadow:
+    0 2px 4px oklch(0 0 0 / 0.4),
+    0 28px 56px -24px oklch(0 0 0 / 0.9);
 }
 
 .screens h3,
@@ -537,6 +572,14 @@ section.product {
 }
 
 /* Privacy: one statement, three facts under it. */
+section.block.privacy {
+  margin: 24px 0;
+  padding: clamp(40px, 6vw, 72px) clamp(24px, 5vw, 64px);
+  border: 1px solid var(--line);
+  border-radius: clamp(24px, 3vw, 36px);
+  background: var(--surface);
+}
+
 section.block.privacy h2 {
   max-width: 14ch;
   font-size: clamp(36px, 5.4vw, 64px);
@@ -565,7 +608,29 @@ section.block.privacy h2 {
 
 /* The page ends where it began: one action. */
 section.block.closing {
-  padding: 96px 0;
+  margin: 0 0 56px;
+  padding: clamp(48px, 7vw, 88px) clamp(24px, 5vw, 64px);
+  border: 0;
+  border-radius: clamp(24px, 3vw, 36px);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.closing .button {
+  background: var(--accent-ink);
+  color: var(--accent);
+}
+
+.closing .button:hover {
+  background: oklch(0.24 0.01 260);
+}
+
+.closing .soon {
+  color: oklch(0.32 0.04 120);
+}
+
+.closing :focus-visible {
+  outline-color: var(--accent-ink);
 }
 
 section.block.closing h2 {
@@ -614,6 +679,12 @@ article.legal a {
   }
 }
 
+@media (max-width: 479px) {
+  nav.site .wide {
+    display: none;
+  }
+}
+
 /* Phones: the figure is on the first screen, so the moment plays where it can be seen. */
 @media (max-width: 899px) {
   .hero {
@@ -634,8 +705,8 @@ article.legal a {
   }
 
   .week {
-    order: 1;
-    margin-bottom: 40px;
+    order: 2;
+    margin-top: 48px;
   }
 
   .body {
@@ -643,7 +714,11 @@ article.legal a {
   }
 
   .hero .cta {
-    order: 2;
+    order: 1;
+  }
+
+  nav.site {
+    gap: 16px;
   }
 
   .screens {
@@ -689,10 +764,9 @@ article.legal a {
   }
 
   .closing {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    justify-content: space-between;
     gap: 32px;
   }
 
@@ -711,20 +785,19 @@ article.legal a {
   }
 }
 
-/* The disclaimer stays readable without being the loudest thing on the page. */
-section.block.fine {
-  padding: 32px 0;
+/* The disclaimer stays readable without being the last word on the page. */
+footer.site .fine {
+  flex-basis: 100%;
+  /* A full row of its own, with a readable measure. */
+  padding-right: max(0px, calc(100% - 72ch));
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.55;
 }
 
-section.block.fine h2 {
-  margin-bottom: 8px;
-  font-size: 17px;
-  line-height: 1.4;
-  letter-spacing: 0;
-}
-
-.fine .hint {
-  margin: 0;
+footer.site .fine strong {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* Moving between pages keeps the header still and crossfades the rest. */

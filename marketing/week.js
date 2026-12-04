@@ -39,7 +39,7 @@
     ticks.forEach((t, i) => t.classList.toggle("on", i === day));
     for (const m of Object.keys(NAMES)) {
       const t = tone(m, day);
-      root.querySelector(`.m[data-m="${m}"]`).dataset.tone = t;
+      for (const el of root.querySelectorAll(`.m[data-m="${m}"]`)) el.dataset.tone = t;
       const li = root.querySelector(`li[data-s="${m}"]`);
       li.dataset.tone = t;
       li.querySelector("span").textContent = LABELS[t];
