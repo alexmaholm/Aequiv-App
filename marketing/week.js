@@ -18,10 +18,17 @@
   const dayEl = root.querySelector(".day");
   const whatEl = root.querySelector("[data-what]");
   const ticks = [...root.querySelectorAll(".ticks span")];
+  const replay = root.querySelector(".replay");
 
+  // The button says what the week is doing: playing, or ready to play again.
+  const playing = (on) => {
+    replay.textContent = on ? "Spelar upp veckan …" : "Spela upp veckan";
+  };
+
+  // The example week repeats, so Monday looks back on last weekend like any other day.
   const tone = (muscle, day) => {
     for (let ago = 0; ago < 2; ago++) {
-      if (day - ago >= 0 && PLAN[day - ago].includes(muscle)) return ago === 0 ? "vila" : "snart";
+      if (PLAN[(day - ago + 7) % 7].includes(muscle)) return ago === 0 ? "vila" : "snart";
     }
     return "redo";
   };
@@ -35,7 +42,7 @@
     const trained = PLAN[day].map((m) => NAMES[m]);
     const what = trained.length ? trained.join(" och ").toLowerCase() : "";
     dayEl.textContent = DAYS[day];
-    whatEl.textContent = what ? `Pass: ${what}` : "Vila";
+    whatEl.textContent = what ? `Dagens pass: ${what}` : "Vilodag";
     ticks.forEach((t, i) => t.classList.toggle("on", i === day));
     for (const m of Object.keys(NAMES)) {
       const t = tone(m, day);
@@ -70,11 +77,13 @@
     }
     timer = 0;
     frame = 0;
+    playing(false);
   };
 
   // One continuous sweep through the week: slow out of Monday, slow into Sunday.
   const play = () => {
     timer = 0;
+    playing(true);
     range.step = "any";
     let start;
     let shown = 0;
@@ -91,6 +100,7 @@
       if (!frame) {
         range.step = "1";
         show(6);
+        playing(false);
       }
     };
     frame = requestAnimationFrame(step);
@@ -118,7 +128,15 @@
   }
 
   root.querySelector(".scrub").hidden = false;
-  if (played || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // With reduced motion the week never plays; the slider is the way through it.
+  replay.hidden = still;
+  replay.addEventListener("click", () => {
+    stop();
+    show(0);
+    play();
+  });
+  if (played || still) {
     show(6);
     return;
   }

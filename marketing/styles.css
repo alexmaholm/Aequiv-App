@@ -460,9 +460,65 @@ h1 {
 }
 
 .week figcaption {
+  display: grid;
+  gap: 10px;
   margin-top: 12px;
   color: var(--muted);
   font-size: 16px;
+}
+
+.week figcaption p {
+  margin: 0;
+}
+
+/* The rule in words, so the colours never have to be guessed. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.legend [data-tone="snart"] {
+  background: var(--amber);
+}
+
+.legend [data-tone="vila"] {
+  background: var(--coral);
+}
+
+.replay {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.replay:hover {
+  color: var(--accent);
 }
 
 /* Sections */
@@ -473,11 +529,39 @@ section.block {
 
 section.block h2,
 section.product h2 {
+  max-width: 16ch;
   margin: 0 0 40px;
-  font-size: clamp(28px, 3.4vw, 40px);
+  font-size: clamp(34px, 4.8vw, 56px);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+}
+
+section.block .intro {
+  max-width: 52ch;
+  margin: -24px 0 40px;
+  color: var(--muted);
+}
+
+/* What PRO covers, marked where it is shown. */
+.pro {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid oklch(0.9 0.17 120 / 0.5);
+  border-radius: 6px;
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  vertical-align: 0.2em;
+}
+
+a.pro:hover {
+  background: oklch(0.9 0.17 120 / 0.14);
 }
 
 /* The product: four real screens, each with the job it does. */
@@ -501,11 +585,6 @@ section.product {
   gap: 6px;
 }
 
-/* A quiet stagger, so the row reads as phones held at different heights and not as a grid. */
-.screens li:nth-child(even) {
-  margin-top: 56px;
-}
-
 .screens img {
   width: 100%;
   height: auto;
@@ -520,7 +599,6 @@ section.product {
 }
 
 .screens h3,
-.steps h3,
 .facts h3 {
   margin: 0;
   font-size: 20px;
@@ -530,7 +608,6 @@ section.product {
 }
 
 .screens p,
-.steps p,
 .facts p {
   max-width: 40ch;
   margin: 0;
@@ -541,34 +618,197 @@ section.product {
   outline-offset: 8px;
 }
 
-/* How it works: a real sequence, so the numbers carry information. */
-.steps {
+/* Voice and coach: two moments from the app, drawn in its own components. */
+.duo {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(24px, 4vw, 56px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
+  grid-template-rows: auto auto auto;
+  gap: clamp(16px, 2.4vw, 32px);
 }
 
-.steps li {
+/* Demo, title and text share rows across the three panes, so every title sits on one line. */
+.pane {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 6px;
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: clamp(20px, 2.4vw, 28px);
+  background: var(--surface);
+}
+
+.pane h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.pane > p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.demo {
   display: grid;
   align-content: start;
-  gap: 6px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  counter-increment: step;
+  gap: 12px;
+  min-height: 168px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
 }
 
-.steps li::before {
-  margin-bottom: 10px;
-  color: var(--muted);
+.demo svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.voice .said {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
   font-family: var(--display);
-  font-size: 15px;
+  font-size: clamp(20px, 1.9vw, 24px);
   font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.photo .said svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+.photo .said {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.macros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 10px 8px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.macros span {
+  display: grid;
+  gap: 2px;
+}
+
+.macros b {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  content: counter(step);
+}
+
+.voice .said svg {
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+.voice .logged {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.voice .logged span {
+  color: var(--muted);
+}
+
+.voice .logged b {
+  flex: 1;
+  font-weight: 600;
+}
+
+.voice .logged svg {
+  color: var(--accent);
+}
+
+/* Questions drawn as sent messages, so they read as a conversation and not as buttons. */
+.chips {
+  justify-items: end;
+  gap: 8px;
+}
+
+.chips li.reply {
+  justify-self: start;
+  border-radius: 18px 18px 18px 6px;
+  background: oklch(0.9 0.17 120 / 0.12);
+}
+
+.chips li {
+  max-width: 92%;
+  padding: 10px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--bg);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* The whole offer in one place, at the moment of deciding. */
+.offer {
+  display: grid;
+  gap: 10px;
+  max-width: 56ch;
+  margin: 0 0 32px;
+  padding-top: 20px;
+  border-top: 1px solid oklch(0.16 0.01 260 / 0.2);
+}
+
+.offer div {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr);
+  gap: 16px;
+}
+
+.offer dt {
+  font-weight: 600;
+}
+
+.offer dd {
+  margin: 0;
+  color: oklch(0.32 0.04 120);
+}
+
+/* Under the closing line: how fast it is to start. */
+.closing .quick {
+  max-width: 40ch;
+  margin: 20px 0 32px;
+  color: oklch(0.32 0.04 120);
+  font-size: 18px;
+}
+
+.dots {
+  display: none;
 }
 
 /* Privacy: one statement, three facts under it. */
@@ -582,9 +822,6 @@ section.block.privacy {
 
 section.block.privacy h2 {
   max-width: 14ch;
-  font-size: clamp(36px, 5.4vw, 64px);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
 }
 
 .facts {
@@ -634,10 +871,7 @@ section.block.closing {
 }
 
 section.block.closing h2 {
-  max-width: 16ch;
-  font-size: clamp(36px, 5.4vw, 64px);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  margin: 0;
 }
 
 /* Legal pages */
@@ -737,13 +971,84 @@ article.legal a {
     scroll-snap-align: start;
   }
 
-  .screens li:nth-child(even) {
-    margin-top: 0;
+  .dots:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 24px;
   }
 
-  .steps,
+  .dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 3px;
+    background: oklch(1 0 0 / 0.25);
+    transition:
+      width 250ms var(--ease),
+      background-color 250ms;
+  }
+
+  .dots i.on {
+    width: 20px;
+    background: var(--text);
+  }
+
+  .duo,
   .facts {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .offer div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .legend {
+    flex-direction: column;
+  }
+
+  .duo {
+    grid-template-rows: none;
+  }
+
+  .pane {
+    grid-row: auto;
+    grid-template-rows: auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .screens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px clamp(32px, 4vw, 56px);
+  }
+
+  .screens img {
+    max-width: 320px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .screens li {
+    grid-template-columns: minmax(0, 280px) minmax(0, 15em);
+    justify-content: center;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 32px;
+  }
+
+  .screens img {
+    grid-row: 1 / -1;
+    margin: 0;
+  }
+
+  .screens h3 {
+    grid-row: 2;
+    font-size: 22px;
+  }
+
+  .screens p {
+    grid-row: 3;
+    font-size: 17px;
   }
 }
 
@@ -752,7 +1057,7 @@ article.legal a {
     gap: 64px;
     align-items: center;
     min-height: min(780px, calc(100vh - 84px));
-    padding: 24px 0 64px;
+    padding: 48px 0 64px;
   }
 
   .hero {
@@ -765,18 +1070,16 @@ article.legal a {
 
   .closing {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
     align-items: end;
     gap: 32px;
   }
 
-  section.block.closing h2 {
-    margin: 0;
+  .closing .offer {
+    margin-bottom: 0;
   }
 
-  .closing .cta {
-    justify-items: end;
-  }
+
 }
 
 @media (min-width: 900px) and (max-width: 1080px) {
@@ -789,7 +1092,7 @@ article.legal a {
 footer.site .fine {
   flex-basis: 100%;
   /* A full row of its own, with a readable measure. */
-  padding-right: max(0px, calc(100% - 72ch));
+  padding-right: max(0px, calc(100% - 56ch));
   margin-top: 16px;
   font-size: 14px;
   line-height: 1.55;
