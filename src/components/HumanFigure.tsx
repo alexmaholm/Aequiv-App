@@ -5,7 +5,6 @@ import {
   defsAlong,
   f2,
   figureFilters,
-  footPoints,
   hand,
   HAIR,
   LIGHT,
@@ -16,6 +15,8 @@ import {
   renderHandDetails,
   renderMass,
   renderMuscle,
+  renderShoe,
+  shoe,
   SKIN,
   SKIN_FAR,
   smooth,
@@ -223,6 +224,8 @@ export function HumanBody({
   const nearThigh: Profile = THIGH.map(([u, f, b], i) => [i === 0 ? u * (1 - flex) : u, f, b]);
   const thighOpts: PartOpts = { startRound: 0.7 * (1 - 0.5 * flex) };
 
+  const nearShoe = shoe(a.kn, a.ft, face, floor, pointedFeet);
+  const farShoe = shoe(a.kn2, a.ft2, face, floor, pointedFeet);
   const nearHand = hand(a.el, a.ha, face, grip, floor);
   const farHand = hand(a.el2, a.ha2, face, grip, floor);
   const end = (q: P, r: number) => ({ lit: add(q, mul(LIGHT, r)), dark: add(q, mul(LIGHT, -r)) });
@@ -235,7 +238,7 @@ export function HumanBody({
   const leg: Piece[] = [
     piece(a.hip, a.kn, face, nearThigh, thighOpts),
     piece(a.kn, a.ft, face, SHIN),
-    { d: smooth(footPoints(a.kn, a.ft, face, floor, pointedFeet)), ...end(a.ft, 3) },
+    { d: nearShoe.d, ...end(a.ft, 3) },
   ];
   const arm: Piece[] = [
     piece(a.sh, a.el, face, UPPER),
@@ -245,7 +248,7 @@ export function HumanBody({
   const farLeg: Piece[] = [
     piece(a.hip, a.kn2, face, THIGH),
     piece(a.kn2, a.ft2, face, SHIN),
-    { d: smooth(footPoints(a.kn2, a.ft2, face, floor, pointedFeet)), ...end(a.ft2, 3) },
+    { d: farShoe.d, ...end(a.ft2, 3) },
   ];
   const farArm: Piece[] = [
     piece(a.sh, a.el2, face, UPPER),
@@ -303,6 +306,7 @@ export function HumanBody({
       {muscle("farQuads", "quads", a.hip, a.kn2, QUADS, THIGH, true)}
       {muscle("farHams", "hamstrings", a.hip, a.kn2, HAMSTRINGS, THIGH, true)}
       {muscle("farCalf", "calves", a.kn2, a.ft2, CALF, SHIN, true)}
+      {renderShoe(farShoe, `${uid}farLeg`)}
       {renderMass(uid, "farArm", farArm, { fill: SKIN_FAR })}
       {renderHandDetails(farHand, true)}
       {muscle("farTriceps", "triceps", a.sh, a.el2, TRICEPS, UPPER, true)}
@@ -363,6 +367,7 @@ export function HumanBody({
       {muscle("quads", "quads", a.hip, a.kn, QUADS, nearThigh, false, thighOpts)}
       {muscle("hams", "hamstrings", a.hip, a.kn, HAMSTRINGS, nearThigh, false, thighOpts)}
       {muscle("calf", "calves", a.kn, a.ft, CALF, SHIN)}
+      {renderShoe(nearShoe, `${uid}leg`)}
 
       {renderMass(uid, "arm", arm, {
         shadowOn: "core",

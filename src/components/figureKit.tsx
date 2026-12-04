@@ -3,7 +3,7 @@
  * Shared drawing kit for the exercise figures (side view and front view): geometry along a bone,
  * the light, the clay colours, hands, and how a body mass and a glowing muscle are drawn.
  */
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { Region } from "@/lib/muscleRegions";
 
 export type P = [number, number];
@@ -60,34 +60,71 @@ export function smoothOpen(pts: P[]): string {
   return d;
 }
 
-/** The foot's outline from the heel to the toe: x along the foot, y up from the sole. */
-const FOOT: P[] = [
-  [-2.9, 0.5],
-  [-2.6, -1.8],
-  [-0.6, -2.4],
-  [2.6, -1.9],
-  [6.0, -1.1],
-  [8.2, -0.6],
-  [8.6, 0.7],
-  [6.4, 1.5],
-  [3.4, 1.0],
-  [0.4, 1.6],
+/**
+ * A trainer around the foot, from the heel up round the toe and back over the laces to the ankle:
+ * x along the foot from the ankle, y up (negative towards the sole). The sole is flat from heel to
+ * ball, so a standing shoe rests on the floor along its length.
+ */
+const SHOE: P[] = [
+  [-3.0, 1.2],
+  [-3.45, -0.6],
+  [-3.2, -2.1],
+  [-1.6, -2.4],
+  [2.4, -2.4],
+  [6.4, -2.35],
+  [8.9, -1.9],
+  [9.5, -0.8],
+  [8.9, 0.3],
+  [6.8, 1.0],
+  [4.0, 1.35],
+  [1.6, 1.6],
+  [0.0, 1.6],
+  [-1.6, 1.5],
 ];
+/** The sole: the shoe's bottom edge and a line a sole's thickness above it. */
+const SHOE_SOLE: P[] = [
+  [-3.3, -1.2],
+  [-3.2, -2.1],
+  [-1.6, -2.4],
+  [2.4, -2.4],
+  [6.4, -2.35],
+  [8.9, -1.9],
+  [9.4, -1.0],
+  [8.4, -1.1],
+  [6.2, -1.4],
+  [2.4, -1.45],
+  [-1.4, -1.4],
+];
+/** The opening round the ankle, and the laces down the instep. */
+const SHOE_LINES: P[][] = [
+  [
+    [-2.8, 0.8],
+    [-1.5, 1.15],
+    [0.0, 1.25],
+  ],
+  [
+    [1.4, 1.2],
+    [3.0, 1.05],
+    [4.6, 0.9],
+  ],
+];
+// The top of the foot stays as low as the bare foot's, so a kneeling figure's shoe (its top on
+// the floor) rests on the floor and does not go through it.
 
-/** How far the sole lies below the ankle: a standing foot's sole is this far under the floor line. */
-const SOLE = -Math.min(...FOOT.map(([, y]) => y));
+/** How far the sole lies below the ankle: a standing shoe's sole is this far under the floor line. */
+export const SOLE = -Math.min(...SHOE.map(([, y]) => y));
 const turn = ([x, y]: P, r: number): P => [
   x * Math.cos(r) - y * Math.sin(r),
   x * Math.sin(r) + y * Math.cos(r),
 ];
 
 /**
- * The outline of a foot at the ankle `ft`: flat when the ankle is near the floor, otherwise
+ * Where a shoe's points lie for an ankle `ft`: flat when the ankle is near the floor, otherwise
  * pointing along the front of the shin, or stretched out in line with the shin when `pointed`
- * (lying on the stomach). A foot never goes through the floor: where it would, the ankle turns
+ * (lying on the stomach). A shoe never goes through the floor: where it would, the ankle turns
  * until the toes rest on it.
  */
-export function footPoints(kn: P, ft: P, face: number, floor: number, pointed = false): P[] {
+function footFrame(kn: P, ft: P, face: number, floor: number, pointed: boolean) {
   const dx = ft[0] - kn[0];
   const dy = ft[1] - kn[1];
   const L = Math.hypot(dx, dy) || 1;
@@ -96,14 +133,14 @@ export function footPoints(kn: P, ft: P, face: number, floor: number, pointed = 
   const front: P = [face * (dy / L), -face * (dx / L)];
   let along: P = grounded ? [face, 0] : pointed ? [dx / L, dy / L] : front;
   let up: P = grounded ? [0, -1] : pointed ? front : [-dx / L, -dy / L];
-  const outline = (al: P, u: P) => FOOT.map(([x, y]) => add(ft, add(mul(al, x), mul(u, y))));
+  const outline = (al: P, u: P) => SHOE.map(([x, y]) => add(ft, add(mul(al, x), mul(u, y))));
   const lowest = (pts: P[]) => Math.max(...pts.map((q) => q[1]));
-  // A standing foot's sole is exactly at the limit; only a foot below it turns.
+  // A standing shoe's sole is exactly at the limit; only a shoe below it turns.
   const limit = floor + SOLE + 1e-6;
   let pts = outline(along, up);
   if (lowest(pts) > limit) {
     // Turn the shortest way towards lying flat, with the toes on the side they already point to
-    // (away from the knee when they point straight up or down), until the foot rests on the floor.
+    // (away from the knee when they point straight up or down), until the shoe rests on the floor.
     const forward = Math.abs(along[0]) > 0.1 ? along[0] > 0 : dx >= 0;
     let d = (forward ? 0 : Math.PI) - Math.atan2(along[1], along[0]);
     while (d <= -Math.PI) d += 2 * Math.PI;
@@ -115,7 +152,39 @@ export function footPoints(kn: P, ft: P, face: number, floor: number, pointed = 
       pts = outline(along, up);
     }
   }
-  return pts;
+  return ([x, y]: P): P => add(ft, add(mul(along, x), mul(up, y)));
+}
+
+/** The outline of the shoe at the ankle `ft` (see footFrame). */
+export function footPoints(kn: P, ft: P, face: number, floor: number, pointed = false): P[] {
+  return SHOE.map(footFrame(kn, ft, face, floor, pointed));
+}
+
+/** A shoe as drawn: its outline, its sole, and the lines of its opening and laces. */
+export function shoe(kn: P, ft: P, face: number, floor: number, pointed = false) {
+  const pt = footFrame(kn, ft, face, floor, pointed);
+  return {
+    d: smooth(SHOE.map(pt)),
+    sole: smooth(SHOE_SOLE.map(pt)),
+    lines: SHOE_LINES.map((l) => smoothOpen(l.map(pt))).join(" "),
+  };
+}
+
+/** Darker clay than the skin, with a dark sole, and the lines of its opening and laces. */
+export function renderShoe(s: { d: string; sole: string; lines: string }, clip: string): ReactNode {
+  return (
+    <g clipPath={`url(#${clip})`}>
+      <path d={s.d} fill="#000" opacity={0.24} />
+      <path d={s.sole} data-sole="" fill="#000" opacity={0.42} />
+      <path
+        d={s.lines}
+        fill="none"
+        stroke="rgba(0,0,0,0.3)"
+        strokeWidth={0.35}
+        strokeLinecap="round"
+      />
+    </g>
+  );
 }
 
 export type Frame = { at: (u: number) => P; d: P; n: P; L: number };
@@ -217,6 +286,9 @@ export const taper = (prof: Profile): Profile =>
 
 export type HandShape = { d: string; thumb: string; lines: [P, P][] };
 
+/** How far back along the forearm a fist's wrist lies from the handle it grips. */
+export const WRIST = 1.8;
+
 /** Hand: a fist around a bar, flat on the floor, or relaxed. Fingers and thumb read as a hand. */
 export function hand(el: P, ha: P, face: number, grip: Grip, floor: number): HandShape {
   let pt: (q: P) => P;
@@ -255,7 +327,8 @@ export function hand(el: P, ha: P, face: number, grip: Grip, floor: number): Han
     ];
   } else {
     const { at, d, n } = frame(el, ha, face);
-    const base = at(1);
+    // A fist closes round the handle at the hand joint: its wrist lies a little back along the arm.
+    const base = grip === "fist" ? add(at(1), mul(d, -WRIST)) : at(1);
     pt = ([x, y]) => add(base, add(mul(d, x), mul(n, y)));
     if (grip === "fist") {
       outline = [
@@ -522,6 +595,55 @@ export function renderMuscle(
           strokeLinecap="round"
         />
       )}
+    </g>
+  );
+}
+
+/**
+ * The near hand once more, drawn over what it holds: the fist closes round the handle, the handle
+ * passing behind its fingers. Same outline, light and fingers as the hand in the figure.
+ */
+export function GripHand({
+  el,
+  ha,
+  face,
+  grip,
+  floor = 91,
+  fill = SKIN,
+}: {
+  el: P;
+  ha: P;
+  face: number;
+  grip: Grip;
+  floor?: number;
+  fill?: string;
+}) {
+  const uid = useId().replace(/:/g, "");
+  const h = hand(el, ha, face, grip, floor);
+  const [lit, dark] = [add(ha, mul(LIGHT, 3)), add(ha, mul(LIGHT, -3))];
+  return (
+    <g data-grip="">
+      <defs>
+        <linearGradient
+          id={`${uid}grip`}
+          gradientUnits="userSpaceOnUse"
+          x1={lit[0]}
+          y1={lit[1]}
+          x2={dark[0]}
+          y2={dark[1]}
+        >
+          {SHADE_STOPS}
+        </linearGradient>
+      </defs>
+      <path
+        d={h.d}
+        fill={fill}
+        stroke="rgba(0,0,0,0.32)"
+        strokeWidth={0.9}
+        strokeLinejoin="round"
+      />
+      <path d={h.d} fill={`url(#${uid}grip)`} />
+      {renderHandDetails(h, false, fill)}
     </g>
   );
 }

@@ -4,7 +4,7 @@ import type { ExercisePreset } from "@/lib/exercises";
 import { poseAt } from "@/lib/poseMotion";
 import { HumanBody } from "@/components/HumanFigure";
 import { FrontBody } from "@/components/FrontFigure";
-import type { Grip } from "@/components/figureKit";
+import { GripHand, type Grip } from "@/components/figureKit";
 import { faceOf, farJoint, viewOf, type Chest } from "@/lib/figurePose";
 import { regionsFor } from "@/lib/muscleRegions";
 
@@ -6118,6 +6118,7 @@ export function ExerciseDemo({
           at(
             gearAt,
             <g
+              data-gear="dumbbell"
               className={body === "human" ? undefined : "fill-foreground"}
               fill={body === "human" ? IRON : undefined}
               stroke={body === "human" ? IRON_EDGE : undefined}
@@ -6149,6 +6150,19 @@ export function ExerciseDemo({
                 stroke={isHuman ? IRON_EDGE : undefined}
               />
             </g>,
+          )}
+        {/* The fist closes round a dumbbell's or kettlebell's handle: drawn again over it. */}
+        {isHuman &&
+          grip === "fist" &&
+          gearAt === "ha" &&
+          /^(dumbbell|kettlebell)$/.test(sc.gear) && (
+            <GripHand
+              el={a.el}
+              ha={a.ha}
+              face={view === "front" ? (sc.a.el[0] >= sc.a.sh[0] ? 1 : -1) : face}
+              grip={grip}
+              floor={view === "front" ? 91 : (sc.floorAt ?? 91)}
+            />
           )}
         {sc.gear === "cable" &&
           at(

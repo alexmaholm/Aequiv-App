@@ -16,6 +16,7 @@ import {
   renderHandDetails,
   renderMass,
   renderMuscle,
+  renderShoe,
   SKIN,
   smooth,
   smoothOpen,
@@ -173,6 +174,27 @@ const BACK_DEFS: TorsoLine[] = [
   { ...g([6.6, 0.5], [4.6, 0.74], [1.6, 0.9]), both: true }, // the lats' lower edges
   { ...h([1.2, 0.5], [1.4, 0.72], [1.2, 0.92]), both: true }, // the muscles along the spine
   { ...g([0.8, 0.94], [3.4, 0.9], [6.4, 0.96]), both: true }, // the top of the glutes
+];
+
+/** A trainer from the front, x outwards and y down from the ankle; its sole and its laces. */
+const FRONT_SHOE: P[] = [
+  [-1.9, -0.7],
+  [1.9, -0.7],
+  [2.8, 1.6],
+  [2.4, 2.8],
+  [-1.7, 2.8],
+  [-2.2, 1.4],
+];
+const FRONT_SOLE: P[] = [
+  [-2.15, 1.9],
+  [2.75, 1.9],
+  [2.45, 2.8],
+  [-1.75, 2.8],
+];
+const FRONT_LACES: P[] = [
+  [-0.9, -0.1],
+  [0.1, 0.5],
+  [1.1, 1.1],
 ];
 
 /** Head from the front: x across, y up from the skull centre. */
@@ -504,23 +526,18 @@ export function FrontBody({
   const neckBase = headPt([0, -4.2]);
   const end = (q: P, r: number) => ({ lit: add(q, mul(LIGHT, r)), dark: add(q, mul(LIGHT, -r)) });
 
-  /** A foot seen from the front, turned slightly out. */
-  const foot = (ft: P, side: number): string => {
+  /** A shoe seen from the front, turned slightly out: its outline, its sole, and its laces. */
+  const foot = (ft: P, side: number) => {
     const out: P = [side, 0];
     const pt = ([x, y]: P): P => add(ft, add(mul(out, x), [0, y]));
-    return smooth(
-      (
-        [
-          [-1.6, -0.4],
-          [1.8, -0.4],
-          [2.6, 2.0],
-          [1.6, 2.8],
-          [-1.4, 2.8],
-          [-1.9, 1.2],
-        ] as P[]
-      ).map(pt),
-    );
+    return {
+      d: smooth(FRONT_SHOE.map(pt)),
+      sole: smooth(FRONT_SOLE.map(pt)),
+      lines: smoothOpen(FRONT_LACES.map(pt)),
+    };
   };
+  const shoeA = foot(a.ft, legSide);
+  const shoeB = foot(a.ft2, -legSide);
 
   const handA = hand(a.el, a.ha, armSide, grip, floor);
   const handB = hand(a.el2, a.ha2, -armSide as 1 | -1, grip, floor);
@@ -534,12 +551,12 @@ export function FrontBody({
   const legA: Piece[] = [
     piece(hipA, a.kn, legSide, THIGH),
     piece(a.kn, a.ft, legSide, SHIN),
-    { d: foot(a.ft, legSide), ...end(a.ft, 3) },
+    { d: shoeA.d, ...end(a.ft, 3) },
   ];
   const legB: Piece[] = [
     piece(hipB, a.kn2, -legSide, THIGH),
     piece(a.kn2, a.ft2, -legSide, SHIN),
-    { d: foot(a.ft2, -legSide), ...end(a.ft2, 3) },
+    { d: shoeB.d, ...end(a.ft2, 3) },
   ];
   const armA: Piece[] = [
     piece(shA, a.el, armSide, UPPER),
@@ -640,6 +657,9 @@ export function FrontBody({
           {limbMuscle("calfA", "calves", a.kn, a.ft, legSide, CALVES, SHIN)}
         </>
       )}
+
+      {renderShoe(shoeB, `${uid}legB`)}
+      {renderShoe(shoeA, `${uid}legA`)}
 
       {renderMass(uid, "core", core, { fill: skin, defs: torsoDefs })}
       <path
