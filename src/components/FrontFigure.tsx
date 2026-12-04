@@ -8,6 +8,7 @@ import {
   HAIR,
   LIGHT,
   mul,
+  muscleShape,
   norm,
   part,
   piece,
@@ -16,6 +17,7 @@ import {
   renderMuscle,
   SKIN,
   smooth,
+  smoothOpen,
   taper,
   type Grip,
   type J,
@@ -77,13 +79,40 @@ const SHIN: Profile = [
   [0.97, 1.8, 1.8],
 ];
 
-const DELTS: Profile = taper(UPPER.slice(0, 3).map(([u, f, b]) => [u, f * 0.95, b * 0.95]));
-const BICEPS: Profile = taper(UPPER.slice(2, 5).map(([u, f, b]) => [u, f * 0.7, b * 0.7]));
-const TRICEPS: Profile = taper(UPPER.slice(2, 5).map(([u, f]) => [u, f * 0.95, -f * 0.35]));
+// The deltoid caps the shoulder and narrows to where it grips the arm, on its outer side.
+const DELTS: Profile = [
+  [-0.16, 2.6, 2.5],
+  [0.02, 3.6, 3.3],
+  [0.18, 3.3, 2.4],
+  [0.32, 2.8, 0.6],
+  [0.44, 2.2, -1.0],
+  [0.52, 1.6, -1.2],
+];
+const BICEPS: Profile = [
+  [0.3, 1.2, 1.0],
+  [0.42, 2.0, 1.8],
+  [0.58, 2.2, 2.0],
+  [0.74, 1.8, 1.6],
+  [0.88, 1.0, 0.9],
+];
+// From the front, the triceps shows along the outer side of the arm.
+const TRICEPS: Profile = [
+  [0.22, 2.9, -1.4],
+  [0.4, 3.1, -0.9],
+  [0.58, 2.9, -0.9],
+  [0.74, 2.3, -1.0],
+  [0.86, 1.7, -1.1],
+];
 const FOREARMS: Profile = taper(FORE.map(([u, f, b]) => [u, f * 0.9, b * 0.9]));
 const QUADS: Profile = taper(THIGH.slice(1, 5).map(([u, f, b]) => [u, f * 0.85, b * 0.55]));
 const ADDUCTORS: Profile = taper(THIGH.slice(0, 4).map(([u, , b]) => [u, -b * 0.2, b * 0.95]));
-const CALVES: Profile = taper(SHIN.slice(0, 3).map(([u, f, b]) => [u, f * 0.85, b * 0.85]));
+const CALVES: Profile = [
+  [0.04, 2.2, 2.2],
+  [0.16, 3.0, 2.9],
+  [0.3, 3.1, 3.0],
+  [0.44, 2.6, 2.5],
+  [0.56, 1.6, 1.5],
+];
 // Seen from behind: the hamstrings, the full calf and the triceps fill the back of each limb.
 const HAMSTRINGS: Profile = taper(THIGH.slice(1, 5).map(([u, f, b]) => [u, f * 0.8, b * 0.8]));
 const CALVES_BACK: Profile = taper(SHIN.slice(0, 4).map(([u, f, b]) => [u, f * 0.95, b * 0.95]));
@@ -144,23 +173,230 @@ const EAR: P[] = [
   [4.3, -1.2],
 ];
 
-/** Torso muscles as soft ovals: [across, along (0 = shoulders, 1 = hips), rx, ry], mirrored. */
-const TORSO_MUSCLES: Partial<Record<Region, [number, number, number, number][]>> = {
-  chest: [[3.6, 0.17, 3.5, 2.6]],
-  abs: [[0, 0.58, 2.7, 5.2]],
-  obliques: [[5.4, 0.62, 1.5, 3.6]],
-  lats: [[7.2, 0.33, 1.3, 3.4]],
-  upperBack: [[3.6, -0.06, 2.8, 1.3]],
-  glutes: [[7.0, 0.98, 1.8, 2.4]],
+/**
+ * A torso muscle as its anatomy draws it, on the right side of the body: outline points
+ * [across, along] (along: 0 = shoulders, 1 = hips), drawn on both sides. A `whole` muscle crosses
+ * the middle: its points run from the top of the midline round the right side to the bottom, and
+ * the left half mirrors them. Fibre lines are drawn on both sides too.
+ */
+type TorsoShape = { pts: P[]; whole?: boolean; fibres?: P[][] };
+
+/** A block of the six-pack between two tendons, from the midline out to `x1`. */
+const absBlock = (u0: number, u1: number, x1: number): TorsoShape => {
+  const [x0, rx, ru] = [0.3, 0.55, 0.025];
+  return {
+    pts: [
+      [x0, u0 + ru],
+      [x0 + rx, u0],
+      [x1 - rx, u0],
+      [x1, u0 + ru],
+      [x1, u1 - ru],
+      [x1 - rx, u1],
+      [x0 + rx, u1],
+      [x0, u1 - ru],
+    ],
+  };
 };
-/** The same from behind: trapezius and shoulder blades, the wide lats, and the glutes. */
-const BACK_TORSO_MUSCLES: Partial<Record<Region, [number, number, number, number][]>> = {
-  upperBack: [
-    [0, 0.15, 4.4, 3.9],
-    [3.6, -0.02, 2.6, 1.3],
+
+const TORSO_MUSCLES: Partial<Record<Region, TorsoShape[]>> = {
+  // The pectorals fan out from the breastbone to the arm.
+  chest: [
+    {
+      pts: [
+        [0.5, 0.03],
+        [3.0, 0.01],
+        [5.6, 0.04],
+        [7.2, 0.1],
+        [7.0, 0.18],
+        [5.6, 0.28],
+        [3.4, 0.335],
+        [1.2, 0.315],
+        [0.45, 0.22],
+      ],
+      fibres: [
+        [
+          [1.2, 0.06],
+          [4.0, 0.06],
+          [6.6, 0.1],
+        ],
+        [
+          [1.3, 0.27],
+          [4.0, 0.29],
+          [6.6, 0.16],
+        ],
+      ],
+    },
   ],
-  lats: [[4.9, 0.45, 2.5, 5.2]],
-  glutes: [[3.2, 1.08, 3.3, 3.0]],
+  abs: [absBlock(0.395, 0.525, 2.75), absBlock(0.55, 0.675, 2.6), absBlock(0.7, 0.83, 2.4)],
+  // The obliques run down and in, from the ribs to the groin.
+  obliques: [
+    {
+      pts: [
+        [4.2, 0.43],
+        [6.0, 0.4],
+        [6.5, 0.55],
+        [6.6, 0.75],
+        [6.9, 0.9],
+        [5.2, 0.97],
+        [3.5, 0.93],
+        [3.0, 0.72],
+        [3.2, 0.52],
+      ],
+      fibres: [
+        [
+          [5.9, 0.47],
+          [4.8, 0.56],
+          [3.6, 0.64],
+        ],
+        [
+          [6.3, 0.66],
+          [5.0, 0.76],
+          [3.6, 0.86],
+        ],
+      ],
+    },
+  ],
+  lats: [
+    {
+      pts: [
+        [6.9, 0.14],
+        [7.9, 0.2],
+        [7.7, 0.34],
+        [6.6, 0.5],
+        [6.1, 0.56],
+        [6.0, 0.42],
+        [6.4, 0.26],
+      ],
+    },
+  ],
+  // The top of the trapezius, sloping from the neck to the shoulder.
+  upperBack: [
+    {
+      pts: [
+        [2.0, -0.15],
+        [3.2, -0.12],
+        [5.2, -0.05],
+        [6.9, 0.02],
+        [5.4, 0.035],
+        [3.4, 0.0],
+        [2.2, -0.05],
+      ],
+      fibres: [
+        [
+          [2.5, -0.1],
+          [4.2, -0.06],
+          [6.0, -0.005],
+        ],
+      ],
+    },
+  ],
+  glutes: [
+    {
+      pts: [
+        [6.0, 0.86],
+        [7.3, 0.88],
+        [7.8, 1.0],
+        [7.2, 1.1],
+        [6.3, 1.04],
+        [5.8, 0.95],
+      ],
+    },
+  ],
+};
+/** The same from behind: the shoulder blades under the trapezius, the wide lats, and the glutes. */
+const BACK_TORSO_MUSCLES: Partial<Record<Region, TorsoShape[]>> = {
+  upperBack: [
+    {
+      pts: [
+        [3.4, 0.12],
+        [5.6, 0.09],
+        [7.0, 0.16],
+        [6.6, 0.28],
+        [5.0, 0.36],
+        [3.6, 0.3],
+      ],
+    },
+    {
+      whole: true,
+      pts: [
+        [0, -0.16],
+        [2.4, -0.13],
+        [4.8, -0.05],
+        [7.0, 0.02],
+        [5.0, 0.1],
+        [3.2, 0.22],
+        [1.6, 0.4],
+        [0, 0.58],
+      ],
+      fibres: [
+        [
+          [0.4, -0.08],
+          [3.4, -0.05],
+          [6.4, 0.02],
+        ],
+        [
+          [0.5, 0.35],
+          [2.6, 0.18],
+          [5.0, 0.06],
+        ],
+      ],
+    },
+  ],
+  // The lats sweep up from the lower back to the armpit.
+  lats: [
+    {
+      pts: [
+        [5.4, 0.3],
+        [7.6, 0.2],
+        [7.8, 0.3],
+        [6.8, 0.5],
+        [5.6, 0.7],
+        [3.2, 0.86],
+        [1.0, 0.9],
+        [1.2, 0.74],
+        [3.0, 0.55],
+        [4.4, 0.38],
+      ],
+      fibres: [
+        [
+          [1.6, 0.84],
+          [4.6, 0.62],
+          [7.3, 0.3],
+        ],
+        [
+          [3.6, 0.8],
+          [5.8, 0.62],
+          [7.2, 0.38],
+        ],
+      ],
+    },
+  ],
+  glutes: [
+    {
+      pts: [
+        [0.5, 0.93],
+        [3.2, 0.88],
+        [6.2, 0.95],
+        [7.2, 1.08],
+        [6.4, 1.22],
+        [3.6, 1.27],
+        [0.8, 1.22],
+        [0.35, 1.08],
+      ],
+      fibres: [
+        [
+          [0.9, 0.98],
+          [3.6, 1.05],
+          [6.3, 1.13],
+        ],
+        [
+          [1.0, 1.14],
+          [3.4, 1.19],
+          [5.6, 1.22],
+        ],
+      ],
+    },
+  ],
 };
 
 export function FrontBody({
@@ -269,26 +505,27 @@ export function FrontBody({
     host: Profile,
   ) =>
     on(r)
-      ? renderMuscle(
-          uid,
-          key,
-          part(p, q, face, prof, 0.4),
-          part(p, q, face, host),
-          glow * 0.92,
-          cls(r),
-        )
+      ? renderMuscle(uid, key, muscleShape(p, q, face, prof, host), glow * 0.92, cls(r), r)
       : null;
   const torsoD = part(a.sh, a.hip, 1, TORSO);
-  const angle = (Math.atan2(down[1], down[0]) * 180) / Math.PI - 90;
   const torsoSet = back ? BACK_TORSO_MUSCLES : TORSO_MUSCLES;
-  const torsoMuscles = (Object.keys(torsoSet) as Region[]).filter(on).flatMap((r) =>
-    (torsoSet[r] ?? []).flatMap(([x, u, rx, ry]) =>
-      (x === 0 ? [0] : [x, -x]).map((xx) => {
-        const c = add(add(a.sh, mul(down, u * torsoLen)), mul(across, xx));
-        return { key: `${r}${xx}`, r, c, rx, ry };
-      }),
-    ),
-  );
+  const onTorso = ([x, u]: P): P => add(add(a.sh, mul(down, u * torsoLen)), mul(across, x));
+  const mirror = ([x, u]: P): P => [-x, u];
+  const torsoMuscle = (r: Region) => {
+    const shapes = torsoSet[r];
+    if (!shapes || !on(r)) return null;
+    const blocks = shapes.flatMap(({ pts, whole }) =>
+      whole
+        ? [smooth([...pts, ...pts.slice(1, -1).reverse().map(mirror)].map(onTorso))]
+        : [smooth(pts.map(onTorso)), smooth(pts.map(mirror).map(onTorso))],
+    );
+    const fibers = shapes
+      .flatMap(({ fibres = [] }) => fibres.flatMap((f) => [f, f.map(mirror)]))
+      .map((f) => smoothOpen(f.map(onTorso)))
+      .join(" ");
+    const m = { region: blocks.join(" "), host: torsoD, fibers, blocks };
+    return renderMuscle(uid, `t${r}`, m, glow * 0.92, cls(r), r);
+  };
 
   const contacts: P[] = [];
   for (const ft of [a.ft, a.ft2]) if (ft[1] > floor - 5) contacts.push([ft[0], floor + 0.4]);
@@ -382,26 +619,7 @@ export function FrontBody({
           strokeLinecap="round"
         />
       </g>
-      <defs>
-        <clipPath id={`${uid}torso`}>
-          <path d={torsoD} />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#${uid}torso)`}>
-        {torsoMuscles.map(({ key, r, c, rx, ry }) => (
-          <ellipse
-            key={key}
-            cx={c[0]}
-            cy={c[1]}
-            rx={rx}
-            ry={ry}
-            transform={`rotate(${angle} ${c[0]} ${c[1]})`}
-            className={cls(r)}
-            opacity={glow * 0.92}
-            filter={`url(#${uid}soft)`}
-          />
-        ))}
-      </g>
+      {(Object.keys(torsoSet) as Region[]).map(torsoMuscle)}
 
       {renderMass(uid, "armB", armB, { shadowOn: "core", fill: skin })}
       {renderMass(uid, "armA", armA, { shadowOn: "core", fill: skin })}

@@ -51,6 +51,7 @@
 ## Tillvägagångssätt
 
 Vi har tre vägar: köpa animationer, gå över till 3D, eller förbättra den befintliga 2D-figurens rendering.
+
 - Ägaren avböjde att köpa animationer på grund av kostnaden.
 - 3D är för stort för en natt och skulle kasta bort testade poser.
 - Kvar blir att förbättra den befintliga 2D-figuren. Skelettet och poserna behålls, och bara renderingen byts: `figureKit`, `HumanFigure`, `FrontFigure` och utrustningen i `ExerciseDemo`.

@@ -5,6 +5,7 @@
 **Goal:** The exercise figure's working muscles, body, hands, feet and equipment look crafted ("wow") without changing a single pose.
 
 **Architecture:** The skeleton, scenes and `poseAt` stay as they are. Only the rendering changes:
+
 - `figureKit.tsx` gains the muscle, definition and shoe drawing.
 - `HumanFigure.tsx` (side view) and `FrontFigure.tsx` (front view) use the new drawing.
 - The equipment moves from `ExerciseDemo.tsx` into a new `figureGear.tsx`.
@@ -38,6 +39,7 @@
 ### Task 1: Arbetande muskler
 
 **Files:**
+
 - Modify: `src/components/figureKit.tsx`: `renderMuscle` and new `muscleShape`; the `mshade` gradient goes in `figureFilters`.
 - Modify: `src/components/HumanFigure.tsx`: `muscle()`.
 - Modify: `src/components/FrontFigure.tsx`: `limbMuscle`, and the torso muscles as anatomical shapes. The abs become 6 blocks and the chest 2 pectorals.
@@ -45,6 +47,7 @@
 - Test: `src/test/figure-muscles.test.tsx`
 
 **Interfaces:**
+
 - Produces:
   - `export type MuscleShape = { region: string; host: string; fibers: string }`
   - `export function muscleShape(p: P, q: P, face: number, prof: Profile, host: Profile, opts?: PartOpts): MuscleShape`
@@ -78,12 +81,14 @@
 ### Task 2: Skulpterad kropp
 
 **Files:**
+
 - Modify: `src/components/figureKit.tsx`: `renderMass` takes `defs` (definition curves inside the existing blur group, so there are no new filters), plus a stronger rim stop.
 - Modify: `src/components/HumanFigure.tsx`: the profiles (TORSO, UPPER, FORE, THIGH, SHIN) and the definition curves.
 - Modify: `src/components/FrontFigure.tsx`: the same.
 - Test: `src/test/figure-sculpt.test.tsx`
 
 **Interfaces:**
+
 - Consumes `svgShapes.ts`.
 - Produces:
   - `export type DefCurve = { pts: [number, number][]; tone: "groove" | "high" }`. Each point is `[u, offset]` along a bone.
@@ -106,6 +111,7 @@
 ### Task 3: Skor och händer som greppar
 
 **Files:**
+
 - Modify: `src/components/figureKit.tsx`:
   - `hand()`: with grip `fist`, the hand is centred on `ha` and the wrist sits 1.8 back along the forearm.
   - the shoe outline replaces `FOOT`
@@ -115,6 +121,7 @@
 - Test: `src/test/figure-hands-feet.test.tsx`
 
 **Interfaces:**
+
 - Produces:
   - `export function shoe(kn: P, ft: P, face: number, floor: number, pointed?: boolean): { d: string; sole: string; collar: string }`
   - `footPoints` keeps its signature and returns the shoe outline.
@@ -132,11 +139,13 @@
 ### Task 4: Utrustning
 
 **Files:**
+
 - Create: `src/components/figureGear.tsx`, with `GearDefs`, `Barbell`, `Dumbbell`, `Kettlebell`, `Bench` and `CableTower`, plus the lat-pulldown bar.
 - Modify: `src/components/ExerciseDemo.tsx`, which uses them in the human figure. The classic figure (`body !== "human"`) keeps its old look.
 - Test: `src/test/figure-gear.test.tsx`
 
 **Interfaces:**
+
 - Produces the components above. The markers are:
   - `data-gear="barbell" | "dumbbell" | "bench" | "tower"`
   - `[data-head]`, `[data-leg]` and `[data-pulley]` inside them

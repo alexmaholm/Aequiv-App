@@ -9,8 +9,8 @@ import {
   HAIR,
   LIGHT,
   mul,
+  muscleShape,
   norm,
-  part,
   piece,
   renderHandDetails,
   renderMass,
@@ -100,8 +100,23 @@ const OBLIQUES: Profile = taper(TORSO.slice(6, 10).map(([u, f, b]) => [u, f * 0.
 const UPPER_BACK: Profile = taper(TORSO.slice(1, 5).map(([u, , b]) => [u, -2.2, b * 0.95]));
 const LATS: Profile = taper(TORSO.slice(4, 8).map(([u, , b]) => [u, -1.2, b * 0.95]));
 const TRICEPS: Profile = taper(UPPER.slice(3, 8).map(([u, , b]) => [u, -0.4, b * 0.94]));
-const BICEPS: Profile = taper(UPPER.slice(3, 8).map(([u, f]) => [u, f * 0.94, -0.4]));
-const DELTS: Profile = taper(UPPER.slice(0, 4).map(([u, f, b]) => [u, f * 0.95, b * 0.95]));
+// The biceps: a belly on the front of the arm, from below the shoulder to the elbow.
+const BICEPS: Profile = [
+  [0.28, 2.6, -0.9],
+  [0.44, 3.2, 0.5],
+  [0.6, 3.2, 0.9],
+  [0.76, 2.7, 0.5],
+  [0.9, 2.0, -0.3],
+];
+// The deltoid caps the shoulder and narrows to where it grips the arm, halfway down its side.
+const DELTS: Profile = [
+  [-0.18, 2.5, 2.9],
+  [-0.02, 4.0, 4.0],
+  [0.16, 3.7, 3.5],
+  [0.3, 2.5, 2.3],
+  [0.42, 1.2, 1.1],
+  [0.5, 0.45, 0.4],
+];
 const FOREARMS: Profile = taper(FORE.map(([u, f, b]) => [u, f * 0.92, b * 0.92]));
 const CALF: Profile = taper(SHIN.slice(1, 5).map(([u, , b]) => [u, -0.6, b * 0.95]));
 
@@ -223,9 +238,10 @@ export function HumanBody({
       ? renderMuscle(
           uid,
           key,
-          part(p, q, face, prof, 0.4, { bend: opts.bend ?? 0 }),
-          part(p, q, face, host, 0.7, opts),
+          muscleShape(p, q, face, prof, host, opts),
           far ? glow * 0.55 : glow * 0.92,
+          "fill-coral",
+          r,
         )
       : null;
 

@@ -4,6 +4,7 @@ import { HumanBody } from "@/components/HumanFigure";
 import { EXERCISES } from "@/lib/exercises";
 import type { Point } from "@/lib/poseMotion";
 import { framesOf } from "./figureChecks";
+import { inside, outlineGroup } from "./svgShapes";
 
 type Pose = ReturnType<typeof framesOf>["frames"][number];
 
@@ -20,14 +21,7 @@ function outlines(a: Pose, face: 1 | -1): Point[][] {
       <HumanBody a={a} face={face} regions={[]} t={0} grip="open" />
     </svg>,
   );
-  const group = /stroke="rgba\(0,0,0,0\.32\)"[^>]*>(.*?)<\/g>/.exec(html)![1]!;
-  const parts = [...group.matchAll(/ d="([^"]+)"/g)].map((m) => {
-    const n = (m[1]!.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
-    // "M x y", then "C c1 c2 p" per segment: the curve passes through every p.
-    const pts: Point[] = [[n[0]!, n[1]!]];
-    for (let i = 2; i + 5 < n.length; i += 6) pts.push([n[i + 4]!, n[i + 5]!]);
-    return pts;
-  });
+  const parts = outlineGroup(html);
   drawn.set(a, parts);
   return parts;
 }
@@ -36,15 +30,6 @@ function outlines(a: Pose, face: 1 | -1): Point[][] {
 // the checks), which takes longer than a unit test's default 5 s on a busy machine.
 const SWEEP = 30_000;
 
-const inside = (q: Point, poly: Point[]) => {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i]!;
-    const [xj, yj] = poly[j]!;
-    if (yi > q[1] !== yj > q[1] && q[0] < ((xj - xi) * (q[1] - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
-};
 const unit = (p: Point, q: Point): Point => {
   const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
   return [(q[0] - p[0]) / L, (q[1] - p[1]) / L];

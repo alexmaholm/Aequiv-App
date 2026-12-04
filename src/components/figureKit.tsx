@@ -4,6 +4,7 @@
  * the light, the clay colours, hands, and how a body mass and a glowing muscle are drawn.
  */
 import type { ReactNode } from "react";
+import type { Region } from "@/lib/muscleRegions";
 
 export type P = [number, number];
 export type J = "head" | "sh" | "hip" | "kn" | "ft" | "el" | "ha" | "kn2" | "ft2" | "el2" | "ha2";
@@ -41,6 +42,22 @@ export function smooth(pts: P[]): string {
     d += ` C${f2(c1)} ${f2(c2)} ${f2(p2)}`;
   }
   return `${d}Z`;
+}
+
+/** Open Catmull-Rom spline through the points, as cubic Béziers: a curve along a muscle's fibres. */
+export function smoothOpen(pts: P[]): string {
+  const n = pts.length;
+  let d = `M${f2(pts[0]!)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)]!;
+    const p1 = pts[i]!;
+    const p2 = pts[i + 1]!;
+    const p3 = pts[Math.min(n - 1, i + 2)]!;
+    const c1: P = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: P = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${f2(c1)} ${f2(c2)} ${f2(p2)}`;
+  }
+  return d;
 }
 
 /** The foot's outline from the heel to the toe: x along the foot, y up from the sole. */
@@ -134,6 +151,21 @@ export type PartOpts = {
   startRound?: number;
 };
 
+/**
+ * Turns a point at `u` along a part round the end joint `q`, as PartOpts.bend describes; `span` is
+ * how far the profile reaches past the joint.
+ */
+function bender(q: P, bend: number, span: number) {
+  return (pt: P, u: number): P => {
+    if (!bend || u <= 1 || span <= 0) return pt;
+    const w = Math.min(1, (u - 1) / span);
+    const r = bend * w;
+    const k = 1 - TUCK * w * Math.min(1, Math.abs(bend) / (Math.PI / 2));
+    const [x, y] = [(pt[0] - q[0]) * k, (pt[1] - q[1]) * k];
+    return [q[0] + x * Math.cos(r) - y * Math.sin(r), q[1] + x * Math.sin(r) + y * Math.cos(r)];
+  };
+}
+
 /** A body part along a bone: the front contour down one side, the back contour up the other. */
 export function part(
   p: P,
@@ -146,16 +178,8 @@ export function part(
   const { at, d, n } = frame(p, q, face);
   const first = prof[0]!;
   const last = prof[prof.length - 1]!;
-  const bend = opts.bend ?? 0;
   const span = last[0] - 1;
-  const bent = (pt: P, u: number): P => {
-    if (!bend || u <= 1 || span <= 0) return pt;
-    const w = Math.min(1, (u - 1) / span);
-    const r = bend * w;
-    const k = 1 - TUCK * w * Math.min(1, Math.abs(bend) / (Math.PI / 2));
-    const [x, y] = [(pt[0] - q[0]) * k, (pt[1] - q[1]) * k];
-    return [q[0] + x * Math.cos(r) - y * Math.sin(r), q[1] + x * Math.sin(r) + y * Math.cos(r)];
-  };
+  const bent = bender(q, opts.bend ?? 0, span);
   const front = prof.map(([u, f]) => bent(add(at(u), mul(n, f)), u));
   const back = [...prof].reverse().map(([u, , b]) => bent(add(at(u), mul(n, -b)), u));
   // The rounded end lies past the last row, so it turns all the way.
@@ -376,29 +400,88 @@ export function renderMass(
   );
 }
 
-/** A working muscle glows from inside its body part: soft edges, clipped to the part. */
+/** A working muscle as drawn: its shape, the body part it lies on, and its fibres. */
+export type MuscleShape = {
+  /** The muscle's outline (several subpaths when it is in blocks). */
+  region: string;
+  /** The body part it lies on: nothing of the muscle reaches outside it. */
+  host: string;
+  /** Curves along the muscle's fibres; empty for none. */
+  fibers: string;
+  /** Separate blocks (a six-pack's, a pair of pectorals), each drawn and lit on its own. */
+  blocks?: string[];
+};
+
+/**
+ * A muscle lying on a body part: `prof` is the muscle inside the part, `host` the part itself.
+ * Its fibres run along the bone, a third and two thirds of the way across the muscle.
+ */
+export function muscleShape(
+  p: P,
+  q: P,
+  face: number,
+  prof: Profile,
+  host: Profile,
+  opts: PartOpts = {},
+): MuscleShape {
+  const { at, n } = frame(p, q, face);
+  const bend = opts.bend ?? 0;
+  const bent = bender(q, bend, prof[prof.length - 1]![0] - 1);
+  const fibre = (s: number) =>
+    smoothOpen(prof.map(([u, f, b]) => bent(add(at(u), mul(n, f - s * (f + b))), u)));
+  return {
+    region: part(p, q, face, prof, 0.4, { bend }),
+    host: part(p, q, face, host, 0.7, opts),
+    fibers: `${fibre(1 / 3)} ${fibre(2 / 3)}`,
+  };
+}
+
+/**
+ * A working muscle: a sharp shape in the muscle's colour that glows softly onto the skin around
+ * it, lit and shaded as a volume, with its fibres along it, all inside its body part. The colour
+ * class and the opacity sit on the group, so a body map's `opacity-0` hides every layer of it.
+ */
 export function renderMuscle(
   uid: string,
   key: string,
-  region: string,
-  host: string,
+  m: MuscleShape,
   opacity: number,
-  cls = "fill-coral",
+  cls: string | undefined,
+  region: Region,
 ): ReactNode {
+  const blocks = m.blocks ?? [m.region];
+  const block = m.blocks ? { "data-block": "" } : {};
   return (
-    <g key={key}>
+    <g
+      key={key}
+      data-muscle={region}
+      className={cls ?? "fill-coral"}
+      opacity={opacity}
+      clipPath={`url(#${uid}c${key})`}
+    >
       <defs>
         <clipPath id={`${uid}c${key}`}>
-          <path d={host} />
+          <path d={m.host} />
         </clipPath>
       </defs>
-      <path
-        d={region}
-        className={cls}
-        opacity={opacity}
-        filter={`url(#${uid}soft)`}
-        clipPath={`url(#${uid}c${key})`}
-      />
+      <path d={m.region} opacity={0.6} filter={`url(#${uid}soft)`} />
+      {blocks.map((d, i) => (
+        <path key={i} d={d} {...block} />
+      ))}
+      {blocks.map((d, i) => (
+        <path key={`l${i}`} d={d} fill={`url(#${uid}mshade)`} />
+      ))}
+      {m.fibers && (
+        <path
+          d={m.fibers}
+          data-fibers=""
+          fill="none"
+          stroke="#000"
+          strokeOpacity={0.2}
+          strokeWidth={0.22}
+          strokeLinecap="round"
+        />
+      )}
     </g>
   );
 }
@@ -415,7 +498,10 @@ export function renderHandDetails(h: HandShape, far = false, fill?: string): Rea
   );
 }
 
-/** The filters every figure uses: a soft blur for muscles and shadows, a wider one for shading. */
+/**
+ * What every figure uses: a soft blur for a muscle's glow and for shadows, a wider one for shading,
+ * and the light over a working muscle (from its top left corner to its bottom right, as the body's).
+ */
 export function figureFilters(uid: string): ReactNode {
   return (
     <defs>
@@ -425,6 +511,11 @@ export function figureFilters(uid: string): ReactNode {
       <filter id={`${uid}blur`} x="-20%" y="-20%" width="140%" height="140%">
         <feGaussianBlur stdDeviation="1.1" />
       </filter>
+      <linearGradient id={`${uid}mshade`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#fff" stopOpacity="0.34" />
+        <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+        <stop offset="1" stopColor="#000" stopOpacity="0.3" />
+      </linearGradient>
     </defs>
   );
 }
