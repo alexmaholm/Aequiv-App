@@ -1,10 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import type { ExercisePreset } from "@/lib/exercises";
 import { poseAt } from "@/lib/poseMotion";
 import { HumanBody } from "@/components/HumanFigure";
 import { FrontBody } from "@/components/FrontFigure";
-import { GripHand, type Grip } from "@/components/figureKit";
+import { add, GripHand, type Grip } from "@/components/figureKit";
+import {
+  Barbell,
+  Bench,
+  BenchPad,
+  CableHandle,
+  CableTower,
+  Dumbbell,
+  GearDefs,
+  IRON,
+  IRON_EDGE,
+  Kettlebell,
+  LAT_MIDDLE,
+  LatBar,
+  Plate,
+  Pulley,
+} from "@/components/figureGear";
 import { faceOf, farJoint, viewOf, type Chest } from "@/lib/figurePose";
 import { regionsFor } from "@/lib/muscleRegions";
 
@@ -5113,8 +5129,6 @@ function StepLabel({ text }: { text: string }) {
 }
 
 /** The scene for an exercise with its two end poses, after variant, incline and one-sided limbs. */
-const IRON = "color-mix(in oklab, var(--foreground) 20%, var(--card))";
-const IRON_EDGE = "color-mix(in oklab, var(--foreground) 48%, var(--card))";
 
 export function sceneFor(ex: Pick<ExercisePreset, "name" | "muscle">) {
   const n = ex.name.toLowerCase();
@@ -5233,6 +5247,7 @@ export function ExerciseDemo({
   body?: "classic" | "human";
 }) {
   const [playing, setPlaying] = useState(still === undefined);
+  const gid = useId().replace(/:/g, "");
   const [t, setT] = useState<number>(still ?? 0);
   useEffect(() => {
     if (!playing) return;
@@ -5543,6 +5558,31 @@ export function ExerciseDemo({
             ? "flat"
             : "open";
 
+  // The fist closes round what it holds at the hand: drawn again over the handle, which passes
+  // behind its fingers.
+  const gripHand =
+    isHuman && grip === "fist" && gearAt === "ha" ? (
+      <GripHand
+        el={a.el}
+        ha={a.ha}
+        face={view === "front" ? (sc.a.el[0] >= sc.a.sh[0] ? 1 : -1) : face}
+        grip={grip}
+        floor={view === "front" ? 91 : (sc.floorAt ?? 91)}
+      />
+    ) : null;
+  // A dumbbell lies across the fist that grips it, square to the forearm.
+  const bellTurn =
+    isHuman && grip === "fist" && gearAt === "ha"
+      ? (Math.atan2(a.ha[1] - a.el[1], a.ha[0] - a.el[0]) * 180) / Math.PI - 90
+      : 0;
+  // From the side a barbell runs into the picture: its far end behind the body, its near end in front.
+  const deepBar = isHuman && view === "side" && sc.gear === "barbell";
+  // A cable's handle: a rope, a lat bar, or a single handle.
+  const rope = /rep|rope|face pull/.test(n) || pat === "facepull";
+  const latBar = !rope && (pat === "vpull" || /latsdrag|pulldown/.test(n));
+  // ... and from the side a lat bar runs into the picture as a barbell does.
+  const deepLat = isHuman && view === "side" && sc.gear === "cable" && latBar;
+
   return (
     <div className={`overflow-hidden rounded-2xl bg-card ${className}`}>
       <svg
@@ -5552,6 +5592,7 @@ export function ExerciseDemo({
         className="block w-full"
       >
         <defs>
+          <GearDefs id={gid} />
           <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="2.2" />
           </filter>
@@ -5597,29 +5638,51 @@ export function ExerciseDemo({
             <rect x="78" y="78" width="16" height="13" rx="2" />
           </g>
         )}
-        {sc.bench && (
-          <g className="fill-foreground/35">
-            <rect
-              x={sc.bench === "seat" ? 26 : declined ? 50 : 12}
-              y={benchY}
-              width={sc.bench === "seat" ? 30 : sc.bench === "low" ? 24 : declined ? 22 : 60}
-              height="5"
-              rx="2.5"
+        {sc.bench &&
+          (isHuman ? (
+            <Bench
+              id={gid}
+              pad={{
+                x: sc.bench === "seat" ? 26 : declined ? 50 : 12,
+                y: benchY,
+                w: sc.bench === "seat" ? 30 : sc.bench === "low" ? 24 : declined ? 22 : 60,
+              }}
+              legs={[
+                {
+                  x: sc.bench === "seat" ? 30 : declined ? 27 : 18,
+                  y: declined ? 73 : benchY + 5,
+                  h: declined ? 20 : 93 - benchY - 5,
+                },
+                {
+                  x: sc.bench === "seat" ? 50 : sc.bench === "low" ? 30 : 64,
+                  y: benchY + 5,
+                  h: 93 - benchY - 5,
+                },
+              ]}
             />
-            <rect
-              x={sc.bench === "seat" ? 30 : declined ? 27 : 18}
-              y={declined ? 73 : benchY + 5}
-              width="3"
-              height={declined ? 20 : 93 - benchY - 5}
-            />
-            <rect
-              x={sc.bench === "seat" ? 50 : sc.bench === "low" ? 30 : 64}
-              y={benchY + 5}
-              width="3"
-              height={93 - benchY - 5}
-            />
-          </g>
-        )}
+          ) : (
+            <g className="fill-foreground/35">
+              <rect
+                x={sc.bench === "seat" ? 26 : declined ? 50 : 12}
+                y={benchY}
+                width={sc.bench === "seat" ? 30 : sc.bench === "low" ? 24 : declined ? 22 : 60}
+                height="5"
+                rx="2.5"
+              />
+              <rect
+                x={sc.bench === "seat" ? 30 : declined ? 27 : 18}
+                y={declined ? 73 : benchY + 5}
+                width="3"
+                height={declined ? 20 : 93 - benchY - 5}
+              />
+              <rect
+                x={sc.bench === "seat" ? 50 : sc.bench === "low" ? 30 : 64}
+                y={benchY + 5}
+                width="3"
+                height={93 - benchY - 5}
+              />
+            </g>
+          ))}
         {sc.box && (
           <rect
             x={sc.box[0]}
@@ -5640,7 +5703,9 @@ export function ExerciseDemo({
             const low = anchor[1] > 60;
             const lift = 9 * t;
             const plates = [0, 1, 2, 3, 4, 5];
-            const tower = (x: number, k: string) => (
+            const tower = (x: number, k: string) =>
+              isHuman ? <CableTower key={k} id={gid} x={x} lift={lift} /> : classicTower(x, k);
+            const classicTower = (x: number, k: string) => (
               <g key={k}>
                 <rect
                   x={x}
@@ -5682,7 +5747,7 @@ export function ExerciseDemo({
                 />
               </g>
             );
-            const hand: P = a[gearAt];
+            const hand: P = deepLat ? add(a[gearAt], LAT_MIDDLE) : a[gearAt];
             return (
               <g>
                 {tower(tx, "t1")}
@@ -5699,13 +5764,17 @@ export function ExerciseDemo({
                     className="stroke-foreground/50"
                   />
                 )}
-                <circle
-                  cx={anchor[0]}
-                  cy={anchor[1]}
-                  r="2"
-                  className="fill-card stroke-foreground/80"
-                  strokeWidth="0.8"
-                />
+                {isHuman ? (
+                  <Pulley at={anchor} r={2} />
+                ) : (
+                  <circle
+                    cx={anchor[0]}
+                    cy={anchor[1]}
+                    r="2"
+                    className="fill-card stroke-foreground/80"
+                    strokeWidth="0.8"
+                  />
+                )}
                 <line
                   x1={anchor[0]}
                   y1={anchor[1]}
@@ -5716,13 +5785,17 @@ export function ExerciseDemo({
                 />
                 {sc.dualCable && (
                   <>
-                    <circle
-                      cx="8"
-                      cy={anchor[1]}
-                      r="2"
-                      className="fill-card stroke-foreground/80"
-                      strokeWidth="0.8"
-                    />
+                    {isHuman ? (
+                      <Pulley at={[8, anchor[1]]} r={2} />
+                    ) : (
+                      <circle
+                        cx="8"
+                        cy={anchor[1]}
+                        r="2"
+                        className="fill-card stroke-foreground/80"
+                        strokeWidth="0.8"
+                      />
+                    )}
                     <line
                       x1="8"
                       y1={anchor[1]}
@@ -5943,28 +6016,36 @@ export function ExerciseDemo({
             <rect x="8" y="66" width="22" height="5" rx="2" />
           </g>
         )}
-        {declined && (
-          <line
-            x1="54"
-            y1="63"
-            x2="26"
-            y2="72"
-            strokeWidth="5"
-            strokeLinecap="round"
-            className="stroke-foreground/35"
-          />
-        )}
-        {su.incline && base.bench && base.bench !== "seat" && (
-          <line
-            x1="54"
-            y1="62"
-            x2="30"
-            y2="44"
-            strokeWidth="5"
-            strokeLinecap="round"
-            className="stroke-foreground/35"
-          />
-        )}
+        {declined &&
+          (isHuman ? (
+            <BenchPad from={[54, 63]} to={[26, 72]} />
+          ) : (
+            <line
+              x1="54"
+              y1="63"
+              x2="26"
+              y2="72"
+              strokeWidth="5"
+              strokeLinecap="round"
+              className="stroke-foreground/35"
+            />
+          ))}
+        {su.incline &&
+          base.bench &&
+          base.bench !== "seat" &&
+          (isHuman ? (
+            <BenchPad from={[54, 62]} to={[30, 44]} />
+          ) : (
+            <line
+              x1="54"
+              y1="62"
+              x2="30"
+              y2="44"
+              strokeWidth="5"
+              strokeLinecap="round"
+              className="stroke-foreground/35"
+            />
+          ))}
         {sc.poles && pole(a.ha2, false)}
         {sc.gear === "medball" &&
           at(
@@ -5986,6 +6067,8 @@ export function ExerciseDemo({
               />
             </g>,
           )}
+        {deepBar && at(gearAt, <Barbell id={gid} layer="far" />)}
+        {deepLat && at(gearAt, <LatBar layer="far" />)}
         <g data-figure="">
           {body === "human" ? (
             view === "front" ? (
@@ -6068,7 +6151,9 @@ export function ExerciseDemo({
           ))}
         {sc.hipLever && hipLever(a)}
         {sc.poles && pole(a.ha, true)}
+        {sc.gear === "plate" && isHuman && at(gearAt, <Plate id={gid} />)}
         {sc.gear === "plate" &&
+          !isHuman &&
           at(
             gearAt,
             <g data-gear="plate">
@@ -6084,7 +6169,15 @@ export function ExerciseDemo({
             </g>,
           )}
         {sc.jumpRope && jumpRope()}
+        {deepBar && (
+          <>
+            {at(gearAt, <Barbell id={gid} layer="bar" />)}
+            {gripHand}
+            {at(gearAt, <Barbell id={gid} layer="near" />)}
+          </>
+        )}
         {sc.gear === "barbell" &&
+          !deepBar &&
           at(
             gearAt,
             body === "human" ? (
@@ -6114,65 +6207,66 @@ export function ExerciseDemo({
               </g>
             ),
           )}
+        {sc.gear === "dumbbell" && isHuman && at(gearAt, <Dumbbell id={gid} angle={bellTurn} />)}
         {sc.gear === "dumbbell" &&
+          !isHuman &&
           at(
             gearAt,
-            <g
-              data-gear="dumbbell"
-              className={body === "human" ? undefined : "fill-foreground"}
-              fill={body === "human" ? IRON : undefined}
-              stroke={body === "human" ? IRON_EDGE : undefined}
-              strokeWidth={body === "human" ? 0.6 : undefined}
-            >
+            <g data-gear="dumbbell" className="fill-foreground">
               <rect x="-6" y="-2" width="12" height="4" rx="1" />
               <rect x="-7" y="-4.5" width="4" height="9" rx="1.5" />
               <rect x="3" y="-4.5" width="4" height="9" rx="1.5" />
             </g>,
           )}
         {sc.gear === "kettlebell" &&
+          isHuman &&
+          at(
+            gearAt,
+            <Kettlebell
+              id={gid}
+              bellX={bellX}
+              bellY={bellY}
+              handleTop={handleTop}
+              handleLow={handleLow}
+            />,
+          )}
+        {sc.gear === "kettlebell" &&
+          !isHuman &&
           at(
             gearAt,
             <g data-gear="kettlebell">
-              <circle
-                cx={bellX}
-                cy={bellY}
-                r="4.5"
-                className={isHuman ? undefined : "fill-foreground"}
-                fill={isHuman ? IRON : undefined}
-                stroke={isHuman ? IRON_EDGE : undefined}
-                strokeWidth={isHuman ? 0.6 : undefined}
-              />
+              <circle cx={bellX} cy={bellY} r="4.5" className="fill-foreground" />
               <path
                 d={`M-2.5 ${handleLow.toFixed(2)} V${handleTop.toFixed(2)} H2.5 V${handleLow.toFixed(2)}`}
                 fill="none"
                 strokeWidth="1.4"
-                className={isHuman ? undefined : "stroke-foreground"}
-                stroke={isHuman ? IRON_EDGE : undefined}
+                className="stroke-foreground"
               />
             </g>,
           )}
         {/* The fist closes round a dumbbell's or kettlebell's handle: drawn again over it. */}
-        {isHuman &&
-          grip === "fist" &&
-          gearAt === "ha" &&
-          /^(dumbbell|kettlebell)$/.test(sc.gear) && (
-            <GripHand
-              el={a.el}
-              ha={a.ha}
-              face={view === "front" ? (sc.a.el[0] >= sc.a.sh[0] ? 1 : -1) : face}
-              grip={grip}
-              floor={view === "front" ? 91 : (sc.floorAt ?? 91)}
-            />
-          )}
+        {/^(dumbbell|kettlebell)$/.test(sc.gear) && gripHand}
+        {deepLat && (
+          <>
+            {at(gearAt, <LatBar layer="near" />)}
+            {gripHand}
+          </>
+        )}
         {sc.gear === "cable" &&
+          isHuman &&
+          !latBar &&
+          at(gearAt, <CableHandle kind={rope ? "rope" : "handle"} />)}
+        {sc.gear === "cable" &&
+          !deepLat &&
+          !(isHuman && !latBar) &&
           at(
             gearAt,
-            /rep|rope|face pull/.test(n) || pat === "facepull" ? (
+            rope ? (
               <g className="stroke-foreground" strokeWidth="1.2" strokeLinecap="round" fill="none">
                 <path d="M0 -2 L-2.5 3" />
                 <path d="M0 -2 L2.5 3" />
               </g>
-            ) : pat === "vpull" || /latsdrag|pulldown/.test(n) ? (
+            ) : latBar ? (
               <rect x="-9" y="-0.9" width="18" height="1.8" rx="0.9" className="fill-foreground" />
             ) : (
               <path
@@ -6183,7 +6277,12 @@ export function ExerciseDemo({
               />
             ),
           )}
-        {sc.gear === "cable" && sc.dualCable && (
+        {sc.gear === "cable" && sc.dualCable && isHuman && (
+          <g transform={`translate(${a.ha2[0]} ${a.ha2[1]})`}>
+            <CableHandle kind="handle" />
+          </g>
+        )}
+        {sc.gear === "cable" && sc.dualCable && !isHuman && (
           <path
             transform={`translate(${a.ha2[0]} ${a.ha2[1]})`}
             d="M-2.5 -2.5 L2.5 -2.5 L1.5 2 L-1.5 2 Z"
