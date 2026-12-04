@@ -338,16 +338,44 @@ export const SHADE_STOPS = (
     <stop offset="0.42" stopColor="#fff" stopOpacity="0" />
     <stop offset="0.84" stopColor="#000" stopOpacity="0.4" />
     {/* A faint rim of light along the shaded edge lifts the figure off the dark background. */}
-    <stop offset="1" stopColor="#fff" stopOpacity="0.1" />
+    <stop offset="1" stopColor="#fff" stopOpacity="0.16" />
   </>
 );
 
-/** Fill a mass as one form, then light it as one form (blurred so its joints have no seams). */
+/**
+ * A line of the body's definition, where one muscle meets the next: points [u, offset] along a bone
+ * (offset positive towards the part's front). A groove lies in shadow, a ridge catches the light.
+ */
+export type DefCurve = { pts: P[]; tone: "groove" | "high" };
+/** A definition curve as drawn on the body. */
+export type Def = { d: string; tone: DefCurve["tone"] };
+
+/** Definition curves along a bone, bent round its end joint as the part `host` is (PartOpts.bend). */
+export function defsAlong(
+  p: P,
+  q: P,
+  face: number,
+  curves: DefCurve[],
+  host: Profile,
+  opts: PartOpts = {},
+): Def[] {
+  const { at, n } = frame(p, q, face);
+  const bent = bender(q, opts.bend ?? 0, host[host.length - 1]![0] - 1);
+  return curves.map(({ pts, tone }) => ({
+    d: smoothOpen(pts.map(([u, o]) => bent(add(at(u), mul(n, o)), u))),
+    tone,
+  }));
+}
+
+/**
+ * Fill a mass as one form, then light it as one form (blurred so its joints have no seams). Its
+ * definition curves are blurred with the light, so they read as soft folds and ridges, not lines.
+ */
 export function renderMass(
   uid: string,
   key: string,
   pieces: Piece[],
-  opts: { shadowOn?: string; fill?: string; cast?: P } = {},
+  opts: { shadowOn?: string; fill?: string; cast?: P; defs?: Def[] } = {},
 ): ReactNode {
   const fill = opts.fill ?? SKIN;
   const cast = opts.cast ?? mul(LIGHT, -1.8);
@@ -393,6 +421,18 @@ export function renderMass(
         <g filter={`url(#${uid}blur)`}>
           {pieces.map((p, i) => (
             <path key={i} d={p.d} fill={`url(#${uid}${key}g${i})`} />
+          ))}
+          {opts.defs?.map((df, i) => (
+            <path
+              key={`d${i}`}
+              d={df.d}
+              data-def=""
+              fill="none"
+              stroke={df.tone === "groove" ? "#000" : "#fff"}
+              strokeOpacity={df.tone === "groove" ? 0.36 : 0.3}
+              strokeWidth={df.tone === "groove" ? 1 : 1.2}
+              strokeLinecap="round"
+            />
           ))}
         </g>
       </g>

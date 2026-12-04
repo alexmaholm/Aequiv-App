@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { Region } from "@/lib/muscleRegions";
 import {
   add,
+  defsAlong,
   f2,
   figureFilters,
   hand,
@@ -19,6 +20,7 @@ import {
   smooth,
   smoothOpen,
   taper,
+  type DefCurve,
   type Grip,
   type J,
   type P,
@@ -33,17 +35,18 @@ import {
  */
 
 // Widths across the body: torso symmetric; on a limb the "front" width is its outer side.
+// An athletic V: broad across the chest and lats, narrow at the waist, the hips no wider than the chest.
 const TORSO: Profile = [
   [-0.16, 2.6, 2.6],
-  [-0.06, 6.2, 6.2],
-  [0.03, 8.4, 8.4],
-  [0.16, 8.3, 8.3],
-  [0.32, 7.9, 7.9],
-  [0.5, 6.7, 6.7],
-  [0.7, 6.4, 6.4],
-  [0.88, 7.2, 7.2],
-  [1.02, 7.6, 7.6],
-  [1.14, 6.6, 6.6],
+  [-0.06, 6.4, 6.4],
+  [0.03, 8.6, 8.6],
+  [0.16, 8.5, 8.5],
+  [0.32, 8.0, 8.0],
+  [0.5, 6.8, 6.8],
+  [0.7, 6.3, 6.3],
+  [0.88, 6.9, 6.9],
+  [1.02, 7.3, 7.3],
+  [1.14, 6.4, 6.4],
   [1.24, 4.0, 4.0],
 ];
 const NECK: Profile = [
@@ -64,12 +67,14 @@ const FORE: Profile = [
   [0.55, 2.1, 1.9],
   [0.97, 1.6, 1.5],
 ];
+// The thigh is widest halfway down, where the quads sweep out, not at the hip.
 const THIGH: Profile = [
-  [-0.06, 5.2, 4.4],
-  [0.18, 5.8, 4.8],
-  [0.48, 5.2, 4.3],
-  [0.8, 4.0, 3.5],
-  [1.02, 3.4, 3.2],
+  [-0.06, 3.8, 4.4],
+  [0.14, 4.6, 4.7],
+  [0.38, 5.0, 4.4],
+  [0.62, 4.6, 3.9],
+  [0.84, 3.8, 3.4],
+  [1.02, 3.3, 3.1],
 ];
 const SHIN: Profile = [
   [-0.02, 3.1, 3.0],
@@ -117,6 +122,58 @@ const CALVES: Profile = [
 const HAMSTRINGS: Profile = taper(THIGH.slice(1, 5).map(([u, f, b]) => [u, f * 0.8, b * 0.8]));
 const CALVES_BACK: Profile = taper(SHIN.slice(0, 4).map(([u, f, b]) => [u, f * 0.95, b * 0.95]));
 const TRICEPS_BACK: Profile = taper(UPPER.slice(1, 5).map(([u, f, b]) => [u, f * 0.8, b * 0.8]));
+
+// Where one muscle meets the next, as soft folds (groove) and ridges in the light (high).
+const g = (...pts: P[]): DefCurve => ({ pts, tone: "groove" });
+const h = (...pts: P[]): DefCurve => ({ pts, tone: "high" });
+/** On a limb: [u along the bone, offset] with the offset towards its outer side. */
+const LIMB_DEFS = {
+  thigh: [
+    g([0.08, 3.2], [0.45, 0.6], [0.85, -2.2]), // the sartorius, across the thigh
+    g([0.6, -0.4], [0.76, -1.8], [0.9, -2.6]), // the teardrop above the knee
+    h([0.2, 3.4], [0.5, 3.9], [0.75, 3.0]), // the outer sweep of the quads
+  ],
+  shin: [
+    h([0.1, 0.4], [0.5, 0.2], [0.85, 0.1]), // the shin bone
+    g([0.12, -2.6], [0.3, -2.2], [0.5, -1.2]), // the inner calf
+  ],
+  upper: [
+    g([0.16, -2.5], [0.32, -0.6], [0.44, 1.0], [0.52, 1.5]), // the deltoid's lower edge
+    g([0.4, 2.0], [0.6, 2.2], [0.8, 1.6]), // between biceps and triceps
+  ],
+};
+/** The same seen from behind. */
+const LIMB_BACK_DEFS = {
+  thigh: [
+    g([0.18, 0.2], [0.5, 0.4], [0.84, 0.0]), // between the hamstrings
+    h([0.25, 2.6], [0.5, 2.8], [0.75, 2.0]),
+  ],
+  shin: [
+    g([0.06, 0.1], [0.24, 0.2], [0.4, 0.0]), // between the calf's two heads
+    g([0.36, 2.6], [0.5, 0.8], [0.52, -0.6], [0.38, -2.4]), // where the calf ends
+  ],
+  upper: [g([0.42, 1.8], [0.6, 0.6], [0.6, -0.6], [0.42, -1.8])], // the triceps' horseshoe
+};
+/** On the torso, [across, along] as its muscles; `both` lines are drawn on both sides. */
+type TorsoLine = DefCurve & { both?: boolean };
+const TORSO_DEFS: TorsoLine[] = [
+  { ...g([0.8, 0.3], [3.4, 0.345], [6.4, 0.22]), both: true }, // under the pectorals
+  { ...h([1.5, 0.12], [3.6, 0.14], [5.6, 0.15]), both: true }, // the top of the pectorals
+  { ...h([1.0, -0.02], [3.6, 0.0], [6.2, 0.03]), both: true }, // the collarbones
+  g([0, 0.06], [0, 0.18], [0, 0.32]), // the breastbone
+  g([0, 0.4], [0, 0.65], [0, 0.92]), // the middle of the six-pack
+  { ...g([3.0, 0.44], [3.1, 0.68], [3.4, 0.9]), both: true }, // its sides
+  g([-2.6, 0.54], [0, 0.545], [2.6, 0.54]), // between its blocks
+  g([-2.5, 0.69], [0, 0.695], [2.5, 0.69]),
+  { ...g([6.2, 0.86], [4.2, 0.98], [1.6, 1.1]), both: true }, // the V down to the groin
+];
+const BACK_DEFS: TorsoLine[] = [
+  g([0, 0.08], [0, 0.5], [0, 0.92]), // the spine
+  { ...g([2.4, 0.06], [2.6, 0.2], [3.4, 0.36]), both: true }, // the shoulder blades' inner edges
+  { ...g([6.6, 0.5], [4.6, 0.74], [1.6, 0.9]), both: true }, // the lats' lower edges
+  { ...h([1.2, 0.5], [1.4, 0.72], [1.2, 0.92]), both: true }, // the muscles along the spine
+  { ...g([0.8, 0.94], [3.4, 0.9], [6.4, 0.96]), both: true }, // the top of the glutes
+];
 
 /** Head from the front: x across, y up from the skull centre. */
 const HEAD: P[] = [
@@ -527,6 +584,16 @@ export function FrontBody({
     return renderMuscle(uid, `t${r}`, m, glow * 0.92, cls(r), r);
   };
 
+  const torsoDefs = (back ? BACK_DEFS : TORSO_DEFS).flatMap(({ pts, tone, both }) =>
+    (both ? [pts, pts.map(mirror)] : [pts]).map((ps) => ({ d: smoothOpen(ps.map(onTorso)), tone })),
+  );
+  const limbDefs = back ? LIMB_BACK_DEFS : LIMB_DEFS;
+  const legDefs = (hip: P, kn: P, ft: P, side: number) => [
+    ...defsAlong(hip, kn, side, limbDefs.thigh, THIGH),
+    ...defsAlong(kn, ft, side, limbDefs.shin, SHIN),
+  ];
+  const armDefs = (sh: P, el: P, side: number) => defsAlong(sh, el, side, limbDefs.upper, UPPER);
+
   const contacts: P[] = [];
   for (const ft of [a.ft, a.ft2]) if (ft[1] > floor - 5) contacts.push([ft[0], floor + 0.4]);
   for (const ha of [a.ha, a.ha2]) if (ha[1] > floor - 2.5) contacts.push([ha[0], floor + 0.3]);
@@ -554,8 +621,8 @@ export function FrontBody({
         ))}
       </g>
 
-      {renderMass(uid, "legB", legB, { fill: skin })}
-      {renderMass(uid, "legA", legA, { fill: skin })}
+      {renderMass(uid, "legB", legB, { fill: skin, defs: legDefs(hipB, a.kn2, a.ft2, -legSide) })}
+      {renderMass(uid, "legA", legA, { fill: skin, defs: legDefs(hipA, a.kn, a.ft, legSide) })}
       {back ? (
         <>
           {limbMuscle("hamB", "hamstrings", hipB, a.kn2, -legSide, HAMSTRINGS, THIGH)}
@@ -574,23 +641,12 @@ export function FrontBody({
         </>
       )}
 
-      {renderMass(uid, "core", core, { fill: skin })}
+      {renderMass(uid, "core", core, { fill: skin, defs: torsoDefs })}
       <path
         d={smooth((back ? HAIR_BACK : HAIR_CAP).map(headPt))}
         fill={hair}
         clipPath={`url(#${uid}core)`}
       />
-      {/* From behind: the groove of the spine, faint. */}
-      {back && (
-        <path
-          d={`M${f2(add(a.sh, mul(down, torsoLen * 0.08)))} L${f2(add(a.sh, mul(down, torsoLen * 0.92)))}`}
-          stroke="rgba(0,0,0,0.22)"
-          strokeWidth="0.7"
-          strokeLinecap="round"
-          filter={`url(#${uid}soft)`}
-          clipPath={`url(#${uid}core)`}
-        />
-      )}
       {/* Face, barely there, as on a clay bust: eye sockets, nose and mouth. */}
       <g clipPath={`url(#${uid}core)`} display={back ? "none" : undefined}>
         {[1.7, -1.7].map((x) => (
@@ -621,8 +677,16 @@ export function FrontBody({
       </g>
       {(Object.keys(torsoSet) as Region[]).map(torsoMuscle)}
 
-      {renderMass(uid, "armB", armB, { shadowOn: "core", fill: skin })}
-      {renderMass(uid, "armA", armA, { shadowOn: "core", fill: skin })}
+      {renderMass(uid, "armB", armB, {
+        shadowOn: "core",
+        fill: skin,
+        defs: armDefs(shB, a.el2, -armSide),
+      })}
+      {renderMass(uid, "armA", armA, {
+        shadowOn: "core",
+        fill: skin,
+        defs: armDefs(shA, a.el, armSide),
+      })}
       {limbMuscle("deltsB", "delts", shB, a.el2, -armSide, DELTS, UPPER)}
       {limbMuscle("deltsA", "delts", shA, a.el, armSide, DELTS, UPPER)}
       {!back && limbMuscle("bicB", "biceps", shB, a.el2, -armSide, BICEPS, UPPER)}
