@@ -837,6 +837,10 @@ section.product {
 }
 
 /* Questions drawn as sent messages, so they read as a conversation and not as buttons. */
+.demo.coach {
+  align-content: center;
+}
+
 .chips {
   display: grid;
   margin: 0;
@@ -887,8 +891,8 @@ section.product {
 }
 
 .offer .prices {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
   gap: 4px 20px;
   color: var(--accent-ink);
   font-weight: 600;
@@ -1184,6 +1188,22 @@ article.legal a {
 
   .screens h3 {
     font-size: 22px;
+  }
+}
+
+/* Wide screens: the four views in one row, as one strip of the app. */
+@media (min-width: 1100px) {
+  .screens {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(24px, 2.4vw, 40px);
+  }
+
+  .screens li {
+    width: 100%;
+  }
+
+  .screens h3 {
+    font-size: 20px;
   }
 }
 

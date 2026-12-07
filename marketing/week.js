@@ -21,8 +21,11 @@
   const replay = root.querySelector(".replay");
 
   // The button says what the week is doing: playing, or ready to play again.
+  // While the week plays the button stops it on the day shown; otherwise it plays it again.
+  let isPlaying = false;
   const playing = (on) => {
-    replay.textContent = on ? "Spelar upp veckan …" : "Spela upp veckan";
+    isPlaying = on;
+    replay.textContent = on ? "Stoppa" : "Spela upp veckan";
   };
 
   // The example week repeats, so Monday looks back on last weekend like any other day.
@@ -42,7 +45,7 @@
     const trained = PLAN[day].map((m) => NAMES[m]);
     const what = trained.length ? trained.join(" och ").toLowerCase() : "";
     dayEl.textContent = DAYS[day];
-    whatEl.textContent = what ? `Dagens pass: ${what}` : "Vilodag";
+    whatEl.textContent = what ? `Dagens pass: ${what}` : "Inget pass";
     ticks.forEach((t, i) => {
       t.classList.toggle("on", i === day);
       if (i === day) t.setAttribute("aria-current", "date");
@@ -136,7 +139,9 @@
   // With reduced motion the week never plays; the slider is the way through it.
   replay.hidden = still;
   replay.addEventListener("click", () => {
+    const wasPlaying = isPlaying;
     stop();
+    if (wasPlaying) return;
     show(0);
     play();
   });
