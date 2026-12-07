@@ -19,6 +19,12 @@
   const whatEl = root.querySelector("[data-what]");
   const ticks = [...root.querySelectorAll(".ticks span")];
   const replay = root.querySelector(".replay");
+  const hint = root.querySelector("[data-hint]");
+  const live = root.querySelector("[data-live]");
+  // Screen readers hear the day once it settles, not every step of the playback.
+  const announce = (day) => {
+    live.textContent = range.getAttribute("aria-valuetext") ?? DAYS[day];
+  };
 
   // The button says what the week is doing: playing, or ready to play again.
   // While the week plays the button stops it on the day shown; otherwise it plays it again.
@@ -108,6 +114,7 @@
         range.step = "1";
         show(6);
         playing(false);
+        announce(6);
       }
     };
     frame = requestAnimationFrame(step);
@@ -116,6 +123,8 @@
   range.addEventListener("input", () => {
     stop();
     show(Number(range.value));
+    announce(Number(range.value));
+    hint.hidden = true;
   });
   for (const type of ["pointerdown", "keydown", "focus"]) range.addEventListener(type, stop);
   // A hidden tab must not play the moment unseen: finish it in its resting state.
@@ -135,6 +144,7 @@
   }
 
   root.querySelector(".scrub").hidden = false;
+  hint.hidden = false;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // With reduced motion the week never plays; the slider is the way through it.
   replay.hidden = still;

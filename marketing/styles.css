@@ -20,7 +20,7 @@
   --surface: oklch(0.155 0.004 260);
   --line: oklch(1 0 0 / 0.1);
   --text: oklch(0.95 0.005 260);
-  --muted: oklch(0.68 0.01 260);
+  --muted: oklch(0.72 0.01 260);
   --accent: oklch(0.9 0.17 120);
   --accent-ink: oklch(0.16 0.01 260);
   --amber: oklch(0.82 0.15 85);
@@ -507,6 +507,31 @@ h1 {
   background: var(--coral);
 }
 
+.legend [data-tone="ny"] {
+  background: oklch(0.36 0.008 260);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.25);
+}
+
+.week .hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.week .hint[hidden] {
+  display: none;
+}
+
+/* Read aloud, never shown. */
+.week .live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .replay {
   display: inline-flex;
   align-items: center;
@@ -841,6 +866,32 @@ section.product {
 }
 
 /* Questions drawn as sent messages, so they read as a conversation and not as buttons. */
+.demo.coach {
+  align-content: space-between;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 0;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.composer svg {
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  stroke-width: 2;
+}
+
 .chips {
   display: grid;
   margin: 0;
