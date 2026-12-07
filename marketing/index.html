@@ -43,7 +43,7 @@
         <nav class="site" aria-label="Huvudmeny">
           <a href="#funktioner">Funktioner</a>
           <a class="wide" href="support">Support</a>
-          <a class="pill" href="https://app.aequiv.com">Prova gratis på webben</a>
+          <a class="pill" href="https://app.aequiv.com">Prova gratis i webbläsaren</a>
         </nav>
       </header>
 
@@ -62,7 +62,10 @@
                   <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
                 </svg>
               </a>
-              <p class="soon">Gratis att börja, utan konto. Öppnas på app.aequiv.com, även i mobilen.</p>
+              <p class="soon">
+                Gratis att börja, utan konto. Fungerar i mobilens webbläsare. Apparna för iPhone och
+                Android kommer snart.
+              </p>
             </div>
           </div>
 
@@ -99,11 +102,11 @@
             <figcaption>
               <ul class="legend" aria-label="Färgerna">
                 <li><i data-tone="vila"></i>Tränad idag: vila</li>
-                <li><i data-tone="snart"></i>I går: återhämtar</li>
-                <li><i data-tone="redo"></i>Två dagar eller mer: redo</li>
+                <li><i data-tone="snart"></i>Tränad i går: återhämtar</li>
+                <li><i data-tone="redo"></i>Tränad för 2+ dagar sedan: redo</li>
               </ul>
-              <p>
-                Exempelvecka med muskelkartan, som ingår i <a href="#borja">PRO</a> (7 dagar gratis).
+              <p class="note">
+                <span>Muskelkartan ingår i <a href="#pro">PRO</a>, 7 dagar gratis på webben.</span>
                 <button class="replay" type="button" hidden>Spela upp veckan</button>
               </p>
             </figcaption>
@@ -149,7 +152,7 @@
                 decoding="async"
                 alt="Träningssidan med veckan och muskelkartan"
               />
-              <h3>Återhämtning per muskel <a class="pro" href="#borja" aria-label="Ingår i PRO, se vad det kostar">PRO</a></h3>
+              <h3>Återhämtning per muskel <a class="pro" href="#pro" title="Ingår i PRO, 7 dagar gratis på webben" aria-label="Ingår i PRO, 7 dagar gratis på webben">PRO</a></h3>
               <p>Se vad som är redo, vad som återhämtar sig och vad som behöver vila.</p>
             </li>
             <li>
@@ -198,7 +201,7 @@
                   ><span><b>10 g</b>Fett</span><span><b>430</b>kcal</span>
                 </p>
               </div>
-              <h3>Fota tallriken <a class="pro" href="#borja" aria-label="Ingår i PRO, se vad det kostar">PRO</a></h3>
+              <h3>Fota tallriken <a class="pro" href="#pro" title="Ingår i PRO, 7 dagar gratis på webben" aria-label="Ingår i PRO, 7 dagar gratis på webben">PRO</a></h3>
               <p>AI:n föreslår maträtt och näring. Du justerar innan du sparar.</p>
             </article>
             <article class="pane">
@@ -216,7 +219,7 @@
                   <li class="now"><span>Set 3</span><b>10 × 80 kg</b><svg viewBox="0 0 16 16" focusable="false"><path d="m3.5 8.5 3 3 6-7" /></svg></li>
                 </ol>
               </div>
-              <h3>Logga set med rösten <a class="pro" href="#borja" aria-label="Ingår i PRO, se vad det kostar">PRO</a></h3>
+              <h3>Logga set med rösten <a class="pro" href="#pro" title="Ingår i PRO, 7 dagar gratis på webben" aria-label="Ingår i PRO, 7 dagar gratis på webben">PRO</a></h3>
               <p>Säg reps och vikt mellan seten. Säg ”klar” så bockas setet av.</p>
             </article>
             <article class="pane">
@@ -228,10 +231,6 @@
                     kvällen.
                   </li>
                 </ul>
-                <p class="more">
-                  Fler förslag i appen: ”Jag känner mig lite seg idag – hur borde jag träna?” och ”Hur
-                  ser min balans ut hittills idag?”
-                </p>
               </div>
               <h3>Fråga AI-coachen</h3>
               <p>Om mat och träning, utifrån din dag. Svaret ovan är ett exempel.</p>
@@ -271,19 +270,24 @@
             <p class="quick">En skärm med förval, sen är du igång. Allt går att ändra i inställningarna.</p>
             <dl class="offer">
               <div>
-                <dt>Gratis</dt>
+                <dt>Utan konto</dt>
                 <dd>Logga mat, vatten och träning. Inget konto behövs.</dd>
               </div>
               <div>
-                <dt>Gratis konto</dt>
+                <dt>Med gratis konto</dt>
                 <dd>AI-coachen och matloggning med text.</dd>
               </div>
-              <div>
+              <div id="pro">
                 <dt>PRO</dt>
                 <dd>
-                  Muskelkarta, fotologg och röstloggning. 7 dagar gratis utan betalkort, sedan
-                  fortsätter gratisversionen. När apparna släpps kostar PRO 79 kr i månaden, 199 kr
-                  i kvartalet eller 699 kr om året.
+                  Muskelkarta, fotologg och röstloggning. 7 dagar gratis på webben, utan betalkort.
+                  Sedan fortsätter gratisversionen.
+                </dd>
+              </div>
+              <div>
+                <dt>PRO i apparna</dt>
+                <dd class="prices">
+                  <span>79 kr/mån</span><span>199 kr/kvartal</span><span>699 kr/år</span>
                 </dd>
               </div>
             </dl>
@@ -295,7 +299,7 @@
                 <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
               </svg>
             </a>
-            <p class="soon">Appen för iPhone och Android kommer snart.</p>
+            <p class="soon">Gratis, utan konto. Apparna för iPhone och Android kommer snart.</p>
           </div>
         </section>
 

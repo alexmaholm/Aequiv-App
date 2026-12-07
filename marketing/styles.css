@@ -455,8 +455,10 @@ h1 {
   width: 24px;
 }
 
+/* The day shown is marked on the scrubber too, not only in the readout. */
 .ticks .on {
-  color: var(--text);
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .week figcaption {
@@ -505,20 +507,31 @@ h1 {
 }
 
 .replay {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 0;
-  border: 0;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid oklch(1 0 0 / 0.2);
+  border-radius: 999px;
   background: none;
   color: var(--text);
   font: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  font-size: 15px;
   cursor: pointer;
+  transition: border-color 150ms;
 }
 
 .replay:hover {
-  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.week .note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 
 /* Sections */
@@ -700,6 +713,7 @@ section.product {
 
 .macros {
   display: grid;
+  width: 100%;
   grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
   gap: 10px 8px;
   margin: 0;
@@ -872,6 +886,15 @@ section.product {
   color: oklch(0.32 0.04 120);
 }
 
+.offer .prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Under the closing line: how fast it is to start. */
 .closing .quick {
   max-width: 40ch;
@@ -887,7 +910,7 @@ section.product {
 /* Privacy: one statement, then the path the data takes. */
 section.block.privacy {
   margin: 24px 0;
-  padding: clamp(40px, 6vw, 72px) clamp(24px, 5vw, 64px);
+  padding: clamp(40px, 6vw, 72px) clamp(24px, 5vw, 64px) clamp(32px, 4vw, 48px);
   border: 1px solid var(--line);
   border-radius: clamp(24px, 3vw, 36px);
   background: var(--surface);

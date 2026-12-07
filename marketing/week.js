@@ -43,7 +43,11 @@
     const what = trained.length ? trained.join(" och ").toLowerCase() : "";
     dayEl.textContent = DAYS[day];
     whatEl.textContent = what ? `Dagens pass: ${what}` : "Vilodag";
-    ticks.forEach((t, i) => t.classList.toggle("on", i === day));
+    ticks.forEach((t, i) => {
+      t.classList.toggle("on", i === day);
+      if (i === day) t.setAttribute("aria-current", "date");
+      else t.removeAttribute("aria-current");
+    });
     for (const m of Object.keys(NAMES)) {
       const t = tone(m, day);
       for (const el of root.querySelectorAll(`.m[data-m="${m}"]`)) el.dataset.tone = t;
