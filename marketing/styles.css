@@ -476,6 +476,7 @@ h1 {
 /* The rule in words, so the colours never have to be guessed. */
 .legend {
   display: flex;
+  flex-direction: column;
   flex-wrap: wrap;
   gap: 4px 20px;
   margin: 0;
@@ -575,6 +576,11 @@ section.block .intro {
   vertical-align: 0.15em;
 }
 
+.pro.free {
+  border-color: oklch(1 0 0 / 0.25);
+  color: var(--text);
+}
+
 a.pro:hover {
   background: oklch(0.9 0.17 120 / 0.14);
 }
@@ -600,17 +606,15 @@ section.product {
   gap: 6px;
 }
 
+/* Each view is cut to the part its caption is about, shown near the app's real size. */
 .screens img {
   width: 100%;
   height: auto;
-  margin-bottom: 22px;
-  border: clamp(4px, 0.5vw, 7px) solid oklch(0.2 0.005 260);
-  border-radius: clamp(24px, 2.8vw, 40px);
-  outline: 1px solid oklch(1 0 0 / 0.12);
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: clamp(16px, 1.8vw, 24px);
   background: var(--surface);
-  box-shadow:
-    0 2px 4px oklch(0 0 0 / 0.4),
-    0 28px 56px -24px oklch(0 0 0 / 0.9);
+  box-shadow: 0 24px 48px -28px oklch(0 0 0 / 0.9);
 }
 
 .screens h3 {
@@ -837,10 +841,6 @@ section.product {
 }
 
 /* Questions drawn as sent messages, so they read as a conversation and not as buttons. */
-.demo.coach {
-  align-content: center;
-}
-
 .chips {
   display: grid;
   margin: 0;
@@ -891,12 +891,24 @@ section.product {
 }
 
 .offer .prices {
-  display: grid;
-  grid-template-columns: repeat(3, max-content);
-  gap: 4px 20px;
+  display: block;
+  margin-top: 4px;
   color: var(--accent-ink);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* A PRO tag jumps here; the row says so for a moment. */
+.offer #pro:target {
+  animation: landed 1.6s var(--ease);
+  border-radius: 8px;
+}
+
+@keyframes landed {
+  from {
+    background: oklch(0.16 0.01 260 / 0.12);
+    box-shadow: 0 0 0 8px oklch(0.16 0.01 260 / 0.12);
+  }
 }
 
 /* Under the closing line: how fast it is to start. */
@@ -1178,24 +1190,7 @@ article.legal a {
 @media (min-width: 900px) {
   .screens {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 80px clamp(32px, 4vw, 56px);
-  }
-
-  .screens li {
-    justify-self: center;
-    width: min(100%, 340px);
-  }
-
-  .screens h3 {
-    font-size: 22px;
-  }
-}
-
-/* Wide screens: the four views in one row, as one strip of the app. */
-@media (min-width: 1100px) {
-  .screens {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(24px, 2.4vw, 40px);
+    gap: 56px clamp(32px, 4vw, 56px);
   }
 
   .screens li {
@@ -1203,9 +1198,11 @@ article.legal a {
   }
 
   .screens h3 {
-    font-size: 20px;
+    font-size: 22px;
   }
 }
+
+
 
 @media (min-width: 900px) {
   .hero {
@@ -1286,5 +1283,9 @@ header.site {
 
   @view-transition {
     navigation: none;
+  }
+
+  .offer #pro:target {
+    animation: none;
   }
 }

@@ -30,6 +30,7 @@
       <main>
         <article class="legal">
           <h1>Sidan finns inte</h1>
+          <p class="updated" id="saknas" hidden></p>
           <p>
             Länken kan vara fel eller gammal. Gå till <a href="/">startsidan</a>, öppna
             <a href="https://app.aequiv.com">appen i webbläsaren</a> eller läs
@@ -47,5 +48,17 @@
         <p>© 2026 Aequiv</p>
       </footer>
     </div>
+    <script>
+      // Name the address that was asked for, so the visitor sees what went wrong.
+      const missing = document.getElementById("saknas");
+      let path = location.pathname;
+      try {
+        path = decodeURI(path);
+      } catch {
+        // A malformed address is shown as it came.
+      }
+      missing.textContent = `Adressen ${path} finns inte på aequiv.com.`;
+      missing.hidden = false;
+    </script>
   </body>
 </html>
