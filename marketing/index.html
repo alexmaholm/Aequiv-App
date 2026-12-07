@@ -52,8 +52,8 @@
           <div class="hero-text">
             <h1 id="rubrik">Mat, träning och vila. I balans.</h1>
             <p class="lead">
-              Logga mat, träning och vila i samma app. Med PRO, 7 dagar gratis, fotar du tallriken och
-              loggar set med rösten. AI-coachen hjälper dig att hitta nästa steg.
+              Logga mat, träning och vila i samma app. Fota tallriken, logga set med rösten och fråga
+              AI-coachen om nästa steg.
             </p>
             <div class="cta">
               <a class="button" href="https://app.aequiv.com">
@@ -93,6 +93,7 @@
                 step="1"
                 value="6"
                 aria-label="Dag i exempelveckan"
+                aria-describedby="dra"
               />
               <div class="ticks" aria-hidden="true">
                 <span>Mån</span><span>Tis</span><span>Ons</span><span>Tor</span><span>Fre</span
@@ -100,16 +101,16 @@
               </div>
             </div>
             <figcaption>
-              <ul class="legend" aria-label="Färgerna">
-                <li><i data-tone="vila"></i>Vila – tränad i dag, behöver vila</li>
-                <li><i data-tone="snart"></i>Återhämtar – tränad i går</li>
-                <li><i data-tone="redo"></i>Redo – tränad för 2+ dagar sedan</li>
-                <li><i data-tone="ny"></i>Grå – inte tränad än (syns i appen)</li>
+              <ul class="legend" aria-label="Färgerna, efter när muskeln tränades">
+                <li><i data-tone="vila"></i>Vila: i dag</li>
+                <li><i data-tone="snart"></i>Återhämtar: i går</li>
+                <li><i data-tone="redo"></i>Redo: 2+ dagar</li>
+                <li><i data-tone="ny"></i>Ej tränad än</li>
               </ul>
-              <p class="hint" data-hint hidden>Dra i reglaget för att byta dag.</p>
               <p class="live" aria-live="polite" data-live></p>
               <p class="note">
-                <span>Exempelvecka. Muskelkartan ingår i <a href="#pro">PRO</a>, 7 dagar gratis på webben.</span>
+                <span id="dra">Exempelvecka. Dra i reglaget för att byta dag. Muskelkartan ingår i
+                  <a href="#pro">PRO</a>.</span>
                 <button class="replay" type="button" hidden>Spela upp veckan</button>
               </p>
             </figcaption>
@@ -220,6 +221,7 @@
                   <li><span>Set 1</span><b>10 × 80 kg</b><svg viewBox="0 0 16 16" focusable="false"><path d="m3.5 8.5 3 3 6-7" /></svg></li>
                   <li><span>Set 2</span><b>10 × 80 kg</b><svg viewBox="0 0 16 16" focusable="false"><path d="m3.5 8.5 3 3 6-7" /></svg></li>
                   <li class="now"><span>Set 3</span><b>10 × 80 kg</b><svg viewBox="0 0 16 16" focusable="false"><path d="m3.5 8.5 3 3 6-7" /></svg></li>
+                  <li class="next"><span>Set 4</span><b>Säg ”klar” när du är klar</b></li>
                 </ol>
               </div>
               <h3>Logga med rösten <a class="pro" href="#pro" title="Ingår i PRO, 7 dagar gratis på webben" aria-label="Ingår i PRO, 7 dagar gratis på webben">PRO</a></h3>
@@ -287,9 +289,10 @@
               <div id="pro">
                 <dt>PRO</dt>
                 <dd>
-                  Muskelkarta, fotologg och röstloggning. 7 dagar gratis på webben, utan betalkort.
-                  Sedan fortsätter gratisversionen. Provperioden startar utan konto. Fotologgen
-                  använder AI och kräver därför ett gratis konto.
+                  Muskelkarta, fotologg och röstloggning.
+                  <span class="line">7 dagar gratis på webben, utan betalkort. Sedan fortsätter
+                    gratisversionen.</span>
+                  <span class="line">Fotologgen kräver ett gratis konto.</span>
                   <span class="prices">I apparna, när de släpps: 79 kr/mån, 199 kr/kvartal eller 699
                     kr/år.</span>
                 </dd>

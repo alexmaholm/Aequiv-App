@@ -19,7 +19,6 @@
   const whatEl = root.querySelector("[data-what]");
   const ticks = [...root.querySelectorAll(".ticks span")];
   const replay = root.querySelector(".replay");
-  const hint = root.querySelector("[data-hint]");
   const live = root.querySelector("[data-live]");
   // Screen readers hear the day once it settles, not every step of the playback.
   const announce = (day) => {
@@ -124,7 +123,6 @@
     stop();
     show(Number(range.value));
     announce(Number(range.value));
-    hint.hidden = true;
   });
   for (const type of ["pointerdown", "keydown", "focus"]) range.addEventListener(type, stop);
   // A hidden tab must not play the moment unseen: finish it in its resting state.
@@ -144,7 +142,6 @@
   }
 
   root.querySelector(".scrub").hidden = false;
-  hint.hidden = false;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   // With reduced motion the week never plays; the slider is the way through it.
   replay.hidden = still;

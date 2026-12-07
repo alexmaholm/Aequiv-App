@@ -476,7 +476,6 @@ h1 {
 /* The rule in words, so the colours never have to be guessed. */
 .legend {
   display: flex;
-  flex-direction: column;
   flex-wrap: wrap;
   gap: 4px 20px;
   margin: 0;
@@ -510,16 +509,6 @@ h1 {
 .legend [data-tone="ny"] {
   background: oklch(0.36 0.008 260);
   box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.25);
-}
-
-.week .hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-}
-
-.week .hint[hidden] {
-  display: none;
 }
 
 /* Read aloud, never shown. */
@@ -812,6 +801,11 @@ section.product {
   font-weight: 600;
 }
 
+.sets .next b {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 /* The photo: a drawn bowl in a viewfinder, then what the AI made of it. */
 .demo .shot {
   width: 100%;
@@ -867,7 +861,7 @@ section.product {
 
 /* Questions drawn as sent messages, so they read as a conversation and not as buttons. */
 .demo.coach {
-  align-content: space-between;
+  align-content: start;
 }
 
 .composer {
@@ -939,6 +933,10 @@ section.product {
 .offer dd {
   margin: 0;
   color: oklch(0.32 0.04 120);
+}
+
+.offer .line {
+  display: block;
 }
 
 .offer .prices {
@@ -1225,7 +1223,9 @@ article.legal a {
   }
 
   .legend {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 4px 20px;
   }
 
   .duo {
