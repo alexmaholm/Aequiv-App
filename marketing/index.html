@@ -43,14 +43,14 @@
         <nav class="site" aria-label="Huvudmeny">
           <a href="#funktioner">Funktioner</a>
           <a class="wide" href="support">Support</a>
-          <a class="pill" href="https://app.aequiv.com">Prova gratis</a>
+          <a class="pill" href="https://app.aequiv.com">Prova gratis på webben</a>
         </nav>
       </header>
 
       <main>
         <section class="hero" aria-labelledby="rubrik">
           <div class="hero-text">
-            <h1 id="rubrik">Allt i balans, på en skärm.</h1>
+            <h1 id="rubrik">Mat, träning och vila. I balans.</h1>
             <p class="lead">
               Logga mat, pass och vila i samma app. Fota tallriken, logga set med rösten och låt
               AI-coachen hjälpa dig att hitta nästa steg.
@@ -103,7 +103,7 @@
                 <li><i data-tone="redo"></i>Två dagar eller mer: redo</li>
               </ul>
               <p>
-                Exempelvecka med muskelkartan från <a href="#borja">PRO</a>.
+                Exempelvecka med muskelkartan, som ingår i <a href="#borja">PRO</a> (7 dagar gratis).
                 <button class="replay" type="button" hidden>Spela upp veckan</button>
               </p>
             </figcaption>
@@ -149,7 +149,7 @@
                 decoding="async"
                 alt="Träningssidan med veckan och muskelkartan"
               />
-              <h3>Återhämtning per muskel <a class="pro" href="#borja" title="Vad ingår i PRO?">PRO</a></h3>
+              <h3>Återhämtning per muskel <a class="pro" href="#borja" aria-label="Ingår i PRO, se vad det kostar">PRO</a></h3>
               <p>Se vad som är redo, vad som återhämtar sig och vad som behöver vila.</p>
             </li>
             <li>
@@ -165,7 +165,12 @@
               <p>Aktiva dagar i rad, veckans vanor och personbästa per övning.</p>
             </li>
           </ul>
-          <div class="dots" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+          <div class="dots" hidden>
+            <button type="button" aria-label="Visa skärm 1 av 4"></button
+            ><button type="button" aria-label="Visa skärm 2 av 4"></button
+            ><button type="button" aria-label="Visa skärm 3 av 4"></button
+            ><button type="button" aria-label="Visa skärm 4 av 4"></button>
+          </div>
         </section>
 
         <section class="block talk" aria-labelledby="prata">
@@ -174,19 +179,26 @@
           <div class="duo">
             <article class="pane">
               <div class="demo photo" aria-hidden="true">
-                <p class="said">
-                  <svg viewBox="0 0 16 16" focusable="false">
-                    <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h1.6l1.2-1.5h3.4L10.9 4h1.6A1.5 1.5 0 0 1 14 5.5v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z" />
-                    <circle cx="8" cy="8.5" r="2.5" />
-                  </svg>
-                  Gröt med bär och kvarg
-                </p>
+                <svg class="shot" viewBox="0 0 240 132" focusable="false">
+                  <path class="frame" d="M14 34V14h20M206 14h20v20M226 98v20h-20M34 118H14V98" />
+                  <g transform="translate(120 66) scale(1.3) translate(-120 -66)">
+                  <ellipse class="bowl-rim" cx="120" cy="70" rx="62" ry="34" />
+                  <ellipse class="oats" cx="120" cy="66" rx="52" ry="26" />
+                  <ellipse class="quark" cx="104" cy="62" rx="20" ry="10" />
+                  <circle class="berry" cx="134" cy="58" r="6" />
+                  <circle class="berry" cx="146" cy="66" r="5.5" />
+                  <circle class="berry" cx="132" cy="72" r="5" />
+                  <circle class="berry b2" cx="120" cy="54" r="4.5" />
+                  <circle class="berry b2" cx="148" cy="54" r="4" />
+                  </g>
+                </svg>
+                <p class="result"><b>Gröt med bär och kvarg</b><span>1 portion</span></p>
                 <p class="macros">
                   <span><b>31 g</b>Protein</span><span><b>54 g</b>Kolhydrater</span
                   ><span><b>10 g</b>Fett</span><span><b>430</b>kcal</span>
                 </p>
               </div>
-              <h3>Fota tallriken <a class="pro" href="#borja" title="Vad ingår i PRO?">PRO</a></h3>
+              <h3>Fota tallriken <a class="pro" href="#borja" aria-label="Ingår i PRO, se vad det kostar">PRO</a></h3>
               <p>AI:n föreslår maträtt och näring. Du justerar innan du sparar.</p>
             </article>
             <article class="pane">
@@ -198,24 +210,29 @@
                   </svg>
                   ”Tio reps på åttio kilo”
                 </p>
-                <p class="logged">
-                  <span>Set 3</span><b>10 × 80 kg</b>
-                  <svg viewBox="0 0 16 16" focusable="false"><path d="m3.5 8.5 3 3 6-7" /></svg>
-                </p>
+                <ol class="sets">
+                  <li><span>Set 1</span><b>10 × 80 kg</b><svg viewBox="0 0 16 16" focusable="false"><path d="m3.5 8.5 3 3 6-7" /></svg></li>
+                  <li><span>Set 2</span><b>10 × 80 kg</b><svg viewBox="0 0 16 16" focusable="false"><path d="m3.5 8.5 3 3 6-7" /></svg></li>
+                  <li class="now"><span>Set 3</span><b>10 × 80 kg</b><svg viewBox="0 0 16 16" focusable="false"><path d="m3.5 8.5 3 3 6-7" /></svg></li>
+                </ol>
               </div>
-              <h3>Logga set med rösten <a class="pro" href="#borja" title="Vad ingår i PRO?">PRO</a></h3>
+              <h3>Logga set med rösten <a class="pro" href="#borja" aria-label="Ingår i PRO, se vad det kostar">PRO</a></h3>
               <p>Säg reps och vikt mellan seten. Säg ”klar” så bockas setet av.</p>
             </article>
             <article class="pane">
-              <ul class="demo chips" aria-label="Exempel på frågor till coachen">
-                <li>Vad passar bra att äta nu för att nå mitt mål?</li>
-                <li>Jag känner mig lite seg idag – hur borde jag träna?</li>
-                <li>Hur ser min balans ut hittills idag?</li>
-                <li class="reply">
-                  Du har 57 g protein kvar idag. Kvarg med bär eller en omelett passar bra till
-                  kvällen.
-                </li>
-              </ul>
+              <div class="demo coach">
+                <ul class="chips" aria-label="Exempel på en fråga och ett svar">
+                  <li>Vad passar bra att äta nu för att nå mitt mål?</li>
+                  <li class="reply">
+                    Du har 57 g protein kvar idag. Kvarg med bär eller en omelett passar bra till
+                    kvällen.
+                  </li>
+                </ul>
+                <p class="more">
+                  Fler förslag i appen: ”Jag känner mig lite seg idag – hur borde jag träna?” och ”Hur
+                  ser min balans ut hittills idag?”
+                </p>
+              </div>
               <h3>Fråga AI-coachen</h3>
               <p>Om mat och träning, utifrån din dag. Svaret ovan är ett exempel.</p>
             </article>
@@ -224,26 +241,24 @@
 
         <section class="block privacy" aria-labelledby="integritet-rubrik">
           <h2 id="integritet-rubrik">Du väljer var din data finns.</h2>
-          <ul class="facts">
+          <ol class="path">
             <li>
-              <h3>Fungerar utan konto</h3>
+              <h3>Telefonen</h3>
+              <p>Allt sparas här. Appen fungerar utan konto.</p>
+            </li>
+            <li>
+              <h3>Molnet, om du vill</h3>
+              <p>Med konto synkas en kopia, så att du kan byta telefon.</p>
+            </li>
+            <li>
+              <h3>Google Gemini, när du ber om det</h3>
               <p>
-                Utan konto sparas allt på telefonen. Med konto synkas en kopia till molnet, så att
-                du kan byta telefon.
+                Ett foto eller en text skickas bara när du använder en AI-funktion. Vi sparar inte
+                bilderna. Google behandlar dem enligt villkoren för Gemini API.
               </p>
             </li>
-            <li>
-              <h3>AI bara när du ber om det</h3>
-              <p>
-                Ett foto eller en text skickas till Google Gemini först när du använder en
-                AI-funktion. Vi sparar inte bilderna.
-              </p>
-            </li>
-            <li>
-              <h3>Ingen spårning</h3>
-              <p>Vi säljer inte data och använder inga spårningsnätverk.</p>
-            </li>
-          </ul>
+          </ol>
+          <p class="nope">Ingen spårning. Vi säljer inte data och använder inga spårningsnätverk.</p>
           <p class="hint">
             Läs <a href="integritet">integritetspolicyn</a> och
             <a href="villkor">användarvillkoren</a>.
@@ -267,7 +282,8 @@
                 <dt>PRO</dt>
                 <dd>
                   Muskelkarta, fotologg och röstloggning. 7 dagar gratis utan betalkort, sedan
-                  fortsätter gratisversionen.
+                  fortsätter gratisversionen. När apparna släpps kostar PRO 79 kr i månaden, 199 kr
+                  i kvartalet eller 699 kr om året.
                 </dd>
               </div>
             </dl>
