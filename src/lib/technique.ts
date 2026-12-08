@@ -668,9 +668,3 @@ export const TECHNIQUE: Record<Pattern, Technique> = {
     "Spänner axlarna – slappna av i överkroppen.",
   ),
 };
-
-/**
- * Riktiga videoloopar per övnings-id. Fyll på med länkar (MP4/WebM) när licensierade videor finns;
- * övningar utan video visar rörelsefiguren.
- */
-export const VIDEOS: Record<string, string> = {};
