@@ -18,11 +18,13 @@ def clear_scene():
         bpy.data.objects.remove(ob, do_unlink=True)
 
 
-def render_settings(frames: int, out: str, samples=32, engine="cycles"):
+def render_settings(frames: int, out: str, samples=16, engine="cycles"):
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE" if engine == "eevee" else "CYCLES"
     cy = sc.cycles
     cy.samples = samples
+    cy.use_adaptive_sampling = True
+    sc.render.use_persistent_data = True  # keep the scene on the GPU between frames: about 2x faster
     cy.use_denoising = True
     cy.device = "GPU"
     prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -124,3 +126,47 @@ def iron(name="Iron"):
 
 def deg(x):
     return math.radians(x)
+
+
+def _corners(objs):
+    dg = bpy.context.evaluated_depsgraph_get()
+    out = []
+    for ob in objs:
+        for o in [ob, *ob.children_recursive]:
+            if o.type != "MESH":
+                continue
+            ev = o.evaluated_get(dg)
+            out += [ev.matrix_world @ Vector(c) for c in ev.bound_box]
+    return out
+
+
+def fit_camera(direction, lens, objs, frames, margin=0.06):
+    """A camera looking along -direction at the objects, as close as it can be while everything in
+    `objs` stays inside the frame (with `margin` of the frame to spare) in every one of `frames`."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    keep = sc.frame_current
+    pts = []
+    for f in frames:
+        sc.frame_set(f)
+        pts += _corners(objs)
+    sc.frame_set(keep)
+    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    target = (lo + hi) / 2
+    d = Vector(direction).normalized()
+    cam = camera(target + 4 * d, target, lens)
+    near, far = 0.5, 30.0
+    for _ in range(30):
+        mid = (near + far) / 2
+        cam.location = target + mid * d
+        bpy.context.view_layer.update()
+        vs = [world_to_camera_view(sc, cam, p) for p in pts]
+        inside = all(margin <= v.x <= 1 - margin and margin <= v.y <= 1 - margin and v.z > 0 for v in vs)
+        if inside:
+            far = mid
+        else:
+            near = mid
+    cam.location = target + far * d
+    bpy.context.view_layer.update()
+    return cam
