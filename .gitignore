@@ -34,3 +34,6 @@ native-dist
 *.njsproj
 *.sln
 *.sw?
+
+# Blender renders for the 3D exercise clips (scratch, not shipped)
+.figure3d-out/
