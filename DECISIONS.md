@@ -13,3 +13,5 @@ Beslut hämtade ur `AGENTS.md`. Ursprungsdatum är okända. Nya beslut skrivs h�
 | Näringsvärden parsas med `parseNutrition` innan de sparas | Gemensam decimal- och icke-negativ validering |
 | Typsnitt via Fontsource-CSS | Ingen extern fonthost |
 | Betalningar kräver separat implementation, befintlig lokal lagring bevaras | |
+| Pris: 79 kr/månad, 199 kr/kvartal, 699 kr/år, alla med 7 dagars gratis provperiod. Webben har bara en engångs-provperiod, köp sker i appen | Beslutat december 2026 (699 kr valdes framför 599 kr efter kalkyl). Källa: handoff-minne, ej omverifierat |
+| Claude Code och Codex arbetar samtidigt via egna worktrees, egna grenar och utkast-PR som claim | Beslutat 2026-12-17 av användaren. Se `WIKI/Workflows/git-arbetsflode.md` i valvet |
