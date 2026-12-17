@@ -1,0 +1,16 @@
+# CHANGELOG
+
+Endast viktiga förändringar. Äldre historik finns i git.
+
+## 2026-12-07
+- Android-release signeras med lokal upload-nyckel (#50).
+
+## 2026-12-03
+- Övningsdemos: L-sit på parallettes, bandövningar anger bandet (#48).
+- Övningsdemos visar övningen som den utförs (#47).
+
+## 2026-12-02
+- Samma människofigur i muskelkartan och övningsdemos.
+- Dynamic Type: följer iPhones textstorlek (#44).
+- Hem: dagens pass ritat på kroppen (#45).
+- Ny webbplats med fungerande primär åtgärd (#46) och butikslistning (#42).
