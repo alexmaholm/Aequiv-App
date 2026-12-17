@@ -1,22 +1,26 @@
 # STATUS
 
-Uppdaterad: 2026-12-17. Källa: repots git-historik, `REVIEW.md` och `roadmap.md`. Verifiera med ägaren vid tveksamhet.
+Uppdaterad: 2026-12-17. Varje avsnitt anger källa och datum. Uppgifter från Claudes gamla handoff-minne (2026-12-01 och 12-07) är **inte verifierade nu**.
 
-- **Aktiv agent:** ingen
-- **Huvudgren:** `main`, senast sammanslagen PR #50 (2026-12-07, signering av Android-release med lokal upload-nyckel)
+Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr list`. Regler: se `AGENTS.md` och kunskapsvalvet (`WIKI/Workflows/git-arbetsflode.md`).
 
-## Senast gjort
-- Exercise-figur: mänsklig figur i alla övningsdemos, muskelkarta, L-sit och bandövningar (PR #47–#48, 2026-12-02/03).
-- Android-release signeras med lokal upload-nyckel (PR #50).
+## Kod (källa: git och `REVIEW.md`, 2026-12-17)
+- `main` ligger på PR #51. Senaste kodändring: PR #50, signering av Android-release med lokal upload-nyckel (2026-12-07).
+- Servern kräver inloggning för alla AI-funktioner, och fotogränsen räknar följdfrågor. Textlogg och coach saknar daglig gräns på servern.
+- Migreringen `drizzle/migrations/0002_photo_followups.sql` ska köras före deploy av fotogränsen. Om den är körd är okänt.
+- Grenar i användarens lokala kopior (ej bekräftat): `feat/exercise-3d-curl` (osparat arbete med `tools/figure3d/`), `web/snyggare-hemsida`.
 
-## Pågående arbete (enligt grenar i lokala kopior, ej bekräftat)
-- `feat/exercise-3d-curl`: osparat arbete med `tools/figure3d/` och iOS-vyn.
-- `web/snyggare-hemsida`: webbplatsens utseende.
-
-## Öppna punkter
-- Textlogg och coach saknar daglig gräns på servern (`REVIEW.md`).
-- Etapp 4 (träningslyft), smarta vardagsrekommendationer, namnbyte från Balans och prissättning är öppna i `roadmap.md`.
-- Migreringen `drizzle/migrations/0002_photo_followups.sql` ska köras före deploy av fotogränsen (`REVIEW.md`). Om den är körd är okänt.
+## Lansering (källa: handoff-minne 2026-12-01 till 12-07, ej verifierat)
+- **App Store Connect:** appen Aequiv finns (bundle-ID `com.aequiv.app`, SKU `aequiv-ios`). Prenumerationsgruppen "Aequiv PRO" har tre produkter (se `DECISIONS.md`). Status: Prepare for Submission. Paid Apps Agreement väntar på användaruppgifter (bankkonto). Saknas: svenska visningsnamn och beskrivning, granskningsbild, tillgänglighet.
+- **Google Play:** appen `com.aequiv.app` finns som utkast. Version 1.0 är uppladdad (2026-12-04) till internt test, utan testare. Play App Signing är på. Användarens verifiering (enhet, telefonnummer, id) var pågående. Ny uppladdningsnyckel väntar på användarens ja. Därefter 14 dagars slutet test med 12 testare före produktionsansökan.
+- **RevenueCat:** projekt "Aequiv", entitlement `aequiv_pro`, erbjudandet `default`. Play-appen saknar JSON-nyckel för servicekonto.
+- **Bygge (Android):** `bun install`, `npm run build:native`, sedan `./gradlew bundleRelease` i `android/` med JDK 21 och Android SDK. Signering via `android/keystore.properties` (gitignorerad).
+- **Hosting:** Vercel, `aequiv-app` serverar app.aequiv.com, `aequiv-marketing` (rotmapp `marketing`) serverar aequiv.com.
 
 ## Nästa steg
-Okänt. Ägaren avgör.
+Ägaren avgör riktningen. Förslag enligt handoff, i ordning:
+1. Användaren: slutföra Play-verifiering och bankkonto i App Store Connect.
+2. Claude/Codex: signerad `.aab` och internt test när uppladdningsnyckel finns.
+3. Claude/Codex: daglig AI-gräns på servern för textlogg och coach. Integritetspolicyn på aequiv.com saknar RevenueCat.
+4. Claude/Codex: App Store Connect-metadata på svenska.
+5. Därefter `roadmap.md`: etapp 4 (träningslyft).
