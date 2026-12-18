@@ -21,6 +21,6 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 Ägaren avgör riktningen. Förslag enligt handoff, i ordning:
 1. Användaren: slutföra Play-verifiering och bankkonto i App Store Connect.
 2. Claude/Codex: signerad `.aab` och internt test när uppladdningsnyckel finns.
-3. Claude/Codex: Integritetspolicyn på aequiv.com saknar RevenueCat.
-4. Ägaren: lägg in texterna från `store/listing-sv.md` (klara, kontrollerade 2026-12-18) i App Store Connect och Play Console, fyll i supportadressen för Play och kontrollera Apple App Privacy och Googles Data safety mot integritetspolicyn.
+3. Ägaren avgör: de tre luckorna i `store/privacy-answers-sv.md` (radering av räknare och RevenueCat-kund, hostingleverantör i policyn, policyns datum). RevenueCat står redan i policyn (sedan 2026-12-02).
+4. Ägaren: lägg in texterna från `store/listing-sv.md` (klara, kontrollerade 2026-12-18) i App Store Connect och Play Console, fyll i supportadressen för Play och kontrollera Apple App Privacy och Googles Data safety mot `store/privacy-answers-sv.md`.
 5. Därefter `roadmap.md`: etapp 4 (träningslyft).
