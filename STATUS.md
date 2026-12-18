@@ -2,10 +2,10 @@
 
 Uppdaterad: 2026-12-17. Varje avsnitt anger källa och datum. Uppgifter från Claudes gamla handoff-minne (2026-12-01 och 12-07) är **inte verifierade nu**.
 
-Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr list`. Regler: se `AGENTS.md` och kunskapsvalvet (`WIKI/Workflows/git-arbetsflode.md`).
+Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr list`. Regler: se `AGENTS.md` och kunskapsvalvet (`wiki/Workflows/git-arbetsflode.md`).
 
 ## Kod (källa: git och `REVIEW.md`, 2026-12-17)
-- `main` ligger på PR #51. Senaste kodändring: PR #50, signering av Android-release med lokal upload-nyckel (2026-12-07).
+- Aktuell `main`: kör `git log origin/main -1` (skriv inte commit eller PR-nummer här, det blir fel direkt). Senaste kodändringar: PR #49 (inloggning från startskärmen, toasts under Dynamic Island, 2026-12-18) och PR #50 (signering av Android-release, 2026-12-07).
 - Servern kräver inloggning för alla AI-funktioner, och fotogränsen räknar följdfrågor. Textlogg och coach har dagliga serverbegränsningar (30 och 40 per dag, migrering `0003_ai_usage.sql`).
 - Migreringarna `0001`–`0003` i `drizzle/migrations/` ska köras före deploy av koden som använder dem. Om den är körd är okänt.
 - Grenar i användarens lokala kopior (ej bekräftat): `feat/exercise-3d-curl` (osparat arbete med `tools/figure3d/`), `web/snyggare-hemsida`.
