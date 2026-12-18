@@ -7,7 +7,8 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const id = context.userId;
-    await supabaseAdmin.from("user_state").delete().eq("user_id", id);
+    const { deleteUserData } = await import("./accountData");
+    await deleteUserData(supabaseAdmin as unknown as Parameters<typeof deleteUserData>[0], id);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(id);
     if (error) throw new Error("Kunde inte radera kontot");
     return { ok: true };
