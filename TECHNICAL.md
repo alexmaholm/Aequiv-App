@@ -13,7 +13,7 @@ TanStack Start, React, Tailwind, Drizzle, Supabase (auth och `user_state`), Capa
 - `src/routes/`, `src/components/`: gränssnitt och sidor
 - `src/test/`: tester. Ändrar du regler i `src/lib/` ska ett test läggas till eller uppdateras
 - `drizzle/`: schema och migreringar. `supabase/`: konfiguration
-- `ios/`, `android/`: native projekt. `tools/figure3d/`: Blender-verktyg för övningsfiguren
+- `ios/`, `android/`: native projekt. `tools/figure3d/`: Blender-verktyg för övningsfiguren (finns bara på lokala grenar, inte på `main`)
 - `docs/release.md`: publicering i App Store och Google Play
 
 ## Miljövariabler

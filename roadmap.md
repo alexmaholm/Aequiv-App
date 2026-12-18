@@ -10,7 +10,7 @@
 - [x] Etapp 2 – Vattentracker: glas om 250 ml mot dagligt mål, på mat- och hemsidan.
 - [x] Etapp 3 – Hälsoscore och dagliga vanor (vatten, frukt & grönt, sömn, regelbundna måltider) med uppmuntrande feedback.
 - [x] Avrunda alla näringsvärden till max en decimal (kalorier heltal) i matlogg, AI-textlogg, favoriter och veckoplan.
-- [ ] Etapp 4 – Träningslyft: 100+ sökbara övningspresets, egna övningar, beskrivningar, tips, lätta videor, set/reps/vikt, historik, vilotimer och muskelåterhämtning.
+- [ ] Etapp 4 – Träningslyft (delvis byggt: 353 övningspresets, egna övningar, tips, set/reps/vikt, vilotimer och muskelåterhämtning finns; kontrollera vad som återstår): 100+ sökbara övningspresets, egna övningar, beskrivningar, tips, lätta videor, set/reps/vikt, historik, vilotimer och muskelåterhämtning.
 - [ ] Smarta vardagsrekommendationer: måltider som fyller dagens kvarvarande luckor.
 - [ ] Stämma av namnbyte från Balans samt prissättning för gratis- och PRO-nivå.
 - [x] Snabbstart: en skärm in i appen (namn valfritt), teknisk ton, dataexport i Inställningar och hemskärmsikon-cachefix.
