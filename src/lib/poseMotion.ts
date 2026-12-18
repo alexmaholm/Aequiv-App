@@ -29,8 +29,9 @@ function delta(a: number, b: number): number {
 }
 
 /**
- * The pose at t (0 = a, 1 = b). `turn` picks the direction for a joint whose rotation is close to
- * 180°, where the shortest way round is ambiguous: 1 = clockwise on screen, -1 = counter-clockwise.
+ * The pose at t (0 = a, 1 = b). `turn` picks the direction for a joint that turns more than 90°,
+ * where the short way round can pass through the body (a forearm swinging up into a clean's rack
+ * position): 1 = clockwise on screen, -1 = counter-clockwise. Smaller turns always take the short way.
  * `depth` lists joints that move towards or away from the viewer (a fly, an external rotation):
  * on a flat figure those look shorter halfway, so they move in a straight line instead.
  */
@@ -78,7 +79,7 @@ export function interpolatePose<K extends string>(
     const aa = Math.atan2(va[1], va[0]);
     let d = delta(aa, Math.atan2(vb[1], vb[0]));
     const hint = turn[j];
-    if (hint && Math.abs(d) > (150 * Math.PI) / 180 && Math.sign(d) !== hint) {
+    if (hint && Math.abs(d) > Math.PI / 2 && Math.sign(d) !== hint) {
       d += hint * 2 * Math.PI;
     }
     const ang = aa + d * t;
@@ -87,14 +88,15 @@ export function interpolatePose<K extends string>(
     out[j] = [p[0] + Math.cos(ang) * l, p[1] + Math.sin(ang) * l];
   }
   // Planted hands and feet (same place at both ends) stay put: solve the elbow or knee so the
-  // limb reaches them with its own length, bending to the same side as in the first pose.
+  // limb reaches them with its own length, bending to the side of the end pose where it is bent
+  // most. A limb drawn nearly straight can lean a hair either way, which says nothing.
   for (const [root, mid, end] of LIMBS) {
     if (!A[end] || !B[end] || !A[mid] || !A[root] || depth.includes(end) || depth.includes(mid))
       continue;
     if (Math.hypot(A[end]![0] - B[end]![0], A[end]![1] - B[end]![1]) > 0.5) continue;
     const l1 = lerpLen(A, B, root, mid, t);
     const l2 = lerpLen(A, B, mid, end, t);
-    const side = Math.sign(cross(sub(A[end]!, A[root]!), sub(A[mid]!, A[root]!))) || 1;
+    const side = bendSide(A, B, root, mid, end) || 1;
     const target = lin(end);
     const r = out[root]!;
     const m = twoBone(r, target, l1, l2, side);
@@ -104,6 +106,25 @@ export function interpolatePose<K extends string>(
     out[end] = [m[0] + dir[0] * l2, m[1] + dir[1] * l2];
   }
   return out as Record<K, Point>;
+}
+
+/** Which way a limb bends: the side of whichever end pose bends it most, 0 if neither does. */
+function bendSide(
+  A: Record<string, Point>,
+  B: Record<string, Point>,
+  root: string,
+  mid: string,
+  end: string,
+): number {
+  const bend = (P: Record<string, Point>) => {
+    if (!P[root] || !P[mid] || !P[end]) return 0;
+    const u = sub(P[end]!, P[root]!);
+    const v = sub(P[mid]!, P[root]!);
+    return cross(u, v) / (Math.hypot(u[0], u[1]) * Math.hypot(v[0], v[1]) || 1);
+  };
+  const bendA = bend(A);
+  const bendB = bend(B);
+  return Math.sign(Math.abs(bendA) >= Math.abs(bendB) ? bendA : bendB);
 }
 
 const LIMBS: [string, string, string][] = [
@@ -138,4 +159,60 @@ export function twoBone(root: Point, target: Point, l1: number, l2: number, side
   const ang = Math.acos(Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))));
   const a = base + side * ang;
   return [root[0] + Math.cos(a) * l1, root[1] + Math.sin(a) * l1];
+}
+
+/** The two end poses of a movement, an optional pose halfway, and the hints for `interpolatePose`. */
+export type SceneMotion<K extends string> = {
+  a: Record<K, Point>;
+  b: Record<K, Point>;
+  mid?: Record<K, Point> | undefined;
+  turn?: Partial<Record<K, 1 | -1>> | undefined;
+  depth?: readonly K[] | undefined;
+  /** Where the figure stands, if not on the demo's floor. */
+  floorAt?: number | undefined;
+};
+
+/** The demo's floor line; y grows downwards. */
+export const FLOOR_Y = 91;
+
+/**
+ * The pose at t (0 = a, 1 = b), through the halfway pose at t = 0.5 when there is one. A hand or
+ * foot never goes below the floor: turning around hip and knee, a foot stepping from one spot on
+ * the floor to another would otherwise dip through it halfway.
+ */
+export function poseAt<K extends string>(sc: SceneMotion<K>, t: number): Record<K, Point> {
+  const { a, b, mid, turn, depth } = sc;
+  const [from, to, u] = !mid ? [a, b, t] : t < 0.5 ? [a, mid, t * 2] : [mid, b, (t - 0.5) * 2];
+  return keepAboveFloor(interpolatePose(from, to, u, turn, depth), from, to, sc.floorAt ?? FLOOR_Y);
+}
+
+/**
+ * Lifts a hand or foot that is below the floor back onto it, solving the elbow or knee so both
+ * bones keep their length. The limb bends to the side of the end pose where it is bent most, as
+ * a planted limb does: halfway, a nearly straight leg can lean a hair either way.
+ */
+function keepAboveFloor<K extends string>(
+  pose: Record<K, Point>,
+  from: Record<K, Point>,
+  to: Record<K, Point>,
+  floor: number,
+): Record<K, Point> {
+  const out = pose as Record<string, Point>;
+  const A = from as Record<string, Point>;
+  const B = to as Record<string, Point>;
+  for (const [root, mid, end] of LIMBS) {
+    const r = out[root];
+    const m = out[mid];
+    const e = out[end];
+    if (!r || !m || !e || e[1] <= floor || r[1] >= floor) continue;
+    const l1 = Math.hypot(m[0] - r[0], m[1] - r[1]);
+    const l2 = Math.hypot(e[0] - m[0], e[1] - m[1]);
+    const side = bendSide(A, B, root, mid, end) || Math.sign(cross(sub(e, r), sub(m, r))) || 1;
+    const target: Point = [e[0], floor];
+    const knee = twoBone(r, target, l1, l2, side);
+    const dir = norm2(sub(target, knee));
+    out[mid] = knee;
+    out[end] = [knee[0] + dir[0] * l2, knee[1] + dir[1] * l2];
+  }
+  return pose;
 }

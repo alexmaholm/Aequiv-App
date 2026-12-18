@@ -27,7 +27,8 @@ describe("övningsanimationer", () => {
           const lb = len(b[parent]!, b[j]!);
           const lmid = mid ? len(mid[parent]!, mid[j]!) : la;
           const lm = len(m[parent]!, m[j]!);
-          if (lm < Math.min(la, lb) * 0.99 || lm > Math.max(la, lb) * 1.01)
+          // Between a and the halfway pose, or between it and b: within the lengths it passes.
+          if (lm < Math.min(la, lb, lmid) * 0.99 || lm > Math.max(la, lb, lmid) * 1.01)
             bad.push(`${ex.name} ${j}`);
         }
       }
