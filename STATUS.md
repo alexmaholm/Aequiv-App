@@ -6,8 +6,8 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 
 ## Kod (källa: git och `REVIEW.md`, 2026-12-17)
 - `main` ligger på PR #51. Senaste kodändring: PR #50, signering av Android-release med lokal upload-nyckel (2026-12-07).
-- Servern kräver inloggning för alla AI-funktioner, och fotogränsen räknar följdfrågor. Textlogg och coach saknar daglig gräns på servern.
-- Migreringen `drizzle/migrations/0002_photo_followups.sql` ska köras före deploy av fotogränsen. Om den är körd är okänt.
+- Servern kräver inloggning för alla AI-funktioner, och fotogränsen räknar följdfrågor. Textlogg och coach har dagliga serverbegränsningar (30 och 40 per dag, migrering `0003_ai_usage.sql`).
+- Migreringarna `0001`–`0003` i `drizzle/migrations/` ska köras före deploy av koden som använder dem. Om den är körd är okänt.
 - Grenar i användarens lokala kopior (ej bekräftat): `feat/exercise-3d-curl` (osparat arbete med `tools/figure3d/`), `web/snyggare-hemsida`.
 
 ## Lansering (källa: handoff-minne 2026-12-01 till 12-07, ej verifierat)
@@ -21,6 +21,6 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 Ägaren avgör riktningen. Förslag enligt handoff, i ordning:
 1. Användaren: slutföra Play-verifiering och bankkonto i App Store Connect.
 2. Claude/Codex: signerad `.aab` och internt test när uppladdningsnyckel finns.
-3. Claude/Codex: daglig AI-gräns på servern för textlogg och coach. Integritetspolicyn på aequiv.com saknar RevenueCat.
+3. Claude/Codex: Integritetspolicyn på aequiv.com saknar RevenueCat.
 4. Claude/Codex: App Store Connect-metadata på svenska.
 5. Därefter `roadmap.md`: etapp 4 (träningslyft).

@@ -47,7 +47,7 @@ Om `app.aequiv.com` ligger nere fungerar allt utom AI.
 
 Testat i iOS-simulatorn. Appen ritar sin första sida 0,3–0,4 sekunder efter att webbvyn har startat.
 Simulatorn lägger till flera sekunder för att starta WebKit, så starttiden måste mätas på en riktig
-telefon. Android är inte byggt, eftersom Android Studio inte är installerat på datorn.
+telefon. Android 1.0 är byggd och signerad lokalt (se STATUS och PR #50), men inte starttidsmätt på telefon.
 
 ## Inloggning i apparna
 
