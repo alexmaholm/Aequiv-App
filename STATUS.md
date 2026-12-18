@@ -22,5 +22,5 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 1. Användaren: slutföra Play-verifiering och bankkonto i App Store Connect.
 2. Claude/Codex: signerad `.aab` och internt test när uppladdningsnyckel finns.
 3. Claude/Codex: Integritetspolicyn på aequiv.com saknar RevenueCat.
-4. Claude/Codex: App Store Connect-metadata på svenska.
+4. Ägaren: lägg in texterna från `store/listing-sv.md` (klara, kontrollerade 2026-12-18) i App Store Connect och Play Console, fyll i supportadressen för Play och kontrollera Apple App Privacy och Googles Data safety mot integritetspolicyn.
 5. Därefter `roadmap.md`: etapp 4 (träningslyft).
