@@ -27,6 +27,15 @@ let dirty = false;
 let known: string | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 let applyingRemote = false;
+/** Waiting for the signed-in user's cloud copy to be read (see whenCloudReady). */
+const readyWaiters = new Set<() => void>();
+
+/** The cloud copy has been read and merged into local state. Uploads may run from now on. */
+function markReady() {
+  ready = true;
+  for (const resolve of readyWaiters) resolve();
+  readyWaiters.clear();
+}
 
 function clearTimer() {
   if (timer) clearTimeout(timer);
@@ -110,7 +119,7 @@ async function pullOrSeed(id: string, round = 0) {
   if (!data) {
     // Confirmed: no cloud row yet. Upload local data as the first copy.
     known = null;
-    ready = true;
+    markReady();
     await push(round);
     return;
   }
@@ -124,14 +133,32 @@ async function pullOrSeed(id: string, round = 0) {
   } finally {
     applyingRemote = false;
   }
-  ready = true;
   dirty = true;
+  markReady();
   await push(round);
 }
 
 /** Whether a refresh can run: signed in, and the cloud copy has been read once. */
 export function canSyncNow(): boolean {
   return userId !== null && ready;
+}
+
+/**
+ * Resolves true once the signed-in user's cloud copy has been read and merged into local state,
+ * or false after `timeoutMs` (offline, signed out, or sync not running).
+ */
+export function whenCloudReady(timeoutMs: number): Promise<boolean> {
+  if (canSyncNow()) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const finish = (ok: boolean) => {
+      clearTimeout(timeout);
+      readyWaiters.delete(onReady);
+      resolve(ok);
+    };
+    const onReady = () => finish(true);
+    const timeout = setTimeout(() => finish(false), timeoutMs);
+    readyWaiters.add(onReady);
+  });
 }
 
 /**

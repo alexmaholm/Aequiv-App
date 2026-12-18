@@ -1,11 +1,13 @@
 import { AequivLogo } from "@/components/AequivLogo";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Activity, ArrowLeft, ArrowRight, Cpu, Mic, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SignInOptions } from "@/components/AccountCard";
 import { RecoveryWeek } from "@/components/RecoveryWeek";
 import { completeOnboarding, quickStartProfile } from "@/lib/balans";
+import { enterAfterSignIn } from "@/lib/startSignIn";
 
 const POINTS = [
   { icon: ScanLine, label: "Foto", text: "Fota tallriken – makron på sekunder" },
@@ -19,6 +21,14 @@ export function StartScreen() {
   const [view, setView] = useState<"start" | "login">("start");
   const [name, setName] = useState("");
   const start = () => completeOnboarding(quickStartProfile(name));
+  const [entering, setEntering] = useState(false);
+  // Signed in: open the app with the account's data, or with the quick-start defaults if it has none.
+  const enter = async () => {
+    setEntering(true);
+    const ok = await enterAfterSignIn(name);
+    setEntering(false);
+    if (!ok) toast.error("Kunde inte hämta dina data. Kontrollera anslutningen och försök igen.");
+  };
 
   if (view === "login") {
     return (
@@ -38,7 +48,11 @@ export function StartScreen() {
             Logga in så synkas dina pass, måltider och din rad.
           </p>
           <div className="mt-8">
-            <SignInOptions />
+            {entering ? (
+              <p className="text-muted-foreground">Hämtar dina data…</p>
+            ) : (
+              <SignInOptions onDone={() => void enter()} />
+            )}
           </div>
         </div>
       </div>
