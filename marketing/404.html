@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sidan finns inte – Aequiv</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site">
+        <a class="brand" href="/" aria-label="Aequiv startsida">
+          <svg viewBox="-4 -88 292 292" role="img" aria-label="Aequiv">
+            <polygon points="114,0 284,0 262,26 128,26 40,115 0,115" fill="currentColor" />
+            <rect x="122" y="0" width="32" height="115" fill="currentColor" />
+            <polygon points="122,91 282,91 265,115 122,115" fill="currentColor" />
+            <polygon points="105,49 242,49 230,65 89,65" fill="#d4ff00" />
+          </svg>
+          Aequiv
+        </a>
+        <nav class="site" aria-label="Huvudmeny">
+          <a href="/#funktioner">Funktioner</a>
+          <a class="wide" href="/support">Support</a>
+          <a class="pill" href="https://app.aequiv.com">Prova gratis i webbläsaren</a>
+        </nav>
+      </header>
+
+      <main>
+        <article class="legal">
+          <h1>Sidan finns inte</h1>
+          <p class="updated" id="saknas" hidden></p>
+          <p>
+            Länken kan vara fel eller gammal. Gå till <a href="/">startsidan</a>, öppna
+            <a href="https://app.aequiv.com">appen i webbläsaren</a> eller läs
+            <a href="/support">support</a>.
+          </p>
+        </article>
+      </main>
+
+      <footer class="site">
+        <nav aria-label="Juridiskt och support">
+          <a href="/integritet">Integritetspolicy</a>
+          <a href="/villkor">Användarvillkor</a>
+          <a href="/support">Support</a>
+        </nav>
+        <p>© 2026 Aequiv</p>
+      </footer>
+    </div>
+    <script>
+      // Name the address that was asked for, so the visitor sees what went wrong.
+      const missing = document.getElementById("saknas");
+      let path = location.pathname;
+      try {
+        path = decodeURI(path);
+      } catch {
+        // A malformed address is shown as it came.
+      }
+      missing.textContent = `Adressen ${path} finns inte på aequiv.com.`;
+      missing.hidden = false;
+    </script>
+  </body>
+</html>
