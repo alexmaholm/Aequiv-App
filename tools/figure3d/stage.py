@@ -59,7 +59,7 @@ def render_settings(frames: int, out: str, samples=16, engine="cycles"):
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (0.42, 0.44, 0.48, 1)
-    bg.inputs[1].default_value = 0.2
+    bg.inputs[1].default_value = 0.12
 
 
 def area_light(name, loc, target, energy, size, color=(1, 1, 1)):
@@ -76,9 +76,12 @@ def area_light(name, loc, target, energy, size, color=(1, 1, 1)):
 
 
 def lights(center=(0, 0, 1.0)):
-    area_light("Key", (-2.6, -2.4, 3.4), center, 320, 2.2)
-    area_light("Fill", (2.8, -2.0, 1.4), center, 60, 3.0)
-    area_light("Rim", (1.2, 3.0, 2.6), center, 260, 1.2, (0.78, 0.86, 1.0))
+    area_light("Key", (-2.2, -3.0, 4.2), center, 300, 2.6)  # high and in front, so the shadow pools
+    # under the figure and the front reads in soft shading, as in the owner's reference
+    fill = area_light("Fill", (2.8, -2.4, 1.4), center, 60, 3.0)  # low fill: the form reads in clear shading
+    rim = area_light("Rim", (1.2, 3.0, 2.6), center, 70, 1.2, (0.78, 0.86, 1.0))
+    for ob in (fill, rim):  # only the key casts a shadow, the soft one under the figure
+        ob.data.use_shadow = False
 
 
 def shadow_catcher(size=40):

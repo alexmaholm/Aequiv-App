@@ -47,7 +47,11 @@ class GripOnBackSquatBar(unittest.TestCase):
     def test_thumb_meets_index(self):
         for side in ("l", "r"):
             tip = rigs.world(self.rig, f"thumb_03_{side}", tail=True)
-            self.assertLess((tip - rigs.world(self.rig, f"index_03_{side}")).length, 0.03)
+            self.assertLess((tip - rigs.world(self.rig, f"index_03_{side}")).length, 0.035)  # beside the index tip; THUMB_CLEAR keeps it out of the finger
+
+    def test_thumb_does_not_pass_through_a_finger(self):
+        for side in ("l", "r"):
+            self.assertGreater(grip.thumb_gap(self.rig, side)[0], 2 * grip.SKIN, f"thumb_{side}")
 
     def test_no_broken_finger(self):
         for side in ("l", "r"):

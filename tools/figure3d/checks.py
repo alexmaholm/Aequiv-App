@@ -70,6 +70,9 @@ def _bone_weights(body, ev):
     return out
 
 
+LAST_PAIRS = {}  # region pairs behind the last self_clashes count, for the failure message
+
+
 def self_clashes(body, allow=()):
     """Pairs of overlapping skin triangles from different regions that are not a shared joint."""
     dg = bpy.context.evaluated_depsgraph_get()
@@ -86,22 +89,25 @@ def self_clashes(body, allow=()):
             for b, w in weights[vi].items():
                 total[b] = total.get(b, 0.0) + w / len(polys[pi])
         top = max(total, key=total.get) if total else "pelvis"
-        return region(top), {b for b, w in total.items() if w >= JOINT_SHARE}
+        return region(top), {b for b, w in total.items() if w >= JOINT_SHARE}, top.partition("_")[0]
 
     tree = BVHTree.FromPolygons(verts, polys, all_triangles=False)
     allowed = {frozenset(a) for a in allow}
     clashes = 0
     cache = {}
+    LAST_PAIRS.clear()
     for a, b in tree.overlap(tree):
         if a >= b or set(polys[a]) & set(polys[b]):
             continue
-        ra, ga = cache.setdefault(a, info(a))
-        rb, gb = cache.setdefault(b, info(b))
+        ra, ga, bone_a = cache.get(a) or cache.setdefault(a, info(a))
+        rb, gb, bone_b = cache.get(b) or cache.setdefault(b, info(b))
         if ra == rb or ga & gb:
             continue
-        if frozenset((ra.split("_")[0] if ra != "torso" else ra, rb.split("_")[0] if rb != "torso" else rb)) in allowed:
+        if any(frozenset((x, y)) in allowed for x in (ra.split("_")[0], bone_a) for y in (rb.split("_")[0], bone_b)):
             continue
         clashes += 1
+        pair = " / ".join(sorted((ra, rb)))
+        LAST_PAIRS[pair] = LAST_PAIRS.get(pair, 0) + 1
     return clashes
 
 
@@ -124,7 +130,8 @@ def _pose(rig):
 
 def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=()):
     """Check every `step`-th frame in `frames` (and the last). `allow_touch` lists region kinds that
-    may press together in this movement, e.g. [("leg", "torso")] at the bottom of a deep squat."""
+    may press together in this movement, e.g. [("leg", "torso")] at the bottom of a deep squat. A bone's
+    name narrows it: ("upperarm", "torso") still catches a forearm or hand in the body."""
     sc = bpy.context.scene
     fails, worst = [], {}
     order = list(frames)[::step]
@@ -158,7 +165,7 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
         n = self_clashes(body, allow_touch)
         worst["self"] = max(worst.get("self", 0), n)
         if n:
-            fails.append(f"self: frame {f} {n} overlapping triangles between body parts")
+            fails.append(f"self: frame {f} {n} overlapping triangles between body parts ({', '.join(f'{k} {v}' for k, v in LAST_PAIRS.items())})")
     sc.frame_set(order[0])
     first = _pose(rig)
     sc.frame_set(order[-1])
