@@ -8,6 +8,7 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 - Aktuell `main`: kör `git log origin/main -1` (skriv inte commit eller PR-nummer här, det blir fel direkt). Senaste kodändringar: PR #49 (inloggning från startskärmen, toasts under Dynamic Island, 2026-12-18) och PR #50 (signering av Android-release, 2026-12-07).
 - Servern kräver inloggning för alla AI-funktioner, och fotogränsen räknar följdfrågor. Textlogg och coach har dagliga serverbegränsningar (30 och 40 per dag, migrering `0003_ai_usage.sql`).
 - Migreringarna `0001`–`0003` i `drizzle/migrations/` ska köras före deploy av koden som använder dem. Om den är körd är okänt.
+- 3D-figuren agg84 är godkänd av ägaren (2026-12-21). Källa och blend: `tools/figure-agg84/` (se README där). Kvar: iou, kopia in i `tools/figure3d`, bicepscurl-test, sedan övningsklippen.
 - Grenar i användarens lokala kopior (ej bekräftat): `feat/exercise-3d-curl` (osparat arbete med `tools/figure3d/`), `web/snyggare-hemsida`.
 
 ## Lansering (källa: handoff-minne 2026-12-01 till 12-07, ej verifierat)
