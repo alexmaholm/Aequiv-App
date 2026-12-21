@@ -8,6 +8,9 @@ from mathutils import Matrix, Vector
 from rig import update
 
 
+TOUCHING = 0.0005
+
+
 def body_points(body):
     """The deformed skin's vertices in world space (after the rig and subdivision)."""
     return skin(body)[0]
@@ -36,7 +39,7 @@ def gap_to_cylinder(points, origin, axis, radius, half_length, normals=None):
             d = (v - along * axis).length - radius
             if d < best:
                 best, nearest = d, (i, along)
-    if normals is not None and nearest is not None:
+    if normals is not None and nearest is not None and abs(best) > TOUCHING:  # on the surface, neither side is "inside"
         i, along = nearest
         if (origin + along * axis - points[i]).dot(normals[i]) < 0:
             return -abs(best) - radius

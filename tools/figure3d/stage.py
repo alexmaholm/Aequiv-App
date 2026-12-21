@@ -132,14 +132,15 @@ def deg(x):
 
 
 def _corners(objs):
+    """Enough real points of the objects to frame them by (their boxes stick out and waste the picture)."""
     dg = bpy.context.evaluated_depsgraph_get()
     out = []
     for ob in objs:
-        for o in [ob, *ob.children_recursive]:
-            if o.type != "MESH":
-                continue
-            ev = o.evaluated_get(dg)
-            out += [ev.matrix_world @ Vector(c) for c in ev.bound_box]
+        if ob.type != "MESH":
+            continue
+        ev = ob.evaluated_get(dg)
+        vs = ev.data.vertices
+        out += [ev.matrix_world @ vs[i].co for i in range(0, len(vs), max(1, len(vs) // 1500))]
     return out
 
 
@@ -170,6 +171,16 @@ def fit_camera(direction, lens, objs, frames, margin=0.06):
             far = mid
         else:
             near = mid
+    for _ in range(3):  # the picture's middle on the middle of what it shows, then as close as that allows
+        cam.location = target + far * d
+        bpy.context.view_layer.update()
+        vs = [world_to_camera_view(sc, cam, p) for p in pts]
+        x = (min(v.x for v in vs) + max(v.x for v in vs)) / 2 - 0.5
+        y = (min(v.y for v in vs) + max(v.y for v in vs)) / 2 - 0.5
+        span = max(max(v.x for v in vs) - min(v.x for v in vs), max(v.y for v in vs) - min(v.y for v in vs))
+        width = far * cam.data.sensor_width / lens
+        target = target + cam.matrix_world.to_3x3() @ Vector((x * width, y * width, 0))
+        far *= span / (1 - 2 * margin)
     cam.location = target + far * d
     bpy.context.view_layer.update()
     return cam

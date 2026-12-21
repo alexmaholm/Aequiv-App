@@ -8,6 +8,7 @@ import math
 from dataclasses import dataclass, field
 
 import bpy
+import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
@@ -35,6 +36,7 @@ class Contact:
     half_length: float = 0.0
     max_gap: float = 0.004
     axis: tuple = (0.0, 0.0, 1.0)
+    offset: float = 0.0  # where along the axis the hand sits, for a bar held in two hands
 
 
 @dataclass
@@ -111,11 +113,54 @@ def self_clashes(body, allow=()):
     return clashes
 
 
+PIERCE = 0.003  # equipment may enter the skin this far where nothing else is said
+GRIPPED = ("Handle", "Shaft", "Horn", "Knee")  # held parts: how the hand meets them is what contacts measure
+
+
+def bone_kinds(body):
+    """Per skin vertex, the kind of bone that moves it most ("hand", "index", "spine", ...)."""
+    names = [g.name for g in body.vertex_groups]
+    bones = set(body.find_armature().data.bones.keys())
+    dg = bpy.context.evaluated_depsgraph_get()
+    out = []
+    for v in body.evaluated_get(dg).data.vertices:
+        best = max(((g.weight, names[g.group]) for g in v.groups if names[g.group] in bones), default=(0, "pelvis"))
+        out.append(best[1].partition("_")[0])
+    return out
+
+
+HAND = {"hand", "thumb", "index", "middle", "ring", "pinky"}
+
+
+def pierced(pts, kinds, ob):
+    """How deep the skin's points lie inside a closed piece of equipment, and where: (metres, bone kind)."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    m = np.array(ob.matrix_world.inverted())
+    p = pts @ m[:3, :3].T + m[:3, 3]
+    box = np.array([c[:] for c in ob.evaluated_get(dg).bound_box])
+    near = np.flatnonzero(((p > box.min(0)) & (p < box.max(0))).all(1))
+    if not len(near):
+        return 0.0, ""
+    tree = BVHTree.FromObject(ob, dg)
+    scale = ob.matrix_world.to_scale()
+    gripped = ob.name.startswith(GRIPPED)
+    worst = (0.0, "")
+    for i in near:
+        if gripped and kinds[i] in HAND:
+            continue
+        q = Vector(p[i])
+        at, n, _, _ = tree.find_nearest(q)
+        if (q - at).dot(n) < 0:
+            d = (q - at) * scale
+            worst = max(worst, (d.length, kinds[i]))
+    return worst
+
+
 def _contact_gap(c, pts, normals):
     if c.kind == "cylinder":
         mw = c.obj.matrix_world
         axis = (mw.to_3x3() @ Vector(c.axis)).normalized()
-        return contact.gap_to_cylinder(pts, mw.translation, axis, c.radius, c.half_length, normals)
+        return contact.gap_to_cylinder(pts, mw.translation + c.offset * axis, axis, c.radius, c.half_length, normals)
     corners = [c.obj.matrix_world @ Vector(x) for x in c.obj.bound_box]
     top = max(p.z for p in corners)
     x0, x1 = min(p.x for p in corners), max(p.x for p in corners)
@@ -128,15 +173,19 @@ def _pose(rig):
     return {pb.name: pb.matrix.to_quaternion() for pb in rig.pose.bones if pb.bone.use_deform}
 
 
-def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=()):
+def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(), solids=(), soft=None):
     """Check every `step`-th frame in `frames` (and the last). `allow_touch` lists region kinds that
     may press together in this movement, e.g. [("leg", "torso")] at the bottom of a deep squat. A bone's
-    name narrows it: ("upperarm", "torso") still catches a forearm or hand in the body."""
+    name narrows it: ("upperarm", "torso") still catches a forearm or hand in the body. `solids` are the pieces of
+    equipment nothing may sink into, but for the depths in `soft` ({start of the mesh's name: metres}: pads)."""
+    soft = soft or {}
+    kinds = bone_kinds(body)
     sc = bpy.context.scene
     fails, worst = [], {}
     order = list(frames)[::step]
     if order[-1] != list(frames)[-1]:
         order.append(list(frames)[-1])
+    end = sc.frame_end  # the loop is judged on the clip's own last frame
     start = {}
     for f in order:
         sc.frame_set(f)
@@ -145,7 +194,8 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
         low = min(p.z for p in pts)
         worst["floor"] = min(worst.get("floor", math.inf), low)
         if low < -FLOOR_SINK:
-            fails.append(f"floor: frame {f} skin {low * 1000:.1f} mm under the floor")
+            where = f" ({kinds[min(range(len(pts)), key=lambda i: pts[i].z)]})" if kinds else ""
+            fails.append(f"floor: frame {f} skin {low * 1000:.1f} mm under the floor{where}")
         for c in contacts:
             gap = _contact_gap(c, pts, normals)
             key = f"contact:{c.name}"
@@ -154,6 +204,18 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
                 fails.append(f"{key}: frame {f} sinks {-gap * 1000:.1f} mm into the body")
             elif gap > c.max_gap:
                 fails.append(f"{key}: frame {f} floats {gap * 1000:.1f} mm off the body")
+        cloud = np.array(pts) if solids else None
+        for ob in solids:
+            depth, where = pierced(cloud, kinds, ob)
+            stem = ob.name.split(".")[0]
+            key = f"pierce:{stem}"
+            worst[key] = max(worst.get(key, 0.0), depth)
+            limit = next((d for n, d in soft.items() if ob.name.startswith(n)), PIERCE)
+            if depth > limit:
+                fails.append(f"{key}: frame {f} {depth * 1000:.1f} mm into the {where}")
+            low = min((ob.matrix_world @ Vector(c)).z for c in ob.bound_box) if len(ob.data.vertices) else 0
+            if low < -0.012:  # a tipped cylinder's box reaches a little lower than the cylinder
+                fails.append(f"under:{stem}: frame {f} {low * 1000:.0f} mm under the floor")
         for a in anchors:
             p = world(rig, a.bone)
             start.setdefault(a.bone, p)
@@ -168,11 +230,14 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
             fails.append(f"self: frame {f} {n} overlapping triangles between body parts ({', '.join(f'{k} {v}' for k, v in LAST_PAIRS.items())})")
     sc.frame_set(order[0])
     first = _pose(rig)
-    sc.frame_set(order[-1])
+    sc.frame_set(end - 1)
+    before = _pose(rig)
+    sc.frame_set(end)
     last = _pose(rig)
-    turn = max(math.degrees(first[b].rotation_difference(last[b]).angle) for b in first)
+    apart = lambda p, q: max(math.degrees(p[b].rotation_difference(q[b]).angle) for b in p)
+    turn = apart(first, last)
     worst["loop_deg"] = turn
-    if turn > LOOP_DEG:
+    if turn > max(LOOP_DEG, 1.5 * apart(before, last)):  # one more step of the same size is no jump
         fails.append(f"loop: last frame differs by {turn:.1f} degrees")
     seen = set()  # report each problem once, at its first frame
     fails = [x for x in fails if not (x.split(": frame")[0] in seen or seen.add(x.split(": frame")[0]))]

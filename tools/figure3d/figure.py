@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import contact  # noqa: E402
 import stage  # noqa: E402
 import muscles as muscles_mod  # noqa: E402
+import muscles_agg84  # noqa: E402
 import anatomy  # noqa: E402
 import look_agg84  # noqa: E402
 
@@ -655,6 +656,44 @@ def fit_hand_bones(body, rig):
 
 
 FINGERTIP = 0.008  # the last finger bone ends this far inside the fingertip
+HEM, WAISTBAND = 0.03, 0.03  # metres of skin kept inside the shorts' openings, so no gap shows when they move
+
+
+def soften_shoulders(body):
+    """Raised overhead, agg84's arms fold the shoulder like a sleeve. Bending with preserved volume and smoothing
+    round the shoulder joint, relative to the rest shape, keeps the deltoid round. The smoothing is off in the
+    approved stance and comes in with the arm's lift (Poser keys its factor)."""
+    joint = body.vertex_groups.new(name="shoulder_joint")
+    names = {g.index: g.name for g in body.vertex_groups}
+    trunk = ("clavicle", "spine_02", "spine_03", "neck_01")
+    for v in body.data.vertices:
+        w = {names[g.group]: g.weight for g in v.groups}
+        total = sum(x for n, x in w.items() if n in body.find_armature().data.bones) or 1.0
+        arm = sum(w.get(f"upperarm_{s}", 0.0) for s in "lr") / total
+        core = sum(x for n, x in w.items() if n.startswith(trunk)) / total
+        share = min(1.0, 5.0 * min(arm, core))
+        if share > 0.0:
+            joint.add([v.index], share, "REPLACE")
+    m = body.modifiers.new("Shoulders", "CORRECTIVE_SMOOTH")
+    m.vertex_group, m.iterations, m.factor = joint.name, 40, 0.0
+    body.modifiers.move(len(body.modifiers) - 1, 1)  # right after the armature
+
+
+def hide_under_shorts(body, shorts):
+    """The skin under the shorts can only show as a fault, poking through them in a deep bend: hide it."""
+    top = max((shorts.matrix_world @ v.co).z for v in shorts.data.vertices) - WAISTBAND
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([v.co for v in shorts.data.vertices], [tuple(p.vertices) for p in shorts.data.polygons])
+    low = {s: min(v.co.z for v in shorts.data.vertices if (v.co.x > 0) == (s > 0)) + HEM for s in (1, -1)}
+    skin = body.vertex_groups["body"]
+    hidden = []
+    for v in body.data.vertices:
+        if low[1 if v.co.x > 0 else -1] < v.co.z < top and abs(v.co.x) < 0.24 and v.co.z < 1.25:
+            near = tree.find_nearest(v.co, 0.05)[0]
+            if near is not None:
+                hidden.append(v.index)
+    skin.remove(hidden)
+    return len(hidden)
 
 
 def load_agg84():
@@ -675,6 +714,11 @@ def load_agg84():
             pb.matrix_basis = Matrix.Identity(4)
     fit_hand_bones(body, rig)
     shoulders_back(rig)
+    shorts = bpy.data.objects["AequivAthlete.shorts"]
+    for ob in (body, shorts):
+        ob.modifiers["Armature"].use_deform_preserve_volume = True
+    soften_shoulders(body)
+    hide_under_shorts(body, shorts)
     rig.location.z -= min(p.z for p in contact.body_points(body))  # the blend stands 8 mm below its own floor
     bpy.context.view_layer.update()
     relief = bpy.path.abspath(bpy.data.images["definition_map.exr"].filepath)
@@ -682,30 +726,97 @@ def load_agg84():
     return body, rig
 
 
+OWNER_CORAL = (0.80, 0.11, 0.07)  # the owner's choice; the approved look's Standard view shows it unwashed
+GLOW = 0.20  # the figure is lit as a mid grey: this share of its own light brings the coral up without flattening the muscle
+SECONDARY = 0.42  # how strongly the helping muscles light, against the working ones
+
+
+def light_muscles(body, primary, secondary=()):
+    """Mark the working muscles (and, weaker, the helping ones) on the skin and on the shorts over them."""
+    rig = body.find_armature()
+    for ob in (body, bpy.data.objects["AequivAthlete.shorts"]):
+        me = ob.data
+        co, no = np.empty(3 * len(me.vertices)), np.empty(3 * len(me.vertices))
+        me.vertices.foreach_get("co", co)
+        me.vertices.foreach_get("normal", no)
+        co, no = co.reshape(-1, 3), no.reshape(-1, 3)
+        on_cloth = [n for n in ("glutes",) if ob is not body]
+        for name, ids in (("work_d", primary), ("work_d2", secondary)):
+            ids = [i for i in ids if ob is body or i in on_cloth]
+            d = muscles_agg84.distance(co, no, rig, ids) if ids else np.full(len(co), -1.0)
+            attr = me.attributes.get(name) or me.attributes.new(name, "FLOAT", "POINT")
+            attr.data.foreach_set("value", d.astype(np.float32))
+        me.update()
+
+
+def _coral(m, effort_from=None):
+    """Lay the coral over a finished material: its colour where the muscles work, and a little of its own light."""
+    nt = m.node_tree
+    p = nt.nodes["Principled BSDF"]
+
+    def maths(op, a, b):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        for s, v in zip(n.inputs, (a, b)):
+            if isinstance(v, (int, float)):
+                s.default_value = v
+            else:
+                nt.links.new(v, s)
+        return n.outputs[0]
+
+    def marked(name):
+        n = nt.nodes.new("ShaderNodeAttribute")
+        n.attribute_name = name
+        e = nt.nodes.new("ShaderNodeMapRange")
+        e.interpolation_type = "SMOOTHSTEP"
+        e.inputs["From Min"].default_value, e.inputs["From Max"].default_value = -0.007, 0.007
+        nt.links.new(n.outputs["Fac"], e.inputs["Value"])
+        return e.outputs["Result"]
+
+    effort = nt.nodes.new("ShaderNodeValue")
+    effort.name = "Effort"
+    effort.outputs[0].default_value = 0.0
+    amount = maths("MULTIPLY", maths("MAXIMUM", marked("work_d"), maths("MULTIPLY", marked("work_d2"), SECONDARY)),
+                   effort.outputs[0])
+    ao = next((n for n in nt.nodes if n.type == "AMBIENT_OCCLUSION"), None)
+    dark = ao.outputs["AO"].links[0].to_node.outputs[0] if ao else 1.0  # the look's crease shading, AO ** SHADE
+    shade = nt.nodes.new("ShaderNodeMix")
+    shade.data_type, shade.blend_type = "RGBA", "MULTIPLY"
+    shade.inputs[0].default_value, shade.inputs[6].default_value = 1.0, (*OWNER_CORAL, 1)
+    shade.inputs[7].default_value = (1, 1, 1, 1)
+    if ao:
+        nt.links.new(dark, shade.inputs[7])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    base = p.inputs["Base Color"]
+    if base.links:
+        nt.links.new(base.links[0].from_socket, mix.inputs[6])
+    else:
+        mix.inputs[6].default_value = base.default_value
+    nt.links.new(amount, mix.inputs[0])
+    nt.links.new(shade.outputs[2], mix.inputs[7])
+    nt.links.new(mix.outputs[2], base)
+    glow = nt.nodes.new("ShaderNodeEmission")
+    glow.inputs["Color"].default_value = (*OWNER_CORAL, 1)
+    nt.links.new(maths("MULTIPLY", maths("MULTIPLY", amount, dark), GLOW), glow.inputs["Strength"])
+    add = nt.nodes.new("ShaderNodeAddShader")
+    out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL" and n.is_active_output)
+    nt.links.new(out.inputs["Surface"].links[0].from_socket, add.inputs[0])
+    nt.links.new(glow.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs["Surface"])
+    return effort
+
+
 def agg84_material(body):
-    """The approved look (look_agg84.apply, as in the approved renders) with the coral work mask on top. The
-    coral goes in after the look's greying, or it comes out grey, and takes the look's crease shading."""
+    """The approved look (look_agg84.apply, as in the approved renders) with the coral on top, on skin and shorts.
+    Returns the Effort nodes, skin first."""
     m = body.data.materials[0]
     m.name = "Skin"  # render.look() finds the effort curve here
     look_agg84.apply(m)
-    nt = m.node_tree
-    p = nt.nodes["Principled BSDF"]
-    grey = p.inputs["Base Color"].links[0].from_socket
-    ao = next(n for n in nt.nodes if n.type == "AMBIENT_OCCLUSION")
-    dark = ao.outputs["AO"].links[0].to_node.outputs[0]  # AO ** SHADE
-    amount, shade, effort = _work_nodes(nt)
-    lit = nt.nodes.new("ShaderNodeMix")
-    lit.data_type, lit.blend_type = "RGBA", "MULTIPLY"
-    lit.inputs[0].default_value = 1.0
-    nt.links.new(shade, lit.inputs[6])
-    nt.links.new(dark, lit.inputs[7])
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    nt.links.new(amount, mix.inputs[0])
-    nt.links.new(grey, mix.inputs[6])
-    nt.links.new(lit.outputs[2], mix.inputs[7])
-    nt.links.new(mix.outputs[2], p.inputs["Base Color"])
-    return effort
+    for n in m.node_tree.nodes:
+        if n.type == "AMBIENT_OCCLUSION":
+            n.samples = 4  # the denoised frame is the same (47.6 against 47.8 dB) and a third faster
+    return _coral(m), _coral(bpy.data.objects["AequivAthlete.shorts"].data.materials[0])
 
 
 def aim_lights(direction):
@@ -717,14 +828,31 @@ def aim_lights(direction):
             ob.matrix_world = spin @ ob.matrix_world
 
 
+def pool_shadow(floor):
+    """Only the lamp above throws the figure's shadow on the floor: a soft pool under the feet, as in the owner's
+    references. The low side lamps shape the figure but drew long streaks out to the edges of the picture."""
+    skip = bpy.data.collections.new("NoFloor")
+    skip.objects.link(floor)
+    skip.collection_objects[0].light_linking.link_state = "EXCLUDE"
+    for ob in bpy.data.objects:
+        if ob.type == "LIGHT" and ob.name.startswith("Side"):
+            ob.light_linking.receiver_collection = skip
+
+
 def setup(frames, out, muscles=("quads", "glutes"), engine="cycles"):
     if FIGURE == "agg84":
         body, rig = load_agg84()
-        work_mask(body, muscles_mod.masks(rig, muscles))
+        light_muscles(body, muscles)
         effort = agg84_material(body)
         stage.render_settings(frames, out, engine=engine)
-        look_agg84.light(bpy.context.scene)  # after render_settings: it sets the Standard view of the approved look
-        stage.shadow_catcher()
+        sc = bpy.context.scene
+        sc.cycles.max_bounces, sc.cycles.denoising_use_gpu = 4, True  # the same picture, faster
+        for ob in (body, bpy.data.objects["AequivAthlete.shorts"]):
+            for mod in ob.modifiers:
+                if mod.type == "SUBSURF" and ob is body:
+                    mod.levels = mod.render_levels = 0  # the skin is finer than a pixel already (96 dB the same)
+        look_agg84.light(sc)  # after render_settings: it sets the Standard view of the approved look
+        pool_shadow(stage.shadow_catcher())
         return body, rig, effort
     stage.clear_scene()
     body, rig = build_human()

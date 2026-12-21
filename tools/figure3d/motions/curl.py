@@ -1,126 +1,75 @@
-"""Standing dumbbell curl: the elbows stay at the sides while the forearms swing up, palms forward.
-Both arms together.
-
-Only the plain two-arm curl is made here. The manifest key curl.base.dumbbell also holds the
-alternating, Zottman and reverse curls, which move differently: it must be split before shipping."""
-import math
-
-from mathutils import Matrix, Vector
-
-import checks
-import contact
+"""Curls: the elbows stay at the sides while the forearms swing up."""
 import equipment
-import figure
-import grip
-import motion
-from motions import standing
-from rig import rotate_about_head, update, world
+import kit
+from kit import DOWN, FORWARD, LEFT, SX, UP, Vector, direction, mix
 
-USES = ["grip", "dumbbell", "feet"]
-MADE = {"curl.base.dumbbell"}
-FPS = 30
-PHASES = (0.3, 1.2, 0.3, 1.4, 0.2)  # seconds: hang, curl up, squeeze, lower, hang
-UPPERARM = (12, 1)  # degrees out from straight down, and forward
-CARRY = 6  # degrees the forearm points further out than the upper arm: the natural carrying angle, palms forward
-LOW, HIGH = 12, 140  # forearm, degrees forward from straight down
-FOREARM_ROLL = 0.6  # share of the palm's turn taken by the forearm; the wrist takes the rest
-CLEAR = 0.005  # metres between the weights and the skin
-CAMERA = (Vector((-2.2, -3.6, 0.6)), 58)  # three-quarters from the front, as for the squat
+UPPER = 12  # the upper arm hangs this far out from the body, degrees
+CARRY = 6  # the forearm points this much further out: the natural carrying angle, palms forward
+LOW, HIGH = 12, 138  # forearm, degrees forward from straight down
 
 
-def ease(t):
-    return 0.5 - 0.5 * math.cos(math.pi * min(1.0, max(0.0, t)))
+def bells():
+    return {s: equipment.dumbbell(f"Dumbbell_{s}") for s in "lr"}
 
 
-def curl_curve():
-    """(lift 0..1, effort 0..1) per frame of one loop."""
-    n = [round(p * FPS) for p in PHASES]
-    out = [(0.0, 0.25)] * n[0]
-    out += [(ease(i / n[1]), 0.25 + 0.75 * ease(2 * i / n[1])) for i in range(n[1])]
-    out += [(1.0, 1.0)] * n[2]
-    out += [(1 - ease(i / n[3]), 1.0 - 0.75 * ease(i / n[3])) for i in range(n[3])]
-    return out + [(0.0, 0.25)] * n[4]
+def arms(P, s, out, gear, thumb_at, high=HIGH, carry=CARRY, low=LOW):
+    for side in "lr":
+        upper = direction(UPPER, mix(1, 7, s), side)
+        fore = direction(UPPER + carry, mix(low, high, s), side)
+        out[gear[side]] = P.carry(side, upper, fore, thumb_at(side, s, fore))
+    return out
 
 
-def arm(rig, side, sx, axes):
-    """Set one arm at the bottom of the curl with a dumbbell in the hand. Returns the dumbbell."""
-    standing._point(rig, f"upperarm_{side}", standing._down(sx, *UPPERARM))
-    standing._point(rig, f"lowerarm_{side}", standing._down(sx, UPPERARM[0] + CARRY, LOW))
-    fore = rig.pose.bones[f"lowerarm_{side}"]
-    hand = rig.pose.bones[f"hand_{side}"]
-    rest = grip.rest_frame(rig, side)
-    along = (world(rig, f"lowerarm_{side}", tail=True) - world(rig, f"lowerarm_{side}")).normalized()
-    palm = Vector((0, -1, 0))
-    palm = (palm - palm.dot(along) * along).normalized()
-    now = (rig.matrix_world @ hand.matrix).to_3x3() @ rest[1]
-    now = (now - now.dot(along) * along).normalized()
-    turn = math.atan2(now.cross(palm).dot(along), now.dot(palm))
-    at = Matrix.Translation(fore.matrix.translation)
-    fore.matrix = at @ Matrix.Rotation(FOREARM_ROLL * turn, 4, along) @ at.inverted() @ fore.matrix
-    update()
-    hand.matrix = Matrix.Translation(hand.matrix.translation) @ grip.hand_rotation(rest, along, palm).to_4x4()
-    update()
-    axis = along.cross(palm).normalized()
-    wrist = world(rig, f"hand_{side}")
-    middle = wrist + grip.WRIST_TO_BAR * along + (equipment.BAR_RADIUS + grip.PALM_DEPTH) * palm
-    grip.wrap(rig, side, axes, middle, axis, equipment.BAR_RADIUS, palm, along)
-    middle += grip.width_centre(rig, side, middle, axis) * axis  # the hand midway between the weights
-    bell = equipment.dumbbell(f"Dumbbell_{side}")
-    bell.matrix_world = Matrix.Translation(middle) @ Vector((1, 0, 0)).rotation_difference(axis).to_matrix().to_4x4()
-    update()
-    mw = bell.matrix_world.copy()
-    bell.parent, bell.parent_type, bell.parent_bone = rig, "BONE", f"hand_{side}"
-    bell.matrix_world = mw
-    update()
-    return bell
+def dumbbells(ctx, thumb_at, carry=CARRY):
+    gear = bells()
+
+    def pose(P, s):
+        kit.stand(P)
+        return arms(P, s, {}, gear, thumb_at, carry=carry)
+
+    return kit.make(ctx, pose, kit.reps(), ["biceps"], ["forearms"], allow=[("upperarm", "torso")],
+                    held=kit.each_held(gear))
+
+
+def palms_up(side, s, fore):
+    return SX[side] * LEFT
+
+
+def palms_in(side, s, fore):  # a hammer grip: the thumb side leads the lift
+    return fore.cross(LEFT).normalized() * -1 if fore.cross(LEFT).dot(FORWARD + UP) < 0 else fore.cross(LEFT).normalized()
+
+
+def barbell(ctx, drag=False):
+    bar = equipment.barbell(plate=0.16, half=0.42)
+    half = 0.235
+
+    def pose(P, s):
+        kit.stand(P)
+        shoulder = P.head("upperarm_l")
+        a = kit.rad(mix(LOW, 132, s))
+        if drag:  # the bar slides up the body and the elbows go back
+            at = Vector((0, mix(-0.215, -0.235, s), mix(0.93, 1.32, s)))
+            pole = (0.12, 1, -0.25)
+        else:
+            elbow = shoulder + P.length["upperarm_l"] * direction(4, mix(1, 8, s))
+            reach = P.length["lowerarm_l"] + 0.078
+            at = Vector((0, elbow.y - reach * kit.math.sin(a), elbow.z - reach * kit.math.cos(a)))
+            at += 0.036 * Vector((0, -kit.math.cos(a), kit.math.sin(a)))
+            pole = (0.1, 0.35, -1)
+        return {bar: kit.on_bar(P, at, half, pole, thumbs_in=False, blade=(0, 0))}
+
+    return kit.make(ctx, pose, kit.reps(), ["biceps"], ["forearms"], allow=[("upperarm", "torso")],
+                    held=kit.bar_held(bar, half))
 
 
 def build(entry, ctx):
-    if entry["key"] not in MADE:
-        raise NotImplementedError(f"{entry['key']}: not made yet")
-    rig, body = ctx.rig, ctx.body
-    axes = {}
-    for side in ("l", "r"):  # which way each finger bends
-        axes[side] = grip.curl_axes(rig, side, grip.palm_now(rig, side))
-    standing.build(entry, ctx)  # planted legs and straight back
-
-    bells = [arm(rig, side, sx, axes[side]) for side, sx in (("l", 1), ("r", -1))]
-    for side, bell in zip(("l", "r"), bells):
-        grip.press(body, side, equipment.parts(bell)[0])
-    forearms = [rig.pose.bones[f"lowerarm_{side}"] for side in ("l", "r")]
-    low = []
-    for pb in forearms:
-        pb.rotation_mode = "QUATERNION"
-        update()
-        low.append(pb.matrix.copy())
-
-    curve = curl_curve()
-    figure.show_skin(False)  # every update would deform 257 000 points
-    for f, (s, work) in enumerate(curve, start=1):
-        for pb, start in zip(forearms, low):
-            pb.matrix = start.copy()
-            update()
-            rotate_about_head(pb, -math.radians((HIGH - LOW) * s))  # negative X swings a hanging bone forward
-            pb.keyframe_insert("location", frame=f)
-            pb.keyframe_insert("rotation_quaternion", frame=f)
-        ctx.effort.outputs[0].default_value = work
-        ctx.effort.outputs[0].keyframe_insert("default_value", frame=f)
-    figure.show_skin(True)
-
-    # The shared checks only measure declared contacts, so the weights are checked against the skin here.
-    import bpy
-    for f in range(1, len(curve) + 1, 4):
-        bpy.context.scene.frame_set(f)
-        update()
-        skin = contact.skin(body)[0]
-        for bell in bells:
-            gap = equipment.weight_gap(skin, bell)
-            assert gap > CLEAR, f"{bell.name}: {gap * 1000:.1f} mm from the skin at frame {f}"
-    bpy.context.scene.frame_set(1)
-
-    return motion.Clip(
-        frames=len(curve), camera=CAMERA, muscles=["biceps"], uses=USES,
-        contacts=[checks.Contact(b.name, "cylinder", b, equipment.BAR_RADIUS, 0.04, axis=(1, 0, 0)) for b in bells],
-        anchors=[checks.Anchor(b) for b in ("foot_l", "foot_r", "ball_l", "ball_r", "lowerarm_l", "lowerarm_r")],
-        show=[p for b in bells for p in equipment.parts(b)],
-        allow_touch=[("upperarm", "torso")])  # hanging, it rests on the lat: the approved picture has the same fold
+    key = entry["key"]
+    if key == "curl.base.dumbbell":
+        return dumbbells(ctx, palms_up)
+    if key == "curl.hammer.dumbbell":
+        return dumbbells(ctx, palms_in, carry=2)
+    if key == "curl.base.barbell":
+        return barbell(ctx)
+    if key == "curl.dragcurl.barbell":
+        return barbell(ctx, drag=True)
+    raise NotImplementedError(f"{key}: not made yet")

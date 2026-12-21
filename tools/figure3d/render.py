@@ -24,7 +24,6 @@ import checks  # noqa: E402
 import closeups  # noqa: E402
 import figure  # noqa: E402
 import motion  # noqa: E402
-import muscles  # noqa: E402
 import stage  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -60,7 +59,7 @@ def select(entries, clip=None, family=None, all_using=None, loader=motion.load):
 def build(entry, module, out_dir, engine="cycles"):
     body, rig, effort = figure.setup(1, str(out_dir / "f"), muscles=(), engine=engine)
     clip = module.build(entry, motion.Ctx(body, rig, effort))
-    figure.work_mask(body, muscles.masks(rig, clip.muscles))
+    figure.light_muscles(body, clip.muscles, clip.secondary)
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, clip.frames
     direction, lens = clip.camera
@@ -75,8 +74,8 @@ def render_clip(entry, module, clips_dir=CLIPS, out_root=OUT, frames=None, with_
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True)
     body, rig, clip = build(entry, module, out_dir, engine)
-    report = checks.run_checks(body, rig, range(1, clip.frames + 1), clip.contacts, clip.anchors,
-                               allow_touch=clip.allow_touch)
+    report = checks.run_checks(body, rig, clip.unique(2), clip.contacts, clip.anchors, step=1,
+                               allow_touch=clip.allow_touch, solids=clip.show, soft=clip.soft)
     (out_dir / "report.json").write_text(report.to_json())
     print("CHECKS", entry["slug"], "ok" if report.ok else report.failures)
     if with_closeups:
@@ -90,8 +89,17 @@ def render_clip(entry, module, clips_dir=CLIPS, out_root=OUT, frames=None, with_
             sc.render.filepath = str(out_dir / f"f{f:04d}.png")
             bpy.ops.render.render(write_still=True)
         return report
-    sc.render.filepath = str(out_dir / "f")
-    bpy.ops.render.render(animation=True)
+    same = {}  # (s, effort) -> the first frame that shows it: the way back is the way out in reverse
+    for f, at in enumerate(clip.curve or range(clip.frames), start=1):
+        path = out_dir / f"f{f:04d}.png"
+        if at in same:
+            path.hardlink_to(same[at])
+            continue
+        sc.frame_set(f)
+        sc.render.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        same[at] = path
+        print("FRAME", entry["slug"], f, flush=True)
     _encode(out_dir, Path(clips_dir) / entry["slug"], clip.frames)
     return report
 
@@ -113,14 +121,37 @@ def look(entry, module, frames, out_root=OUT):
         bpy.ops.render.render(write_still=True)
 
 
+FADE = 0.055  # share of the picture over which the floor's shadow dies out towards the edge: inside the camera's margin
+
+
+def _fade_mask(path):
+    """A grey picture that is white in the middle and black at the edges, so the shadow never ends in a cut."""
+    import numpy as np
+    n = stage.SIZE
+    t = np.clip(np.minimum(np.arange(n) + 0.5, n - np.arange(n) - 0.5) / (FADE * n), 0, 1)
+    t = t * t * (3 - 2 * t)
+    m = np.ones((n, n, 4), np.float32)
+    m[..., :3] = np.outer(t, t)[..., None]
+    im = bpy.data.images.new("Fade", n, n)
+    im.colorspace_settings.name = "Non-Color"
+    im.pixels.foreach_set(m.ravel())
+    im.filepath_raw, im.file_format = str(path), "PNG"
+    im.save()
+    bpy.data.images.remove(im)
+
+
 def _encode(out_dir, dest, frames):
     dest.parent.mkdir(parents=True, exist_ok=True)
-    over = f"color={BG}:s=720x720:r=30[bg];[bg][0]overlay=shortest=1,format=yuv420p"
+    fade = out_dir / "fade.png"
+    _fade_mask(fade)
+    over = (f"[0]format=rgba,split[c][a0];[a0]alphaextract[a];[1]format=gray[m];[a][m]blend=all_mode=multiply:shortest=1[a2];"
+            f"[c][a2]alphamerge[f];color={BG}:s=720x720:r=30[bg];[bg][f]overlay=shortest=1")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "30", "-i", str(out_dir / "f%04d.png"),
-                    "-filter_complex", over, "-frames:v", str(frames), "-c:v", "libx264", "-crf", "22",
-                    "-movflags", "+faststart", str(dest.with_suffix(".mp4"))], check=True)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(out_dir / "f0001.png"), "-filter_complex",
-                    f"color={BG}:s=720x720[bg];[bg][0]overlay=shortest=1", "-frames:v", "1", "-q:v", "3",
+                    "-framerate", "30", "-loop", "1", "-i", str(fade), "-filter_complex", over + ",format=yuv420p",
+                    "-frames:v", str(frames), "-c:v", "libx264", "-crf", "21", "-preset", "slow", "-movflags", "+faststart",
+                    "-an", str(dest.with_suffix(".mp4"))], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(out_dir / "f0001.png"), "-i", str(fade),
+                    "-filter_complex", over, "-frames:v", "1", "-q:v", "3", "-update", "1",
                     str(dest.with_suffix(".jpg"))], check=True)
 
 
