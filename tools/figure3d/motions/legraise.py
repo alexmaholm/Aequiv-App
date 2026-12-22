@@ -62,8 +62,8 @@ def v_up(ctx):
     P = lying.P
 
     def pose(P, s):
-        roll = ease(min(1, s / 0.5))
-        rise = ease(max(0, (s - 0.12) / 0.88))
+        roll = ease(min(1, s / 0.7))
+        rise = ease(max(0, (s - 0.06) / 0.94))
         lying.trunk(curl=mix(8, 40, roll) - 6 * rise, neck=mix(4, 0, s), pitch=mix(0, 40, rise))
         for side in "lr":
             lying.leg_to(side, 4, mix(9, 66, s), out=4, toes=30)
