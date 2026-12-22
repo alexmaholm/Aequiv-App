@@ -48,7 +48,7 @@ def press(ctx, both):
         placed = {}
         spread = kit.math.sin(kit.rad(out)) * 0.262
         low = Vector((0.205 + spread, sh.y - 0.262 * kit.math.cos(kit.rad(out)), z + 0.257 + 0.078))
-        high = Vector(((0.36 if both else 0.22), sh.y - 0.02, sh.z + (0.575 if both else 0.59)))
+        high = Vector(((0.36 if both else 0.22), sh.y - 0.02, sh.z + (0.575 if both else 0.606)))
         if both:
             low.x = 0.36
         at = high.lerp(low, s)

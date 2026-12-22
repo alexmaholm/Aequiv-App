@@ -10,7 +10,7 @@ def barbell(ctx):
 
     def pose(P, s):
         kit.stand(P)
-        z = mix(1.475, 2.165, s)
+        z = mix(1.475, 2.195, s)
         past = ease((z - 1.80) / 0.24)  # clear of the face first, then back over the shoulders
         at = Vector((0, mix(-0.205, -0.03, past), z))
         P.gaze(mix(-7, 0, past))
@@ -50,7 +50,7 @@ def dumbbells(ctx, arnold=False, seated=False):
                 thumb = Vector((x * kit.math.cos(kit.math.pi * turn), kit.math.sin(kit.math.pi * turn), 0))
                 start = mixv((x * 0.235, -0.27, 1.53), (x * 0.365, -0.10, 1.635), turn)
                 pole = mixv((x * 0.15, -0.5, -1), pole, turn)
-            at = mixv(start, (x * 0.215, -0.02, 2.17), s)
+            at = mixv(start, (x * 0.215, -0.02, 2.200), s)
             at.x += x * 0.05 * kit.math.sin(kit.math.pi * s)
             at += up
             P.hold(side, at, thumb, mixv(pole, (x * 0.5, -1, -0.1), s), tilt=mix(12, 4, s))

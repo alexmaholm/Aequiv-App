@@ -61,7 +61,7 @@ def bell_press(ctx, angle=0.0):
         out = {}
         for side in "lr":
             x = SX[side]
-            high = Vector((x * 0.20, bench.shoulder.y - 0.02, bench.shoulder.z + 0.59))
+            high = Vector((x * 0.20, bench.shoulder.y - 0.02, bench.shoulder.z + 0.606))
             low = bench.at(x * 0.415, 0.10, 0.075)
             at = high.lerp(low, s) + Vector((x * 0.035, 0, 0)) * kit.math.sin(kit.math.pi * s)
             P.hold(side, at, -x * LEFT, Vector((x * 0.7, 0, 0)) - 0.3 * bench.long - 0.9 * bench.up, tilt=8, blade=(0, mix(4, -8, s)))

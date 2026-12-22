@@ -23,7 +23,7 @@ def barbell(ctx, lean=56, under=False, half=0.29, top=(-0.215, 1.115)):
         def place(back):
             stance(P, back, lean, 28)
             sh = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
-            low = Vector((0, sh.y - 0.02, sh.z - kit.math.sqrt(0.585 ** 2 - (half - 0.205) ** 2)))
+            low = Vector((0, sh.y - 0.02, sh.z - kit.math.sqrt(0.620 ** 2 - (half - 0.205) ** 2)))
             high = kit.on_body(P, "spine_01", touch)
             at = low.lerp(high, s)
             at.y = min(at.y, shape.leg_front(P, at.z, 0.03) - equipment.BAR_RADIUS - 0.012)

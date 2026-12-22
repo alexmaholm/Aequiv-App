@@ -72,8 +72,8 @@ def cable(ctx, rope=False):
     def pose(P, s):
         kit.stand(P)
         shoulder = P.head("upperarm_l")
-        a = kit.rad(mix(48 if rope else 32, 128, s))  # the rope's tails hang below the fists: clear of the thighs
-        elbow = shoulder + P.length["upperarm_l"] * direction(11, mix(8 if rope else 3, 9, s))
+        a = kit.rad(mix(41 if rope else 29, 128, s))  # the rope's tails hang below the fists: clear of the thighs
+        elbow = shoulder + P.length["upperarm_l"] * direction(11, mix(16 if rope else 9, 9, s))
         fore = Vector((0, -kit.math.sin(a), -kit.math.cos(a)))
         square = Vector((0, -kit.math.cos(a), kit.math.sin(a)))  # up out of the fist
         at = elbow + (P.length["lowerarm_l"] + 0.078) * fore

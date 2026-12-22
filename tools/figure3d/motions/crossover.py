@@ -41,7 +41,7 @@ def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, 
 def build(entry, ctx):
     key = entry["key"]
     if key == "crossover.base.cable":
-        return sweep(ctx, 1.98, (0.50, 0.02, 0.06), (-0.125, -0.42, -0.34), 14, ["chest"], ["delt_front"])
+        return sweep(ctx, 1.98, (0.598, 0.02, 0.073), (-0.134, -0.457, -0.37), 14, ["chest"], ["delt_front"])
     if key == "crossover.crossoverlow.cable":
-        return sweep(ctx, 0.16, (0.41, -0.05, -0.38), (-0.125, -0.52, 0.02), 6, ["chest"], ["delt_front"], tower=0.14, up=(0.8, 0, 0.6), tilt=12)  # a step in front of the towers
+        return sweep(ctx, 0.16, (0.427, -0.052, -0.396), (-0.13, -0.59, 0.02), 6, ["chest"], ["delt_front"], tower=0.14, up=(0.8, 0, 0.6), tilt=12)  # a step in front of the towers
     raise NotImplementedError(f"{key}: not made yet")

@@ -25,7 +25,7 @@ def barbell(ctx):
         kit.stand(P)
         a = kit.rad(mix(19, 88, s))
         shoulder = P.head("upperarm_l")
-        r = mix(0.585, 0.600, s)
+        r = mix(0.590, 0.620, s)
         at = Vector((0, shoulder.y - r * kit.math.sin(a) - 0.02, shoulder.z - r * kit.math.cos(a) + mix(0, 0.03, s)))
         return {bar: kit.on_bar(P, at, half, (0.5, 0.6, -0.6))}
 

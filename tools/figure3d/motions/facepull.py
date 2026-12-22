@@ -14,7 +14,7 @@ def build(entry, ctx):
     def pose(P, s):
         kit.stand(P, pitch=-2 * s)
         a = P.head("upperarm_l")
-        far, near = Vector((0.075, a.y - 0.565, a.z + 0.13)), Vector((0.235, a.y - 0.175, a.z + 0.215))
+        far, near = Vector((0.075, a.y - 0.595, a.z + 0.13)), Vector((0.235, a.y - 0.175, a.z + 0.215))
         at = far.lerp(near, s)
         return rope.lay(P, at, mixv((0.1, 0.35, 1), (0.35, 0.9, 0.55), s), mixv((1, 0.1, -0.5), (1, 0.5, -0.3), s))
 
