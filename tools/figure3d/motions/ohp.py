@@ -38,7 +38,7 @@ def dumbbells(ctx, arnold=False, seated=False):
         bench = equipment.bench(angle=83, height=0.46, seat=0.40, back=0.70, hinge=behind - 0.006, width=0.30)
         how = dict(static=[bench], soft={**SEAT, "BackPad": 0.03}, camera=Vector((-2.3, -3.4, 0.75)))
 
-    def pose(P, s):
+    def pose(P, s, blade):
         sit.pose(-7) if seated else kit.stand(P)
         out = {}
         for side in "lr":
@@ -53,11 +53,11 @@ def dumbbells(ctx, arnold=False, seated=False):
             at = mixv(start, (x * 0.215, -0.02, 2.200), s)
             at.x += x * 0.05 * kit.math.sin(kit.math.pi * s)
             at += up
-            P.hold(side, at, thumb, mixv(pole, (x * 0.5, -1, -0.1), s), tilt=mix(12, 4, s))
+            P.hold(side, at, thumb, mixv(pole, (x * 0.5, -1, -0.1), s), tilt=mix(12, 4, s), blade=blade)
             out[gear[side]] = kit.bar_matrix(at, thumb)
         return out
 
-    return kit.make(ctx, pose, kit.reps(1.7 if arnold else 1.2), ["shoulders"], ["triceps"], P=P, held=kit.each_held(gear),
+    return kit.make(ctx, kit.gliding(P, pose), kit.reps(1.7 if arnold else 1.2), ["shoulders"], ["triceps"], P=P, held=kit.each_held(gear),
                     allow=[("upperarm", "torso")], **how)
 
 

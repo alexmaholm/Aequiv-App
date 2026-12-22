@@ -194,6 +194,7 @@ class Poser:
             self.limb("arm", side, wrist, pole)
             blade = self.follow(side)
             self.M.update(saved)
+        self.bladed = blade  # for kit.gliding
         self.blade(side, *blade)
         return self.limb("arm", side, wrist, pole)
 

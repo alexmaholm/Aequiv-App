@@ -94,13 +94,13 @@ def pushup(ctx, wide=0.29, knees=False, up=0.0, toes_up=0.0, static=None, camera
     plank = Plank(ctx, wide=wide, knees=knees, up=up, toes_up=toes_up)
     top = plank.arm_height()
 
-    def pose(P, s):
+    def pose(P, s, blade):
         plank.pose(mix(top, low + up, s))
-        plank.hands_down(pole)
+        plank.hands_down(pole, blade=blade)
         return {}
 
     planted = ("hand_l", "hand_r") + (() if knees else ("ball_l", "ball_r"))
-    return kit.make(ctx, pose, kit.reps(1.15, 0.2, 0.25), WORK, HELP, P=plank.P, camera=camera, planted=planted, slack=0.006,
+    return kit.make(ctx, kit.gliding(plank.P, pose), kit.reps(1.15, 0.2, 0.25), WORK, HELP, P=plank.P, camera=camera, planted=planted, slack=0.006,
                     static=static(plank) if static else (), soft=soft, on={"hand_l": up, "hand_r": up, "ball_l": toes_up, "ball_r": toes_up}, allow=[("upperarm", "torso")])
 
 

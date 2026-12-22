@@ -173,6 +173,17 @@ def palm(P, side, wrist, pole, out=0.0, blade=None, down=DOWN, forward=FORWARD):
     P.hand(side, Quaternion(down, rad(s * out)) @ forward, down)
 
 
+def gliding(P, pose):
+    """`pose(P, s, blade)` with the shoulder blades going evenly from where they are at the start to where they are at
+    the end. Led by the arm they snap to a stop just before it is straight, when the upper arm turns fastest."""
+    ends = []
+    for s in (0.0, 1.0):
+        P.reset()
+        pose(P, s, None)
+        ends.append(P.bladed)
+    return lambda P, s: pose(P, s, tuple(mix(a, b, s) for a, b in zip(*ends)))
+
+
 def on_body(P, bone, point):
     """Where a point of the approved stance goes when `bone` carries it along."""
     return P.M[bone] @ P.base[bone].inverted() @ Vector(point)
