@@ -8,7 +8,7 @@ import hands
 import keys
 import kit
 from gait import CAMERA, TOUCH
-from kit import SX, Matrix, Quaternion, Vector, rad
+from kit import SX, Matrix, Quaternion, Vector, mix, rad
 from motions.burpee import WALK, over_floor, soles, wrist_height
 from motions.lunge import KNEE as UP
 
@@ -105,7 +105,8 @@ def getup(ctx):
     for _ in range(2):  # while the figure lies and sits its skin rests on the floor, whatever way it leans
         for i, t in enumerate(when):
             pose(P, t / total)
-            rest[i] += (-0.002 - skin.low("pelvis", "thigh", "spine", "clavicle", "neck", "head")) / max(0.2, fade(t))
+            floor = mix(-0.002, 0.004, kit.ease((t - ELBOW) / (HAND - ELBOW)))  # sitting on a hip folds the skin a little further down
+            rest[i] += (floor - skin.low("pelvis", "thigh", "spine", "clavicle", "neck", "head")) / max(0.2, fade(t))
     return kit.make(ctx, pose, keys.pulse(total, keys.track({0: 0.5, 0.10: 0.9, 0.3: 1, 0.42: 0.8, 0.5: 0.6, 0.6: 0.8, 0.9: 0.8})), ["core", "shoulders", "glutes"], ["quads", "triceps", "back"], P=P,
                     held=[kit.Held("l", equipment.parts(bell)[0], bell)], planted=("foot_l", "ball_l"), slack=0.006, camera=CAMERA, jerk=keys.FLING, soft={"Bell": 0.014}, allow=[*TOUCH, *WALK, ("arm", "torso"), ("leg", "torso")])
 
