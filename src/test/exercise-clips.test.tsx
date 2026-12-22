@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXERCISES } from "@/lib/exercises";
-import { clipFor, clipKey, clipManifest, clipSlug } from "@/lib/exerciseClips";
+import { clipFor, clipKey, clipManifest, clipSlug, OWN_FORM } from "@/lib/exerciseClips";
 
 describe("3D-klippen", () => {
   it("clip keys cover every built-in exercise", () => {
@@ -27,5 +27,27 @@ describe("3D-klippen", () => {
     const files = { [slug + ".mp4"]: "/v.mp4", [slug + ".jpg"]: "/p.jpg" };
     expect(clipFor(ex, files)).toEqual({ video: "/v.mp4", poster: "/p.jpg" });
     expect(clipFor(ex, {})).toBeNull();
+  });
+
+  it("keeps the drawn figure for exercises done differently from the clip they share a key with", () => {
+    const byId = new Map(EXERCISES.map((e) => [e.id, e]));
+    const files = Object.fromEntries(
+      clipManifest().flatMap((c) => [
+        [c.slug + ".mp4", "/v.mp4"],
+        [c.slug + ".jpg", "/p.jpg"],
+      ]),
+    );
+    expect(clipFor(byId.get("chins")!, files)).not.toBeNull();
+    expect(clipFor(byId.get("chins-med-underhandsgrepp")!, files)).toBeNull();
+    for (const id of OWN_FORM) {
+      expect(byId.has(id), id).toBe(true);
+      expect(clipFor(byId.get(id)!, files), id).toBeNull();
+    }
+    // Every clip still belongs to at least one exercise.
+    for (const c of clipManifest())
+      expect(
+        c.exercises.some((e) => !OWN_FORM.has(e.id)),
+        c.key,
+      ).toBe(true);
   });
 });

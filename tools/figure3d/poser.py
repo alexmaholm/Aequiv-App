@@ -179,7 +179,9 @@ class Poser:
         if roll not in self.M:
             return
         carried = self.M[blade] @ self.base[blade].inverted()
-        half = carried.to_3x3() @ Quaternion(FORWARD, rad(SX[side] * HALF_RAISED)).to_matrix() @ self.base[arm].to_3x3()
+        stance = self.base[arm].to_3x3()
+        aside = stance.col[1].cross(Vector((SX[side], 0, 0))).normalized()  # square to the arm: the way back is exact
+        half = carried.to_3x3() @ Quaternion(aside, rad(HALF_RAISED)).to_matrix() @ stance
         way = half.col[1].rotation_difference(self.M[arm].to_3x3().col[1])
         free, own = way @ half.to_quaternion(), self.M[arm].to_quaternion()
         t = min(1.0, max(0.0, (self.lift(side) - FREE) / (TURNED - FREE)))

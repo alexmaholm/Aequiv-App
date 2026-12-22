@@ -13,7 +13,7 @@ import motion
 import render
 import review
 import rig as rigs
-from scene import figure_scene
+from scene import figure_scene, mpfb_only
 
 MANIFEST = json.loads((Path(__file__).resolve().parents[1] / "clips.json").read_text())
 
@@ -65,6 +65,7 @@ class Render(unittest.TestCase):
             self.assertIn(ex["name"], text)
 
 
+@mpfb_only
 class Figure(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

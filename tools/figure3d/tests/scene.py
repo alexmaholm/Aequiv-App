@@ -1,5 +1,6 @@
 """Shared test scene: the figure and a bar the hands can hold."""
 import math
+import unittest
 
 import bpy
 from mathutils import Matrix, Vector
@@ -11,6 +12,9 @@ import rig as rigs
 def figure_scene():
     body, rig, effort = figure.setup(frames=1, out="/tmp/figure3d-test")
     return body, rig
+
+
+mpfb_only = unittest.skipUnless(figure.FIGURE == "mpfb", "the earlier MPFB figure: run with FIGURE3D_FIGURE=mpfb")
 
 
 def bar_at(loc, radius=0.014, length=1.3):

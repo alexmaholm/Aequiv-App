@@ -74,12 +74,72 @@ export const CLIP_FILES: Record<string, string> = Object.fromEntries(
   ).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1), url]),
 );
 
-/** The clip and its first frame, or null when the exercise has none (own exercises, unfinished ones). */
+/**
+ * Exercises that share a clip's key but are done with another grip, on one side, or in another machine.
+ * They keep the drawn figure until they have a clip of their own.
+ */
+export const OWN_FORM: ReadonlySet<string> = new Set([
+  "armhävningar-med-smalt-grepp",
+  "breda-armhävningar",
+  "diamantarmhävningar",
+  "archer-armhävningar",
+  "latsdrag-med-smalt-grepp",
+  "latsdrag-med-underhandsgrepp",
+  "enarms-latsdrag",
+  "ettbens-glute-bridge",
+  "frog-pumps",
+  "alternerande-bicepscurls",
+  "zottmancurl",
+  "omvänd-curl",
+  "curls-med-ez-stång",
+  "trap-bar-marklyft",
+  "raka-bens-marklyft",
+  "rackmarklyft",
+  "triceps-pushdown-med-rep",
+  "triceps-pushdown-med-underhandsgrepp",
+  "enarms-triceps-pushdown",
+  "assisterade-chins",
+  "chins-med-underhandsgrepp",
+  "chins-med-neutralt-grepp",
+  "smithmaskin-bänkpress",
+  "bänkpress-med-smalt-grepp",
+  "hantelpress-med-neutralt-grepp",
+  "enarms-hantelpress",
+  "smithmaskin-lutande-press",
+  "enbens-bencurl",
+  "enbens-bensträck",
+  "enbens-benpress",
+  "benpress-med-smal-fotställning",
+  "gående-utfall",
+  "utfallshopp",
+  "utfallssteg-på-stället",
+  "push-press",
+  "viking-press",
+  "enarms-axelpress",
+  "superman-med-armlyft",
+  "ryggresning-på-golvet",
+  "tricepsdips-med-raka-ben",
+  "ettbens-tåhävningar",
+  "cykelcrunches",
+  "hängande-knälyft-med-rotation",
+  "höftlyft-i-smithmaskin",
+  "hollow-rock",
+  "saxsparkar",
+  "planka-på-raka-armar",
+  "sidoplanka-med-höftlyft",
+  "skivstångsrodd-med-underhandsgrepp",
+  "enarms-kabelrodd",
+  "jm-press",
+  "bältesknäböj",
+  "hälhöjd-goblet-squat",
+]);
+
+/** The clip and its first frame, or null when the exercise has none (own exercises, unfinished ones, OWN_FORM). */
 export function clipFor(
-  ex: ClipSource & { custom?: boolean | undefined },
+  ex: ClipSource & { id?: string | undefined; custom?: boolean | undefined },
   files: Record<string, string> = CLIP_FILES,
 ): { video: string; poster: string } | null {
-  if (ex.custom) return null;
+  if (ex.custom || (ex.id && OWN_FORM.has(ex.id))) return null;
   const slug = clipSlug(clipKey(ex));
   const video = files[`${slug}.mp4`];
   const poster = files[`${slug}.jpg`];

@@ -5,11 +5,12 @@ from mathutils import Vector
 
 import grip
 import rig as rigs
-from scene import bar_at, figure_scene
+from scene import bar_at, figure_scene, mpfb_only
 
 R = 0.014
 
 
+@mpfb_only
 class GripOnBackSquatBar(unittest.TestCase):
     """Hands on a bar behind the neck, as in a back squat: the case the owner flagged."""
 
