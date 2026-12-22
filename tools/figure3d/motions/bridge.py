@@ -93,7 +93,7 @@ def raised(ctx):
         lying.arms_beside()
         return {}
 
-    return kit.make(ctx, pose, kit.reps(1.0, 0.45), ["glutes"], ["hams", "lower_back"], P=P, camera=CAMERA, static=[step], slack=0.006,
+    return kit.make(ctx, pose, kit.reps(1.0, 0.45), ["glutes"], ["hams", "lower_back"], P=P, camera=CAMERA, static=[step], slack=0.006, planted=kit.FEET, on=dict.fromkeys(kit.FEET, high),
                     soft={"Seat": 0.012}, allow=[("upperarm", "torso"), ("leg", "torso")])
 
 

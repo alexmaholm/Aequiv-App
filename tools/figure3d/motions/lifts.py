@@ -66,9 +66,12 @@ def knuckles_to(P, at, deg):
     return Vector((0, -math.sin(a), -math.cos(a)))
 
 
-def both_on(P, bar, half, at, pole, knuckles=0.0, blade=None):
-    """Both hands on a bar that wants to be at `at`: where the arms do not reach, it stays in the hands."""
+def both_on(P, bar, half, at, pole, knuckles=0.0, blade=None, hook=None):
+    """Both hands on a bar that wants to be at `at`: where the arms do not reach, it stays in the hands. `hook` 0..1: how
+    far the hands have gone from closed to bent back under it."""
     at = Vector(at)
+    if hook is not None:
+        hands.hook(P, hook)
     along = knuckles_to(P, at, knuckles)
     got = [P.hold(s, at + SX[s] * half * LEFT, -SX[s] * LEFT, Vector((SX[s] * pole[0], pole[1], pole[2])), blade=blade, along=along).translation for s in "lr"]
     at = (got[0] + got[1]) / 2
@@ -77,24 +80,23 @@ def both_on(P, bar, half, at, pole, knuckles=0.0, blade=None):
 
 def hang_clean(ctx):
     """From the hang at the knees: the hips throw the bar up, the figure drops under it and stands up with it."""
-    man, half = Lifter(ctx, 0.15, 14, 50), 0.285
-    P, shape = man.P, kit.Shape(ctx, man.P)
+    man, half, rack = Lifter(ctx, 0.15, 14, 50), 0.31, kit.RACK["knuckles"]
+    P = man.P
     bar, total = equipment.barbell(), 3.5
-    seat = (0, shape.front(1.500, 0.24) - equipment.BAR_RADIUS - 0.002, 1.500)
     way = keys.timed(total, {
         "z": {0: 0.970, 0.18: 0.970, 0.48: 1.03, 0.62: 1.10, 0.76: 1.02, 0.90: 0.905, 1.02: 0.88, 1.5: 1.044, 2.1: 1.044, 2.25: 1.02, 2.5: 1.040, 3.25: 0.970},
         "pitch": {0: 62, 0.18: 62, 0.48: 20, 0.62: -4, 0.76: 4, 0.90: 11, 1.02: 13, 1.5: 1, 2.1: 1, 2.5: 8, 3.25: 62}, "gaze": {0: 26, 0.62: -4, 1.0: 2, 2.5: 4, 3.25: 26},
         "tip": {0: 0, 0.44: 0, 0.60: 26, 0.70: 22, 0.84: 0},
-        "bar": {0: (-0.160, 0.52), 0.18: (-0.160, 0.52), 0.48: (-0.160, 0.82), 0.56: (-0.190, 0.95), 0.64: (-0.206, 1.08), 0.72: (-0.217, 1.21), 0.80: (-0.225, 1.32), 0.90: (-0.225, 1.37), 2.10: (-0.215, 1.44), 2.27: (-0.215, 1.17), 2.52: (-0.140, 0.78), 3.25: (-0.160, 0.52)},
-        "rack": {0: 0, 0.78: 0, 0.95: 1, 2.05: 1, 2.20: 0},
-        "pole": {0: (1, 0.8, 0), 0.50: (1, 0.7, 0.1), 0.62: (1, 0.45, 0.4), 0.72: (1, 0.2, 0.5), 0.80: (1, 0.3, 0.0), 0.87: (0.8, 0.4, -0.6), 0.96: (0.40, -0.25, -1), 2.08: (0.40, -0.25, -1), 2.18: (0.8, 0.4, -0.6), 2.27: (1, 0.3, 0.0), 2.36: (1, 0.4, 0.3), 2.52: (1, 0.8, 0)},
-        "knuckles": {0: 0, 0.54: 0, 0.64: 16, 0.72: 42, 0.80: 84, 0.88: 136, 0.98: 178, 1.08: 194, 2.08: 194, 2.18: 125, 2.27: 75, 2.36: 38, 2.52: 0}, "blade": {0: (0, 4), 0.50: (2, 2), 0.66: (14, 2), 0.80: (10, 3), 0.98: (0, 6), 2.08: (0, 6), 2.25: (6, 3), 2.52: (0, 4)},
+        "bar": {0: (-0.160, 0.52), 0.18: (-0.160, 0.52), 0.48: (-0.160, 0.82), 0.56: (-0.190, 0.95), 0.64: (-0.206, 1.08), 0.72: (-0.217, 1.21), 0.80: (-0.225, 1.32), 0.90: (-0.225, 1.40), 2.10: (-0.225, 1.47), 2.32: (-0.215, 1.17), 2.55: (-0.140, 0.78), 3.25: (-0.160, 0.52)},
+        "rack": {0: 0, 0.80: 0, 1.02: 1, 2.02: 1, 2.20: 0}, "hook": {0: 0, 0.84: 0, 1.06: 1, 2.00: 1, 2.20: 0},
+        "pole": {0: (1, 0.8, 0), 0.50: (1, 0.7, 0.1), 0.62: (1, 0.45, 0.4), 0.72: (1, 0.2, 0.5), 0.80: (1, 0.3, 0.0), 0.88: (0.8, 0.3, -0.7), 0.96: (0.4, -0.5, -1.2), 1.06: (0.12, -1, -1.2), 2.00: (0.12, -1, -1.2), 2.10: (0.4, -0.5, -1.2), 2.20: (0.8, 0.4, -0.6), 2.32: (1, 0.3, 0.0), 2.41: (1, 0.4, 0.3), 2.55: (1, 0.8, 0)},
+        "knuckles": {0: 0, 0.54: 0, 0.64: 16, 0.72: 42, 0.80: 84, 0.88: 140, 0.97: 210, 1.08: rack, 1.98: rack, 2.09: 210, 2.20: 135, 2.32: 72, 2.41: 38, 2.55: 0}, "blade": {0: (0, 4), 0.50: (2, 2), 0.66: (14, 2), 0.80: (10, 3), 1.06: kit.RACK["blade"], 2.00: kit.RACK["blade"], 2.25: (6, 3), 2.55: (0, 4)},
         "work": {0: 0.55, 0.20: 0.7, 0.45: 1, 1.1: 1, 1.6: 0.55, 2.1: 0.45, 3.0: 0.7},
     })
 
     def pose(P, t):
         v = way(t)
-        hold = lambda: both_on(P, bar, half, man.clear(man.within((0, *v["bar"]))).lerp(kit.on_body(P, "spine_03", seat), v["rack"]), v["pole"], v["knuckles"], v["blade"])
+        hold = lambda: both_on(P, bar, half, man.clear(man.within((0, *v["bar"]))).lerp(kit.on_body(P, "spine_03", kit.SHELF), v["rack"]), v["pole"], v["knuckles"], v["blade"], v["hook"])
         return man.stand(v, hold)
 
     return kit.make(ctx, pose, keys.pulse(SLOW * total, lambda t: way(t)["work"]), LIFT, HELP, P=P, held=kit.bar_held(bar, half), planted=(), camera=CAMERA, jerk=keys.FLING, soft={"Shaft": 0.012}, allow=TOUCH)
@@ -296,7 +298,7 @@ def wall_ball(ctx):
     hands.on_ball(P)
     ball = equipment.group("Ball", [equipment.ball("Ball", r, (0, 0, 0), "rubber")])
     high, far, up, down = (-0.255, 2.165), -0.740, 1.44, 2.04  # where it leaves the hands, where it meets the wall, and when
-    wall = equipment.group("Wall", [equipment.block("Wall", (0.56, 0.06, 2.90), (0.12, far - r - 0.031, 1.45), "wall", 0.004)])
+    wall = equipment.group("Wall", [equipment.block("Wall", (0.56, 0.06, 2.80), (0.16, far - r - 0.031, 1.40), "wall", 0.004)])
     top = (up + down) / 2
     way = keys.timed(total, {
         "z": {0: 1.040, 0.08: 1.040, 0.80: 0.47, 0.90: 0.47, 1.34: 1.03, up: 1.085, 1.62: 1.06, 1.78: 1.040, down: 1.040, 2.30: 1.01, 2.60: 1.040},
@@ -320,7 +322,7 @@ def wall_ball(ctx):
             return {ball: kit.Matrix.Translation(here)}, grip
         return man.stand(v, hold)
 
-    return kit.make(ctx, pose, keys.pulse(total, lambda t: way(t)["work"]), ["quads", "glutes", "shoulders"], ["triceps", "core"], P=P, static=[wall], planted=(), jerk=keys.FLING, flies=True, soft={"Ball": 0.014}, allow=TOUCH)
+    return kit.make(ctx, pose, keys.pulse(total, lambda t: way(t)["work"]), ["quads", "glutes", "shoulders"], ["triceps", "core"], P=P, static=[wall], planted=(), camera=Vector((-3.6, -2.3, 0.55)), jerk=keys.FLING, flies=True, soft={"Ball": 0.014}, allow=TOUCH)
 
 
 def sandbag(ctx):

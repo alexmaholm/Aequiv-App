@@ -167,19 +167,19 @@ def tbar(ctx):
     P = kit.Poser(ctx.rig)
     shape = kit.Shape(ctx, P)
     root, tube = Vector((0, 1.18, 0.035)), equipment.tube
-    spot, under = 1.44, 0.080  # the hands' place along the bar from the corner, and how far the handles hang under it
+    spot, under = 1.42, 0.060  # the hands' place along the bar from the corner, and how far the handles hang under it
     shafts = {s: tube("Shaft", (SX[s] * 0.062, -spot - 0.06, -under), (SX[s] * 0.062, -spot + 0.06, -under), equipment.BAR_RADIUS, "iron") for s in "lr"}
-    bar = equipment.group("Bar", [tube("Rod", (0, 0, 0), (0, -1.98, 0), 0.0145, "iron"), *shafts.values(), equipment.ball("Corner", 0.032, (0, 0, 0), "iron"),
+    bar = equipment.group("Bar", [tube("Rod", (0, 0, 0), (0, -2.04, 0), 0.0145, "iron"), *shafts.values(), equipment.ball("Corner", 0.032, (0, 0, 0), "iron"),
                                   *[tube("Link", (SX[s] * 0.062, -spot - 0.075, -under), (0, -spot - 0.085, 0), 0.008, "iron") for s in "lr"],
-                                  tube("Sleeve", (0, -1.70, 0), (0, -2.0, 0), 0.024, "iron"), tube("Collar", (0, -1.68, 0), (0, -1.71, 0), 0.04, "iron"),
-                                  *[tube(f"Plate{i}", (0, -y, 0), (0, -y - 0.045, 0), 0.17, "rubber", 96) for i, y in enumerate((1.72, 1.775))]])
+                                  tube("Sleeve", (0, -1.75, 0), (0, -2.06, 0), 0.024, "iron"), tube("Collar", (0, -1.73, 0), (0, -1.76, 0), 0.04, "iron"),
+                                  *[tube(f"Plate{i}", (0, -y, 0), (0, -y - 0.045, 0), 0.112, "rubber", 96) for i, y in enumerate((1.77, 1.82, 1.87))]])  # small plates: room for the chest
     grips = {s: equipment.group(f"Grip_{s}", []) for s in "lr"}
     corner = equipment.group("Corner", [equipment.block("Base", (0.22, 0.20, 0.02), (0, root.y, 0.01), "steel", 0.004)])
-    touch = (0, shape.front(1.10, 0.15) - 0.030, 1.10)
+    touch = (0, shape.front(1.235, 0.10) - 0.0145, 1.235)
 
     def pose(P, s):
         def place(back):
-            stance(P, back, 47, 34, width=0.20, toes=14)
+            stance(P, back, 60, 42, width=0.21, toes=14)
             sh = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
             belly = kit.on_body(P, "spine_01", touch)
             def bar_at(rise):  # the bar's own circle, by its lift from the floor
@@ -191,26 +191,25 @@ def tbar(ctx):
                 far = (bar_at(mid)[1] - sh).length
                 lo, hi = (mid, hi) if far > 0.605 else (lo, mid)
             low, lo, hi = lo, lo, 0.8
-            for _ in range(24):  # the belly at the top
+            for _ in range(24):  # the bar itself, over the handles, meets the belly at the top
                 mid = (lo + hi) / 2
-                p = bar_at(mid)[1]
-                lo, hi = (mid, hi) if p.z < belly.z - 0.02 else (lo, mid)
+                lo, hi = (mid, hi) if bar_at(mid)[1].z + under < belly.z - 0.012 else (lo, mid)
             m, _ = bar_at(mix(low, lo, s))
             out = {bar: m}
             for side in "lr":
                 at, along = m @ Vector((SX[side] * 0.062, -spot, -under)), m.to_3x3() @ kit.FORWARD
-                P.hold(side, at, along, mixv((SX[side] * 0.7, 0.8, 0), (SX[side] * 0.5, 0.8, 0.7), s), blade=(mix(-2, 0, s), mix(12, -12, s)))
+                P.hold(side, at, along, mixv((SX[side] * 0.7, 0.8, 0), (SX[side] * 1.0, 0.6, 0.55), s), blade=(mix(-2, 0, s), mix(12, -12, s)))
                 out[grips[side]] = kit.bar_matrix(at, along)
-            return out, [(40, m @ Vector((0, -1.75, 0)))]
+            return out, [(40, m @ Vector((0, -1.84, 0)))]
         return kit.balanced(P, place)
 
     return kit.make(ctx, pose, kit.reps(1.05, 0.35), WORK, HELP, P=P, held=[kit.Held(s, shafts[s], grips[s]) for s in "lr"], static=[corner], camera=CAMERA,
-                    allow=[("upperarm", "torso"), ("leg", "torso")], load=lambda d: [(40, d[bar] @ Vector((0, -1.75, 0)))])
+                    allow=[("upperarm", "torso"), ("leg", "torso")], load=lambda d: [(40, d[bar] @ Vector((0, -1.84, 0)))])
 
 
 def build(entry, ctx):
     more = {"row.underhand.barbell": lambda c: barbell(c, lean=48, under=True, half=0.25, top=(-0.215, 1.07)), "row.tbar.barbell": tbar, "row.chestrow.dumbbell": on_chest,
-            "row.pendlay.barbell": lambda c: barbell(c, lean=78, half=0.31, top=(-0.215, 1.17), knee=46, floor=0.225, curve=kit.reps(0.85, 0.12, 0.45))}.get(entry["key"])
+            "row.pendlay.barbell": lambda c: barbell(c, lean=90, half=0.29, top=(-0.215, 1.17), knee=78, floor=0.225, curve=kit.reps(0.85, 0.12, 0.45))}.get(entry["key"])
     if more:
         return more(ctx)
     key = entry["key"]

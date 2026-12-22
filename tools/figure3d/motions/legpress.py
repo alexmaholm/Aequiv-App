@@ -38,7 +38,8 @@ def build(entry, ctx):
                 continue
             if how == "calf":  # the legs stay all but straight, the ankles push
                 bend = mix(-16, 30, s)
-                tip = lambda m: P.ankle_on_toes(side, Vector((x * wide, *ball[1:])) + m * out, bend - 90 - SLOPE, toes)
+                roll = 0.007 * max(0, bend) / 30  # rolling on to the toes lifts the joint a little
+                tip = lambda m: P.ankle_on_toes(side, Vector((x * wide, *ball[1:])) + (m - roll) * out, bend - 90 - SLOPE, toes)
                 lo, hi = -0.1, 0.2
                 for _ in range(22):
                     m = (lo + hi) / 2

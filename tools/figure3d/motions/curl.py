@@ -165,7 +165,8 @@ def ez(ctx):
     from equipment import BAR_RADIUS, ball, cylinder, group, tube
     turn = 17.0
     c, n = kit.math.cos(kit.rad(turn)), kit.math.sin(kit.rad(turn))
-    corner = [(0.0, 0.0), (0.045, 0.0), (0.045 + 0.125 * c, 0.125 * n), (0.045 + 0.215 * c, 0.035 * n), (0.40, 0.035 * n)]  # along the bar, across it
+    inner, grip = 0.095, 0.165  # the straight middle, and each slanted part that a hand holds
+    corner = [(0.0, 0.0), (inner, 0.0), (inner + grip * c, grip * n), (inner + (grip + 0.10) * c, (grip - 0.10) * n), (0.43, (grip - 0.10) * n)]  # along the bar, across it
     shafts, meshes = {}, []
     for side in "lr":
         x = SX[side]
@@ -175,25 +176,25 @@ def ez(ctx):
             meshes += [piece, ball("Bend", BAR_RADIUS + 0.0002, b, "iron")]
             if i == 1:
                 shafts[side] = piece
-        meshes += [tube("Collar", (x * 0.40, 0, p[-1].z), (x * 0.425, 0, p[-1].z), 0.034, "iron"), tube("PlateA", (x * 0.43, 0, p[-1].z), (x * 0.47, 0, p[-1].z), 0.125, "rubber", 96),
-                   tube("Sleeve", (x * 0.40, 0, p[-1].z), (x * 0.54, 0, p[-1].z), 0.022, "iron"), tube("Hub", (x * 0.42, 0, p[-1].z), (x * 0.482, 0, p[-1].z), 0.045, "iron")]
+        meshes += [tube("Collar", (x * 0.43, 0, p[-1].z), (x * 0.455, 0, p[-1].z), 0.034, "iron"), tube("PlateA", (x * 0.46, 0, p[-1].z), (x * 0.50, 0, p[-1].z), 0.125, "rubber", 96),
+                   tube("Sleeve", (x * 0.43, 0, p[-1].z), (x * 0.57, 0, p[-1].z), 0.022, "iron"), tube("Hub", (x * 0.45, 0, p[-1].z), (x * 0.512, 0, p[-1].z), 0.045, "iron")]
     bar = group("Bar", meshes)
     grips = {s: group(f"Grip_{s}", []) for s in "lr"}
-    spot = {s: (Vector((SX[s] * (0.045 + 0.0625 * c), 0, 0.0625 * n)), Vector((SX[s] * c, 0, n))) for s in "lr"}
+    spot = {s: (Vector((SX[s] * (inner + grip / 2 * c), 0, grip / 2 * n)), Vector((SX[s] * c, 0, n))) for s in "lr"}
 
     def pose(P, s):
         kit.stand(P)
-        a = kit.rad(mix(20, 134, s))
+        a = kit.rad(mix(31, 134, s))
         shoulder = P.head("upperarm_l")
-        elbow = shoulder + P.length["upperarm_l"] * direction(4, mix(12, 8, s))
-        reach = P.length["lowerarm_l"] + 0.078
-        at = Vector((0, elbow.y - reach * kit.math.sin(a), elbow.z - reach * kit.math.cos(a)))
+        elbow = shoulder + P.length["upperarm_l"] * direction(4, mix(12, 9, s))
+        reach = P.length["lowerarm_l"] + 0.078 - grip / 2 * n
+        at = Vector((0, elbow.y - reach * kit.math.sin(a), elbow.z - reach * kit.math.cos(a))) + 0.036 * Vector((0, -kit.math.cos(a), kit.math.sin(a)))
         out = Vector((0, -kit.math.sin(a), -kit.math.cos(a)))  # the way the forearms point: the hands' corners bend that way
         m = kit.Matrix.Translation(at) @ kit.Matrix((LEFT, out.cross(LEFT), out)).transposed().to_4x4()
         placed = {bar: m}
         for side in "lr":
             here, thumb = m @ spot[side][0], m.to_3x3() @ spot[side][1]
-            P.hold(side, here, thumb, Vector((SX[side] * 0.35, 0.35, -1)))
+            P.hold(side, here, thumb, Vector((SX[side] * 0.5, 0.35, -1)))
             placed[grips[side]] = kit.bar_matrix(here, thumb)
         return placed
 
@@ -233,13 +234,14 @@ def preacher(ctx, gear):
     post = (p.y + r.y) / 2 - 0.03
     parts = [pad, equipment.block("Seat", (0.36, 0.32, 0.08), (0, 0.03, top - 0.04)), tube("Leg", (0, 0.05, top - 0.08), (0, 0.05, 0.03), 0.03),
              tube("Post", (0, post, 0.03), (0, post, r.z + 0.03), 0.032), tube("Beam", (0, post, 0.026), (0, 0.24, 0.026), 0.028),
-             *[tube("Foot", (-0.27, y, 0.026), (0.27, y, 0.026), 0.026) for y in (post, 0.24)]]
+             *[tube("Foot", (-x, y, 0.026), (x, y, 0.026), 0.026) for x, y in ((0.17, post), (0.27, 0.24))]]
     if gear == "machine":
         elbow = P.head("lowerarm_l")
         at = held0["l"].translation
-        arm = Arms((elbow.y, elbow.z), at, held0["l"].to_3x3().col[0], aside=0.10, end=1)
-        parts += [*[tube("Bracket", (s * (arm.out + 0.02), elbow.y, elbow.z), (s * (arm.out + 0.02), post, r.z - 0.02), 0.02) for s in (-1, 1)],
-                  tube("Cross", (-arm.out - 0.02, post, r.z - 0.02), (arm.out + 0.02, post, r.z - 0.02), 0.022)]
+        arm = Arms((elbow.y, elbow.z), at, held0["l"].to_3x3().col[0], aside=0.115, end=1, gap=0.27)
+        x, m = arm.out + 0.045, p.lerp(q, 0.5) + 0.035 * n  # the axle is carried by the sides of the pad
+        parts += [part for s in (-1, 1) for part in (tube("Bracket", (s * x, elbow.y, elbow.z), (s * x, m.y, m.z), 0.018), equipment.ball("Corner", 0.0182, (s * x, m.y, m.z), "steel"),
+                                                     tube("Bracket", (s * x, m.y, m.z), (s * (half - 0.02), m.y, m.z), 0.018))]
         holds = arm.held()
     elif gear == "barbell":
         bar = equipment.barbell(plate=0.15, half=0.40)
@@ -318,19 +320,19 @@ def bayesian(ctx):
     from cables import Line
     P = kit.Poser(ctx.rig)
     hands.use(P, "loose", sides="l")
-    line = Line((-0.20, 0.95), 0.30)
-    grip = equipment.handle("Handle")
+    line = Line((-0.20, 0.72), 0.14)
+    grip = equipment.handle("Handle", longer=0.05)
 
     def pose(P, s):
         kit.stand(P, 0.13, 8, pitch=6, back=-0.01)
-        fore = direction(4, mix(-24, 104, s), "r")
+        fore = direction(4, mix(-24, 100, s), "r")
         m = P.carry("r", direction(9, -26, "r"), fore, palms_up("r", s, fore), blade=(0, -8))
         at, thumb = m.translation, m.to_3x3().col[0]
         free = direction(8, 12, "l")
         P.limb("arm", "l", P.head("upperarm_l") + 0.266 * direction(12, 0, "l") + 0.256 * free, kit.BACK)
         P.hand("l", free, -LEFT)
         f = line.frame(at, thumb)
-        return {grip: f, **line.lay(f, 0.11)}
+        return {grip: f, **line.lay(f, 0.16)}
 
     return kit.make(ctx, pose, kit.reps(1.05, 0.3), ["biceps@r"], ["forearms@r"], P=P, held=[kit.Held("r", equipment.parts(grip)[0], grip)], static=line.static(),
                     camera=Vector((-3.2, -2.5, 0.6)), allow=[("upperarm", "torso")])

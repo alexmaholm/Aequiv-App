@@ -97,14 +97,15 @@ class Arms:
     `at`, its thumb along `thumb`, when the arms stand at 0 degrees. Positive degrees swing what hangs below the axle
     forward, and lift what lies ahead of it."""
 
-    def __init__(self, pivot, at, thumb, aside=0.09, end=None, thick=0.02):
-        """`aside`: how far outside the grip the arm runs. `end`: which end of the handle meets it, +1 the thumb's."""
+    def __init__(self, pivot, at, thumb, aside=0.09, end=None, thick=0.02, gap=0.0):
+        """`aside`: how far outside the grip the arm runs. `end`: which end of the handle meets it, +1 the thumb's.
+        `gap`: the axle is two stubs that leave this much free on each side of the middle, for elbows level with it."""
         self.pivot = Vector((0, *pivot))
         self.at, self.thumb = Vector(at), Vector(thumb).normalized()
         self.out = self.at.x + aside
         end = end if end is not None else (1 if self.thumb.x > 0.3 else -1)
         tube = equipment.tube
-        meshes = [tube("Axle", (-self.out - 0.03, *pivot), (self.out + 0.03, *pivot), 0.024, "iron")]
+        meshes = [tube("Axle", (s * gap, *pivot), (s * (self.out + 0.03), *pivot), 0.024, "iron") for s in (-1, 1)]
         self.shafts, self.roots = {}, {}
         for side in "lr":
             x = SX[side]

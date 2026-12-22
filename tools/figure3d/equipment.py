@@ -240,14 +240,15 @@ def tower(at, height=2.1, pulley=None, name="Tower"):
     return root
 
 
-def handle(name="Handle", width=0.158):
-    """A single cable grip: the bar along X in a stirrup; the cable hooks on at the root's local +Z, 0.11 up."""
+def handle(name="Handle", width=0.158, longer=0.0):
+    """A single cable grip: the bar along X in a stirrup; the cable hooks on at the root's local +Z, 0.11 up, or `longer`
+    where the stirrup has to reach past the wrist."""
     r = BAR_RADIUS
     meshes = [cylinder("Shaft", r, width, 0, "iron")]
     for side in (-1, 1):
         x = side * (width / 2 - 0.004)
-        meshes.append(tube("Strap", (x, 0, 0), (x, 0, 0.05), 0.005, "rope"))  # clear of the fingers
-        meshes.append(tube("Strap", (x, 0, 0.05), (0, 0, 0.11), 0.005, "rope"))
+        meshes.append(tube("Strap", (x, 0, 0), (x, 0, 0.05 + longer), 0.005, "rope"))  # clear of the fingers
+        meshes.append(tube("Strap", (x, 0, 0.05 + longer), (0, 0, 0.11 + longer), 0.005, "rope"))
     return group(name, meshes)
 
 

@@ -87,21 +87,19 @@ def in_rails(ctx):
 
 
 def front_rack(ctx):
-    """The bar on the front of the shoulders, the elbows high."""
+    """The bar on the front of the shoulders, the elbows ahead of it."""
     P = kit.Poser(ctx.rig)
-    shape = kit.Shape(ctx, P)
-    bar, half = equipment.barbell(), 0.285
-    z = 1.505
-    seat = (0, shape.front(z, 0.24) - equipment.BAR_RADIUS + 0.004, z)
+    hands.hook(P)
+    bar = equipment.barbell()
 
     def pose(P, s):
         def place(back):
             down(P, s, back, 21, width=0.19, toes=24, bottom=0.40)
-            at = kit.on_body(P, "spine_03", seat)
-            return {bar: kit.on_bar(P, at, half, (0.22, -1, 0.10), tilt=58, blade=(8, 16))}, [(50, at)]
+            m = kit.front_rack(P)
+            return {bar: m}, [(50, m.translation)]
         return kit.balanced(P, place)
 
-    return kit.make(ctx, pose, kit.reps(1.3), WORK, HELP, P=P, held=kit.bar_held(bar, half), allow=[("upperarm", "torso"), ("leg", "torso"), ("arm", "arm"), ("hand", "torso"), ("arm", "torso")],
+    return kit.make(ctx, pose, kit.reps(1.3), WORK, HELP, P=P, held=kit.bar_held(bar, kit.RACK["half"]), allow=[("upperarm", "torso"), ("leg", "torso"), ("arm", "arm"), ("hand", "torso"), ("arm", "torso")],
                     load=lambda d: [(50, d[bar].translation)], soft={"Shaft": 0.012})
 
 

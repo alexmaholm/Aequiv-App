@@ -21,27 +21,29 @@ def on_step(ctx, one):
 
     def body(s):
         pitch = mix(-15, 36, s)
+        lift = 0.008 * max(0.0, pitch) / 40 + 0.0025 * max(0.0, -pitch) / 15  # rolling on to the toes, or over the edge, lifts the joint a little
+        at = {side: p + lift * kit.UP for side, p in ball.items()}
 
         def place(back):
             P.hips((0, back, kit.HIP))
-            ankle = P.ankle_on_toes("r", ball["r"], pitch, toes)
+            ankle = P.ankle_on_toes("r", at["r"], pitch, toes)
             over = -0.075 if one else 0.0  # the hips over the leg that works
             up = kit.leg_height(P, back - ankle.y, abs(ankle.x) - 0.105 + (over if one else 0))
             lean = kit.math.degrees(kit.math.atan2(ankle.y - back, up))
             P.hips((over, back, ankle.z + up - 0.004), pitch=max(0.0, lean) * s, roll=0)
-            P.on_toes("r", ball["r"], pitch, toes)
+            P.on_toes("r", at["r"], pitch, toes)
             if one:  # the free foot hangs behind the other
                 a = P.head("thigh_l")
                 P.leg("l", a + Vector((0.0, 0.10, -0.52)) + Vector((-0.02, 0.24, -0.06)), FORWARD)
                 P.foot("l", 4, 62)
             else:
-                P.on_toes("l", ball["l"], pitch, toes)
+                P.on_toes("l", at["l"], pitch, toes)
             return {}, ()
         return kit.balanced(P, place, ball["r"].y + 0.012)
 
     if one:
         hands.use(P, "loose", sides="r")
-        post = Vector((0.40, ball["r"].y - 0.20, 1.12))
+        post = Vector((0.40, ball["r"].y - 0.20, 1.36))  # within reach when the body is up as well
         shaft = tube("Shaft", (post.x, post.y, high), (post.x, post.y, 1.62), 0.019, "steel")
         frame = [shaft, block("Step", (0.86, 0.36, high), (0.06, edge - 0.18, high / 2), "steel", 0.008)]
         held = [kit.Held("l", shaft, equipment.group("Grip", [], at=post))]
@@ -81,9 +83,9 @@ def on_step(ctx, one):
             out |= {**here, grips[side]: kit.bar_matrix(m @ mirror, m.to_3x3() @ thumb)}
         return out
 
-    side = "@r" if one else ""
+    side, stands = "@r" if one else "", ("ball_r",) if one else ("ball_l", "ball_r")
     return kit.make(ctx, pose, kit.reps(1.0, 0.45), ["calves" + side], ["shins" + side], P=P, held=held, static=[frame], camera=Vector((-3.4, -2.5, 0.5)),
-                    planted=("ball_r",) if one else ("ball_l", "ball_r"), slack=0.012, soft={"Pad": 0.02, "Handle": 0.004}, allow=[("upperarm", "torso"), ("leg", "leg")])
+                    planted=stands, on=dict.fromkeys(stands, high), slack=0.012, soft={"Pad": 0.02, "Handle": 0.004}, allow=[("upperarm", "torso"), ("leg", "leg")])
 
 
 def build(entry, ctx):

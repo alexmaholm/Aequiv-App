@@ -250,6 +250,21 @@ def on_bar(P, at, half, pole, thumbs_in=True, tilt=0.0, blade=None, axis=LEFT, a
     return bar_matrix(at, axis)
 
 
+SHELF = (0, -0.099, 1.581)  # a barbell on the front of the shoulders, in the approved stance
+RACK = {"half": 0.33, "knuckles": 272.0, "pole": (0.12, -1, -1.2), "blade": (10, 18)}  # and the arms that hold it there: see front_rack()
+
+
+def front_rack(P):
+    """The bar on the front of the shoulders, the elbows ahead and the hands bent back under it (after hands.hook()).
+    The arms go with the trunk. Returns the bar's matrix."""
+    r = P.M["spine_03"].to_3x3() @ P.base["spine_03"].to_3x3().inverted()
+    a, at = rad(RACK["knuckles"]), on_body(P, "spine_03", SHELF)
+    for side in "lr":
+        x, (out, ahead, up) = SX[side], RACK["pole"]
+        P.hold(side, at + x * RACK["half"] * LEFT, -x * LEFT, r @ Vector((x * out, ahead, up)), blade=RACK["blade"], along=r @ Vector((0, -math.sin(a), -math.cos(a))))
+    return bar_matrix(at)
+
+
 def bar_held(root, half):
     """The two hands' contacts on a two-handed bar."""
     return [Held("l", equipment.parts(root)[0], root, half), Held("r", equipment.parts(root)[0], root, -half)]

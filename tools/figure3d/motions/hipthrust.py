@@ -1,11 +1,13 @@
 """Hip thrusts: the shoulder blades on the edge of a bench, the hips rise until the body is level."""
 import math
 
+import numpy as np
+
 import equipment
 import hands
 import kit
 from kit import LEFT, SX, Vector, mix, rad
-from machines import Ride, Smith, leg_by, sagittal
+from machines import Smith, leg_by, sagittal
 
 CAMERA = Vector((-2.4, -3.1, 0.7))
 TOP = 0.40  # the bench's height
@@ -19,11 +21,14 @@ def thrust(ctx, load, one=False):
     bench = equipment.group("Bench", [equipment.block("Seat", (1.0, 0.32, 0.09), (0, EDGE + 0.16, TOP - 0.045)),
                                       *[equipment.tube("Leg", (x, EDGE + 0.16, TOP - 0.09), (x, EDGE + 0.16, 0.03), 0.028) for x in (-0.36, 0.36)],
                                       *[equipment.tube("Foot", (x, EDGE - 0.02, 0.026), (x, EDGE + 0.34, 0.026), 0.026) for x in (-0.36, 0.36)]])
-    bar = equipment.barbell(plate=0.18, half=0.58) if load == "barbell" else equipment.dumbbell(longer=0.06) if load == "dumbbell" else None
+    bar = equipment.barbell(plate=0.18, half=0.58) if load == "barbell" else equipment.dumbbell() if load == "dumbbell" else None
     rails = Smith(0.0, height=1.5) if load == "smith" else None
     bar = rails.bar if rails else bar
     if load in (None, "band", "machine"):
         hands.use(P, "loose")
+    if load == "dumbbell":  # the hands lie on its two ends
+        hands.on_ball(P)
+        end, thick = 0.100, equipment.PLATES[0][1]
     along = 0.33  # from the hip joints up the back to where the edge presses
     deep = [0.12]
 
@@ -54,14 +59,21 @@ def thrust(ctx, load, one=False):
             P.foot(side, 6 if one else 14)
         crease = P.hip_middle() + mix(0.085, 0.045, s) * d + (lay + 0.012 * (1 - s)) * up  # folded, the thighs push it up the belly
         out = {}
-        if load in ("barbell", "smith", "dumbbell"):
+        if load == "dumbbell":
+            for side in "lr":
+                x = SX[side]
+                on, ahead = crease + x * end * LEFT + thick * up, (-d - x * 0.30 * LEFT).normalized()
+                P.arm(side, on + 0.040 * up - 0.078 * ahead, Vector((x, 0.6, -0.3)))
+                P.hand(side, ahead, -up)
+            out[bar] = kit.bar_matrix(crease)
+        elif load in ("barbell", "smith"):
             if load == "smith":  # the back rolls a little on the edge and the bar goes straight up
                 P.shift("pelvis", Vector((0, -crease.y, 0)))
                 crease.y = 0.0
                 for side in "lr":
                     P.leg(side, Vector((SX[side] * 0.17, EDGE - along - 0.50, kit.ANKLE)), Vector((SX[side] * 0.25, -0.4, 1)))
                     P.foot(side, 14)
-            half = 0.045 if load == "dumbbell" else 0.33
+            half = 0.33
             for side in "lr":
                 x = SX[side]
                 P.hold(side, crease + x * half * LEFT, -x * LEFT, Vector((x, 0.6, -0.5)))
@@ -73,7 +85,7 @@ def thrust(ctx, load, one=False):
                 P.arm(side, kit.on_body(P, "pelvis", (x * 0.200, -0.135, 1.265) if over else (x * 0.150, -0.155, 1.12)), Vector((x, 0.4, -0.4)))
                 P.hand(side, -0.35 * d + Vector((-x * 0.9, 0, 0)) if over else -d + Vector((-x * 0.5, 0, 0)), -up)
         if pad:
-            out |= pad.lay()
+            out[pad] = kit.Matrix.Translation(axle) @ kit.Matrix.Rotation(float(np.interp(s, grid, rests)), 4, "X")
         if wrap:
             here, left, right = wrap.lay()
             out |= {**here, strips["l"]: bands.strip(left, ends["l"], d), strips["r"]: bands.strip(right, ends["r"], d)}
@@ -82,7 +94,7 @@ def thrust(ctx, load, one=False):
     lay, wrap, pad, still = 0.14, None, None, [bench]
     trunk(1.0)
     belly = max(p.z for p in skin.points("pelvis", "thigh", "spine") if abs(p.y - (P.hip_middle().y + 0.045)) < 0.03 and abs(p.x) < 0.2)
-    lay = belly - P.hip_middle().z + equipment.BAR_RADIUS + 0.003
+    lay = belly - P.hip_middle().z + (thick if load == "dumbbell" else equipment.BAR_RADIUS) + 0.003
     if load == "band":  # over the hips, held down by a dumbbell on each side
         import bands
         ends = {}
@@ -104,15 +116,24 @@ def thrust(ctx, load, one=False):
         pose(P, 0.6)
         at = P.hip_middle() + 0.055 * d + (lay - equipment.BAR_RADIUS + 0.046) * up
         axle = Vector((0, at.y - 0.92, 0.17))
-        x = 0.36
-        pad = Ride(P, "pelvis", [equipment.tube("Roller", (-0.23, at.y, at.z), (0.23, at.y, at.z), 0.05, "pad"), equipment.tube("Axle", (-x - 0.02, at.y, at.z), (x + 0.02, at.y, at.z), 0.015, "iron")],
-                   [((s * x, axle.y, axle.z), (s * x, at.y, at.z), 0.02) for s in (-1, 1)])
+        x, far = 0.36, (at - axle).length
+        grid, rests = [k / 6 for k in range(7)], []
+        for s in grid:  # how high the arms stand for the roller to lie in the lap, which folds round it on the way down
+            pose(P, s)
+            lap = [(p.y - axle.y, p.z - axle.z) for p in skin.points("pelvis", "thigh", "spine") if abs(p.x) < 0.24]
+            lo, hi = 0.0, rad(70)
+            for _ in range(24):
+                a = (lo + hi) / 2
+                lo, hi = (lo, a) if min(math.hypot(y - far * math.cos(a), z - far * math.sin(a)) for y, z in lap) > 0.043 else (a, hi)
+            rests.append(hi)
+        pad = equipment.group("Lever", [equipment.tube("Roller", (-0.23, far, 0), (0.23, far, 0), 0.05, "pad"), equipment.tube("Axle", (-x - 0.02, far, 0), (x + 0.02, far, 0), 0.015, "iron"),
+                                        *[equipment.tube("Arm", (s * x, 0, 0), (s * x, far, 0), 0.02) for s in (-1, 1)]])
         still.append(equipment.group("Machine", [
             *[equipment.tube("Post", (s * x, axle.y, 0.03), (s * x, axle.y, axle.z + 0.02), 0.03) for s in (-1, 1)], equipment.tube("Axle", (-x - 0.04, axle.y, axle.z), (x + 0.04, axle.y, axle.z), 0.022, "iron"),
             *[equipment.tube("Beam", (s * 0.43, axle.y - 0.06, 0.026), (s * 0.43, EDGE + 0.16, 0.026), 0.026) for s in (-1, 1)],
             equipment.tube("Cross", (-0.43, axle.y - 0.03, 0.026), (0.43, axle.y - 0.03, 0.026), 0.024),
             equipment.block("FootPlate", (0.62, 0.34, 0.02), (0, EDGE - along - 0.55, 0.0), "steel", 0.004)]))
-    held = kit.bar_held(bar, 0.045 if load == "dumbbell" else 0.33) if load in ("barbell", "smith", "dumbbell") else ()
+    held = kit.bar_held(bar, 0.33) if load in ("barbell", "smith") else ()
     return kit.make(ctx, pose, kit.reps(1.05, 0.4), ["glutes@r" if one else "glutes"], ["hams@r" if one else "hams"], P=P, held=held, static=still, camera=CAMERA,
                     soft={"Seat": 0.05, "Wrap": 0.01, "Band": 0.01, "Roller": 0.012, "FootPlate": 0.012}, planted=kit.FEET if not one else ("foot_r", "ball_r"), allow=[("upperarm", "torso"), ("leg", "torso"), ("hand", "torso"), ("arm", "torso")], slack=0.006)
 

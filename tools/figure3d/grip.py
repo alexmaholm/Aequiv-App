@@ -147,13 +147,14 @@ def _cost(rig, side, finger, origin, axis, R, angles, prior, extra=None):
     return c + prior(angles) + (extra() if extra else 0.0)
 
 
-def wrap(rig, side, axes, origin, axis, radius, palm_w, along_w):
+def wrap(rig, side, axes, origin, axis, radius, palm_w, along_w, back=0.0):
     """Close each finger round the bar by searching its joint angles (coordinate descent) for the
     pose where the segments rest on the bar without sinking in, with the joints bending together
-    the way a real grip does."""
+    the way a real grip does. `back`: how far (radians) the knuckles may bend back, for a bar that
+    lies out on the fingers; the thumb is then left as it is."""
     axis = axis.normalized()
     chosen = {}
-    for finger in FINGERS + ("thumb",):
+    for finger in FINGERS + (() if back else ("thumb",)):
         R = radius + (THUMB_SKIN if finger == "thumb" else SKIN)
         ax, sign = axes[finger]
         spread = 2 - ax  # the other hinge axis of the knuckle: side to side
@@ -188,8 +189,9 @@ def wrap(rig, side, axes, origin, axis, radius, palm_w, along_w):
 
             def prior(a):
                 # joints share the curl like RATIO; fingers stay together
-                return (2e-4 if prev else 2e-3) * a[3] ** 2 + 2e-4 * ((a[1] - RATIO[1] * a[0]) ** 2 + (a[2] - RATIO[2] / RATIO[1] * a[1]) ** 2)
-            lo, hi = [0.0, 0.0, 0.0, -0.25], [1.6, 1.75, 1.3, 0.25]
+                share = 0.0 if back else (a[1] - RATIO[1] * a[0]) ** 2
+                return (2e-4 if prev else 2e-3) * a[3] ** 2 + 2e-4 * (share + (a[2] - RATIO[2] / RATIO[1] * a[1]) ** 2)
+            lo, hi = [-back, 0.0, 0.0, -0.25], [1.6, 1.75, 1.3, 0.25]
             prev = FINGERS[FINGERS.index(finger) - 1] if finger != FINGERS[0] else None
 
             def meet():  # side by side with the finger before it, as in a closed fist

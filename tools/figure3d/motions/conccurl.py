@@ -28,4 +28,4 @@ def build(entry, ctx):
         return {bell: m}
 
     return kit.make(ctx, pose, kit.reps(), ["biceps@r"], ["forearms@r"], P=P, held=[kit.Held("r", equipment.parts(bell)[0], bell)], static=[bench], planted=(),
-                    camera=Vector((-2.5, -3.2, 0.85)), soft={**SEAT, "BackPad": 0.045}, allow=[("upperarm", "torso"), ("leg", "torso"), ("upperarm", "leg"), ("hand", "leg")])
+                    camera=Vector((-2.5, -3.2, 0.85)), soft={**SEAT, "BackPad": 0.045}, allow=[("upperarm", "torso"), ("leg", "torso"), ("upperarm", "leg"), ("arm", "leg"), ("hand", "leg")])

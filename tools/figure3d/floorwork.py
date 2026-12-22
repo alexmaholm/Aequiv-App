@@ -156,5 +156,5 @@ class Prone:
         for side in "lr":
             hip = P.head(f"thigh_{side}")
             far = math.sqrt(max(0.01, 0.955 ** 2 - (hip.z - 0.14) ** 2))
-            ball = Vector((SX[side] * width, hip.y + far - 0.02, kit.BALL))
-            P.on_toes(side, (ball.x, ball.y), tip, 6, knee=Vector((SX[side] * 0.15, -1, -0.4)))
+            ball = Vector((SX[side] * width, hip.y + far - 0.02, kit.BALL + 0.0002 * tip))  # rolling on to the toes lifts the joint a little
+            P.on_toes(side, ball, tip, 6, knee=Vector((SX[side] * 0.15, -1, -0.4)))
