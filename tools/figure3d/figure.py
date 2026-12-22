@@ -679,6 +679,26 @@ def soften_shoulders(body):
     body.modifiers.move(len(body.modifiers) - 1, 1)  # right after the armature
 
 
+TRAP = ((0.06, -0.012, 1.69), (0.15, -0.018, 1.62), 0.045)  # rest pose, metres: the ridge from the neck to the shoulder, and how far round it
+
+
+def smooth_traps(body):
+    """Between the neck and the shoulder agg84's skin follows the head and the arm at once, and folds into a sharp
+    dark line as soon as the arm comes down or forward. Smoothing just there, relative to the rest shape, opens it."""
+    ridge = body.vertex_groups.new(name="trap_ridge")
+    a, b, reach = Vector(TRAP[0]), Vector(TRAP[1]), TRAP[2]
+    for v in body.data.vertices:
+        p = body.matrix_world @ v.co
+        p.x = abs(p.x)
+        t = min(1.0, max(0.0, (p - a).dot(b - a) / (b - a).length_squared))
+        near = 1.0 - (p - a.lerp(b, t)).length / reach
+        if near > 0.0:
+            ridge.add([v.index], min(1.0, 2.0 * near), "REPLACE")
+    m = body.modifiers.new("Traps", "CORRECTIVE_SMOOTH")
+    m.vertex_group, m.iterations, m.factor = ridge.name, 40, 0.5
+    body.modifiers.move(len(body.modifiers) - 1, 1)  # right after the armature
+
+
 ROLL_REACH = 0.8  # how far down the upper arm the skin keeps turning gradually with the elbow
 
 
@@ -767,6 +787,7 @@ def load_agg84():
     for ob in (body, shorts):
         ob.modifiers["Armature"].use_deform_preserve_volume = True
     soften_shoulders(body)
+    smooth_traps(body)
     add_roll_bones(body, rig)
     steady_waist(body)
     steady_waist(shorts)
