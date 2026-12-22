@@ -7,8 +7,9 @@ from kit import SX, Vector, mix
 HANDLE = 0.11  # from the grip to the hook
 
 
-def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, -0.75, 0.65), tilt=0):
-    """`wide` and `close` are the left hand's places, from the shoulder joint; `up` is roughly where its thumb points."""
+def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, -0.75, 0.65), tilt=0, square=True):
+    """`wide` and `close` are the left hand's places, from the shoulder joint; `up` is roughly where its thumb points.
+    Not `square` to the arm: as near `up` as the cable lets it, for a cable that runs on in line with the arm."""
     P = kit.Poser(ctx.rig)
     lines = {s: Line((SX[s] * 1.12, tower), pulley, name=f"Tower_{s}") for s in "lr"}
     grips = {s: equipment.handle(f"Handle_{s}") for s in "lr"}
@@ -24,8 +25,10 @@ def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, 
             w = u.normalized().slerp(v.normalized(), s) * mix(u.length, v.length, s)
             at = a + Vector((x * w.x, w.y, w.z))
             c = (lines[side].exit - at).normalized()
-            thumb = c.cross(at - a).normalized()  # square to the cable and the arm: the wrist runs between the straps
-            if thumb.dot(Vector((x * up[0], up[1], up[2]))) < 0:
+            want = Vector((x * up[0], up[1], up[2]))
+            # square to the cable, and to the arm: the wrist runs between the straps
+            thumb = (c.cross(at - a) if square else want - want.dot(c) * c).normalized()
+            if thumb.dot(want) < 0:
                 thumb = -thumb
             P.hold(side, at, thumb, Vector((x * 0.6, 0.7, -0.8)), tilt=tilt)
             m = lines[side].frame(at, thumb)
@@ -43,5 +46,5 @@ def build(entry, ctx):
     if key == "crossover.base.cable":
         return sweep(ctx, 1.98, (0.598, 0.02, 0.073), (-0.134, -0.457, -0.37), 14, ["chest"], ["delt_front"])
     if key == "crossover.crossoverlow.cable":
-        return sweep(ctx, 0.16, (0.427, -0.052, -0.396), (-0.13, -0.59, 0.02), 6, ["chest"], ["delt_front"], tower=0.14, up=(0.8, 0, 0.6), tilt=12)  # a step in front of the towers
+        return sweep(ctx, 0.16, (0.427, -0.052, -0.396), (-0.13, -0.59, 0.02), 6, ["chest"], ["delt_front"], tower=0.14, up=(0.8, 0, 0.6), tilt=12, square=False)  # a step in front of the towers
     raise NotImplementedError(f"{key}: not made yet")
