@@ -1,7 +1,7 @@
 """Triceps kickbacks: bent over, the upper arms still along the body, the forearms straighten back."""
 import equipment
 import kit
-from kit import LEFT, SX, Vector, mix
+from kit import SX, Vector, mix
 
 CAMERA = Vector((-3.4, -2.2, 0.9))
 
@@ -18,11 +18,12 @@ def build(entry, ctx):
             for side in "lr":
                 x = SX[side]
                 # along the ribs: back and a little up from the shoulder
-                upper = Vector((x * 0.36, 0.83, -0.40)).normalized()
-                a = kit.rad(mix(-62, 24, s))  # the forearm: hanging a little forward, then in line with the upper arm
-                fore = Vector((x * 0.04, kit.math.sin(a + kit.rad(38)), -kit.math.cos(a + kit.rad(38))))
-                thumb = fore.cross(LEFT).normalized()
-                out[gear[side]] = P.carry(side, upper, fore, thumb if thumb.y < 0 or s > 0.3 else thumb, blade=(0, -8))
+                upper = Vector((x * 0.36, 0.83, -0.33)).normalized()
+                down = (kit.DOWN - kit.DOWN.dot(upper) * upper).normalized()
+                bend = kit.rad(mix(104, 7, s))  # one plane all the way, so the elbow does not turn
+                fore = kit.math.cos(bend) * upper + kit.math.sin(bend) * down
+                thumb = kit.math.cos(bend) * down - kit.math.sin(bend) * upper
+                out[gear[side]] = P.carry(side, upper, fore, thumb, blade=(0, -8), pole=down)
             return out, [(6, m.translation) for m in out.values()]
         return kit.balanced(P, place)
 

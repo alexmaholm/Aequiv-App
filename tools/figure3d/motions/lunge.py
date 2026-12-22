@@ -42,18 +42,11 @@ def over_floor(P, place, z):
         z += (KNEE - knee) * 0.9
 
 
-def arms_down(P, out=11):
-    for side in "lr":
+def arms_down(P, out=11, sides="lr"):
+    for side in sides:
         fore = direction(out - 4, 7, side)
         P.limb("arm", side, P.head(f"upperarm_{side}") + 0.266 * direction(out, 0, side) + 0.256 * fore, kit.BACK)
         P.hand(side, fore, -SX[side] * LEFT)
-
-
-def on_hips(P):
-    """Hands on the hips, elbows out."""
-    for side in "lr":
-        x = SX[side]
-        P.arm(side, kit.on_body(P, "pelvis", (x * 0.245, -0.02, 1.155)), Vector((x, 0.35, -0.15)), blade=(0, 0))
 
 
 def in_place(ctx, gear=None, load=0):
@@ -126,8 +119,47 @@ def stepping(ctx, forward=True, gear=None):
                     allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
+def bulgarian(ctx, gear=None):
+    """The back foot rests on a bench; the front leg does the work."""
+    P = kit.Poser(ctx.rig)
+    top, back = 0.42, 0.62
+    bench = equipment.group("Bench", [equipment.block("Seat", (0.9, 0.30, 0.09), (0, back + 0.10, top - 0.045)),
+                                      *[equipment.tube("Leg", (x, back + 0.10, top - 0.09), (x, back + 0.10, 0.03), 0.026) for x in (-0.32, 0.32)],
+                                      *[equipment.tube("Foot", (x, back - 0.06, 0.026), (x, back + 0.26, 0.026), 0.026) for x in (-0.32, 0.32)]])
+    if gear == "barbell":
+        shape = kit.Shape(ctx, P)
+        bar, z, half = equipment.barbell(plate=0.19), 1.592, 0.335
+        seat = (0, shape.back(z, 0.2) + equipment.BAR_RADIUS + 0.001, z)
+    elif gear:
+        bells = {s: equipment.dumbbell(f"Dumbbell_{s}") for s in "lr"}
+    else:
+        hands.use(P, "loose")
+
+    def pose(P, s):
+        z = mix(0.945, 0.53, s)
+        y = mix(-0.17, -0.065, s)
+        P.hips((0, y, z), pitch=mix(6, 17, s))
+        P.gaze(6)
+        P.leg("l", Vector((WIDE, -0.42, kit.ANKLE)), Vector((0.05, -1, 0)))
+        P.foot("l", 4)
+        P.on_toes("r", (-WIDE, back, top + kit.BALL + 0.004), mix(58, 80, s), 0, Vector((-0.03, -1, -0.6)))
+        if gear == "barbell":
+            return {bar: kit.on_bar(P, kit.on_body(P, "spine_03", seat), half, (0.35, 0.55, -1), blade=(4, -10))}
+        if gear:
+            return {bells[side]: kit.hang(P, side, out=12) for side in "lr"}
+        arms_down(P)
+        return {}
+
+    held = kit.bar_held(bar, half) if gear == "barbell" else kit.each_held(bells) if gear else ()
+    return kit.make(ctx, pose, kit.reps(1.2), [f"{m}@l" for m in WORK], [f"{m}@l" for m in HELP], P=P, camera=CAMERA, held=held, static=[bench], soft={"Seat": 0.01, **kit.ON_BACK},
+                    planted=("foot_l", "ball_l"), allow=[("upperarm", "torso"), ("leg", "torso")])
+
+
 def build(entry, ctx):
     key = entry["key"]
+    if key.startswith("lunge.bulgarian."):
+        gear = key.rsplit(".", 1)[1]
+        return bulgarian(ctx, None if gear == "none" else gear)
     if key == "lunge.splitsquat.none":
         return in_place(ctx)
     if key == "lunge.base.none":

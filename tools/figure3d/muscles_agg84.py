@@ -45,7 +45,7 @@ GROUPS = {  # what the movements ask for
     "traps": ("traps", "neck_traps"),
     "core": ("abs", "obliques"),
 }
-FACING = 0.06  # metres of distance per unit of normal: how softly a muscle ends where the body turns away
+FACING = 0.06  # metres of distance per unit of turn: how softly a muscle ends where the body turns away
 
 
 def _inside(px, pz, poly):
@@ -73,11 +73,15 @@ def smooth(points, rounds=2):
     return p
 
 
-def outline(co, no, name):
+def outline(co, name):
     facing, pixels = OUTLINES[name]
     poly = [((x - 500) * 8e-4, 1.4 - (y - 500) * 8e-4) for x, y in smooth(pixels)]
     d = _inside(np.abs(co[:, 0]), co[:, 2], poly)
-    return np.minimum(d, (facing * no[:, 1] + 0.35) * FACING)
+    # which way the body turns, from its round shape and not from the relief: the edge stays clean
+    wide, deep, y0 = (0.075, 0.075, 0.031) if name.startswith("delt") else (0.17, 0.125, -0.03)
+    x = np.abs(co[:, 0]) - (0.235 if name.startswith("delt") else 0.0)
+    a, b = x / wide, (co[:, 1] - y0) / deep
+    return np.minimum(d, (facing * b / np.maximum(np.hypot(a, b), 1e-6) + 0.35) * FACING)
 
 
 def spindle(co, rig, name):
@@ -109,21 +113,37 @@ def spindle(co, rig, name):
     return out
 
 
-def glutes(co, no, rig):
+def glutes(co, rig):
     hip = np.array(rig.data.bones["thigh_l"].head_local)
-    dx = (np.abs(co[:, 0]) - 0.10) / 0.105
-    dz = (co[:, 2] - (hip[2] - 0.055)) / 0.125
-    d = np.minimum((1 - np.hypot(dx, dz)) * 0.1, (no[:, 1] + 0.25) * FACING)
-    d = np.minimum(d, (np.sign(co[:, 0]) * no[:, 0] + 0.35) * FACING)
-    return np.minimum(d, np.minimum(co[:, 1] - 0.004, (no[:, 2] + 0.45) * FACING))  # not round to the front or between the legs
+    x, y = np.abs(co[:, 0]), co[:, 1]
+    d = (1 - np.hypot((x - 0.10) / 0.105, (co[:, 2] - (hip[2] - 0.055)) / 0.125)) * 0.1
+    seat = np.maximum(x - 0.06, np.minimum(y - 0.06, co[:, 2] - (hip[2] - 0.06)))
+    # not to the front nor between the legs; a soft minimum, so the borders meet in curves instead of corners
+    parts = np.stack([d, y - 0.018, seat])
+    return -0.014 * np.log(np.exp(-np.clip(parts, -0.2, 0.2) / 0.014).sum(0))
 
 
-def distance(co, no, rig, names):
-    """The largest distance inside any of the named muscles, per point."""
+def glute_side(co, rig):
+    """Gluteus medius: the outside of the hip, over the joint. It lifts the leg to the side."""
+    hip = np.array(rig.data.bones["thigh_l"].head_local)
+    x, y, z = np.abs(co[:, 0]), co[:, 1], co[:, 2]
+    d = (1 - np.hypot((y - 0.0) / 0.075, (z - (hip[2] - 0.005)) / 0.095)) * 0.075
+    return np.minimum(d, x - 0.11)
+
+
+def distance(co, rig, names):
+    """The largest distance inside any of the named muscles, per point. `name@l` or `name@r` is one side only."""
+    one = {n for n in names if "@" in n}
+    if one:
+        parts = [distance(co, rig, [n for n in names if n not in one])] if len(one) < len(names) else []
+        for n in one:
+            muscle, side = n.split("@")
+            parts.append(np.minimum(distance(co, rig, [muscle]), co[:, 0] * (1 if side == "l" else -1)))
+        return np.max(parts, 0)
     flat = [m for n in names for m in GROUPS.get(n, (n,))]
     out = np.full(len(co), -1.0)
     for n in flat:
-        d = outline(co, no, n) if n in OUTLINES else glutes(co, no, rig) if n == "glutes" else spindle(co, rig, n)
+        d = outline(co, n) if n in OUTLINES else glutes(co, rig) if n == "glutes" else glute_side(co, rig) if n == "glute_side" else spindle(co, rig, n)
         out = np.maximum(out, d)
     if set(flat) & set(OUTLINES):
         # an outline seen from the front also covers whatever hangs in front of it: keep torso muscles off the arms

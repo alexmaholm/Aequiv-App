@@ -1,0 +1,47 @@
+"""Cable flyes between two towers: wide arms with soft elbows sweep together in front of the body."""
+import equipment
+import kit
+from cables import Line
+from kit import SX, Vector, mix
+
+HANDLE = 0.11  # from the grip to the hook
+
+
+def sweep(ctx, pulley, wide, close, lean, muscles, helping):
+    """`wide` and `close` are the left hand's places, from the shoulder joint."""
+    P = kit.Poser(ctx.rig)
+    lines = {s: Line((SX[s] * 1.12, -0.15), pulley, name=f"Tower_{s}") for s in "lr"}
+    grips = {s: equipment.handle(f"Handle_{s}") for s in "lr"}
+
+    def pose(P, s):
+        kit.lower(P, 1.03, 0.07, lean, 0.15, 12, gaze=lean * 0.6)
+        out = {}
+        for side in "lr":
+            x = SX[side]
+            a = P.head(f"upperarm_{side}")
+            # an arc about the shoulder, not a straight line
+            u, v = Vector(wide), Vector(close)
+            w = u.normalized().slerp(v.normalized(), s) * mix(u.length, v.length, s)
+            at = a + Vector((x * w.x, w.y, w.z))
+            c = (lines[side].exit - at).normalized()
+            thumb = c.cross(at - a).normalized()  # square to the cable and the arm: the wrist runs between the straps
+            if thumb.dot(Vector((0, -0.75, 0.65))) < 0:
+                thumb = -thumb
+            P.hold(side, at, thumb, Vector((x * 0.6, 0.7, -0.8)))
+            m = lines[side].frame(at, thumb)
+            out[grips[side]] = m
+            out.update(lines[side].lay(m, HANDLE))
+        return out
+
+    held = [kit.Held(s, equipment.parts(grips[s])[0], grips[s]) for s in "lr"]
+    return kit.make(ctx, pose, kit.reps(1.15, 0.35), muscles, helping, P=P, held=held, static=[t for s in "lr" for t in lines[s].static()],
+                    allow=[("upperarm", "torso")])
+
+
+def build(entry, ctx):
+    key = entry["key"]
+    if key == "crossover.base.cable":
+        return sweep(ctx, 1.98, (0.50, 0.02, 0.06), (-0.125, -0.42, -0.34), 14, ["chest"], ["delt_front"])
+    if key == "crossover.crossoverlow.cable":
+        return sweep(ctx, 0.16, (0.40, 0.00, -0.40), (-0.125, -0.52, 0.02), 6, ["chest"], ["delt_front"])
+    raise NotImplementedError(f"{key}: not made yet")

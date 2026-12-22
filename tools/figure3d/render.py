@@ -86,8 +86,7 @@ def render_clip(entry, module, clips_dir=CLIPS, out_root=OUT, frames=None, with_
     if frames:
         for f in frames:
             sc.frame_set(f)
-            sc.render.filepath = str(out_dir / f"f{f:04d}.png")
-            bpy.ops.render.render(write_still=True)
+            _shoot(sc, out_dir / f"f{f:04d}.png")
         return report
     same = {}  # (s, effort) -> the first frame that shows it: the way back is the way out in reverse
     for f, at in enumerate(clip.curve or range(clip.frames), start=1):
@@ -96,8 +95,7 @@ def render_clip(entry, module, clips_dir=CLIPS, out_root=OUT, frames=None, with_
             path.hardlink_to(same[at])
             continue
         sc.frame_set(f)
-        sc.render.filepath = str(path)
-        bpy.ops.render.render(write_still=True)
+        _shoot(sc, path)
         same[at] = path
         print("FRAME", entry["slug"], f, flush=True)
     _encode(out_dir, Path(clips_dir) / entry["slug"], clip.frames)
@@ -138,6 +136,59 @@ def _fade_mask(path):
     im.filepath_raw, im.file_format = str(path), "PNG"
     im.save()
     bpy.data.images.remove(im)
+
+
+FAINT, DARKEST = 0.14, 0.60  # the floor's shadow: what is weaker than FAINT goes, full shadow becomes DARKEST
+
+
+def _separate(sc):
+    """Render to layers: the picture, and `Cover`, how much of each pixel the figure and its gear fill."""
+    sc.view_layers[0].aovs.add().name = "Cover"
+    sc.view_layers[0].aovs["Cover"].type = "VALUE"
+    for m in bpy.data.materials:
+        if m.name != "Floor" and m.node_tree:
+            n = m.node_tree.nodes.new("ShaderNodeOutputAOV")
+            n.aov_name = "Cover"
+            n.inputs["Value"].default_value = 1.0
+    out = sc.render.image_settings
+    out.media_type = "MULTI_LAYER_IMAGE"
+    out.file_format, out.color_depth, out.exr_codec = "OPEN_EXR_MULTILAYER", "16", "ZIP"
+
+
+def _shoot(sc, path):
+    """Render the frame to the PNG `path`: the figure untouched, the floor's shadow as one soft pool. The shadow is
+    worked on by itself, so the figure's edge pixels do not keep the raw shadow as a jagged dark line."""
+    import numpy as np
+    import OpenImageIO as oiio
+    if "Cover" not in sc.view_layers[0].aovs:
+        _separate(sc)
+    layers = path.with_suffix(".exr")
+    sc.render.filepath = str(layers)
+    bpy.ops.render.render(write_still=True)
+    picture = {}  # every layer's channels, by name: Blender writes each layer as a part of its own
+    for part in range(oiio.ImageBuf(str(layers)).nsubimages):
+        im = oiio.ImageBuf(str(layers), part, 0)
+        px = im.get_pixels(oiio.FLOAT)
+        picture.update({n: px[..., i] for i, n in enumerate(im.spec().channelnames)})
+    layers.unlink()
+
+    def channel(end):
+        return next(v for n, v in picture.items() if n.endswith(end))
+
+    alpha = np.clip(channel("Combined.A"), 0, 1)
+    cover = np.minimum(np.clip(channel("Cover.X"), 0, 1), alpha)
+    shadow = np.clip((alpha - cover) / np.maximum(1 - cover, 1e-3), 0, 1) * (cover < 0.996)
+    x = np.clip((shadow - FAINT) / (1 - FAINT), 0, 1)
+    whole = cover + (1 - cover) * DARKEST * x * (2 * x / (1 + x))
+    rgb = np.stack([channel(f"Combined.{c}") for c in "RGB"], -1) / np.maximum(whole, 1e-4)[..., None]
+    rgb = np.clip(rgb, 0, 1)
+    rgb = np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - 0.055)  # the Standard view
+    done = np.concatenate([rgb, whole[..., None]], -1)
+    buf = oiio.ImageBuf(oiio.ImageSpec(done.shape[1], done.shape[0], 4, oiio.UINT8))
+    buf.set_pixels(oiio.ROI(), done.astype(np.float32))
+    buf.specmod().attribute("oiio:UnassociatedAlpha", 1)
+    if not buf.write(str(path)):
+        raise RuntimeError(buf.geterror())
 
 
 def _encode(out_dir, dest, frames):

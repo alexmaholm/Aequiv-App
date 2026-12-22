@@ -14,7 +14,7 @@ import equipment
 import figure
 import grip
 import motion
-from poser import BLADE_MAX, BLADE_SHARE, BLADE_START, BACK, DOWN, FORWARD, SX, UP, Poser, direction, rad  # noqa: F401 (for the movement modules)
+from poser import BALL, BLADE_MAX, BLADE_SHARE, BLADE_START, BACK, DOWN, FORWARD, SX, UP, Poser, direction, rad  # noqa: F401 (for the movement modules)
 
 FPS = 30
 FRONT = Vector((-2.2, -3.6, 0.6))  # three quarters from the front, slightly above: every standing movement
@@ -126,6 +126,45 @@ def balanced(P, place, aim=None, tries=6):
     return placed
 
 
+class Skin:
+    """Measures the posed skin while a movement is being set up: how low a hand or a back reaches."""
+
+    def __init__(self, ctx, P):
+        import contact
+        self.P, self.contact, self.body = P, contact, ctx.body
+        self.shorts = bpy.data.objects["AequivAthlete.shorts"]
+        figure.show_skin(True)
+        self.names = checks.bone_names(ctx.body)
+
+    def points(self, *bones):
+        """World points of the skin that moves with these bones, by kind ("hand") or with the side ("hand_l"); the
+        shorts count as pelvis."""
+        self.P.apply()
+        checks.update()
+        pts = [p for p, k in zip(self.contact.skin(self.body)[0], self.names)
+               if not bones or checks.kind(k) in bones or checks.kind(k) + k[-2:] in bones]
+        if not bones or "pelvis" in bones:
+            pts += self.contact.skin(self.shorts)[0]
+        return pts
+
+    def low(self, *bones):
+        return min(p.z for p in self.points(*bones))
+
+    def under(self, bone, *kinds):
+        """How far the lowest skin of these kinds, on the bone's own side, lies under the head of `bone`."""
+        return self.P.head(bone).z - self.low(*(k + bone[-2:] for k in kinds))
+
+
+HAND = ("hand", "thumb", "index", "middle", "ring", "pinky")
+
+
+def palm(P, side, wrist, pole, out=0.0, blade=None, down=DOWN, forward=FORWARD):
+    """Reach the wrist to a point and lay the hand flat, fingers forward and turned `out` degrees outward."""
+    P.arm(side, wrist, pole, blade)
+    s = SX[side]
+    P.hand(side, Quaternion(down, rad(s * out)) @ forward, down)
+
+
 def on_body(P, bone, point):
     """Where a point of the approved stance goes when `bone` carries it along."""
     return P.M[bone] @ P.base[bone].inverted() @ Vector(point)
@@ -221,8 +260,11 @@ class Held:
     offset: float = 0.0  # where along that axis the hand sits
 
 
+ON_BACK = {"Shaft": 0.013}  # a bar on the back lies in the rear shoulders
+
+
 def make(ctx, pose, curve, muscles, secondary=(), held=(), static=(), camera=FRONT, lens=LENS, planted=FEET,
-         allow=(), contacts=(), slack=0.004, soft=None, load=None, P=None):
+         allow=(), contacts=(), slack=0.004, on=0.0, soft=None, load=None, P=None):
     """Key `pose` through `curve` and hand the renderer a Clip."""
     rig, body = ctx.rig, ctx.body
     figure.show_skin(False)
@@ -257,4 +299,4 @@ def make(ctx, pose, curve, muscles, secondary=(), held=(), static=(), camera=FRO
         balance=tuple(round(f(v[i] for v in over), 2) for i in (0, 1) for f in (min, max)),
         contacts=[checks.Contact(f"{h.root.name}_{h.side}", "cylinder", h.root, equipment.BAR_RADIUS, 0.045,
                                  axis=(1, 0, 0), offset=h.offset) for h in held] + list(contacts),
-        anchors=[checks.Anchor(b, slack) for b in planted])
+        anchors=[checks.Anchor(b, slack, on.get(b, 0.0) if isinstance(on, dict) else on) for b in planted])

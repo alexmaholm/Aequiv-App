@@ -17,6 +17,7 @@ from rig import update, world
 
 SINK = 0.002  # skin may press this far into equipment (soft tissue)
 FLOOR_SINK = 0.003
+FLOATS = 0.012  # a foot or hand on the floor may show this much air under it, no more
 LOOP_DEG = 1.0
 JOINT_SHARE = 0.3  # triangles both weighted at least this much to one bone are a joint, not a clash
 
@@ -44,6 +45,7 @@ class Anchor:
     """A bone that must stay put through the clip (a foot on the floor, a hand on a bench)."""
     bone: str
     max_slide: float = 0.004
+    on: float | None = 0.0  # the height of what it stands on; None where that is not level
 
 
 @dataclass
@@ -72,6 +74,7 @@ def _bone_weights(body, ev):
     return out
 
 
+_SKIN = {}
 LAST_PAIRS = {}  # region pairs behind the last self_clashes count, for the failure message
 
 
@@ -82,8 +85,12 @@ def self_clashes(body, allow=()):
     me = ev.data
     m = ev.matrix_world
     verts = [m @ v.co for v in me.vertices]
-    polys = [tuple(p.vertices) for p in me.polygons]
-    weights = _bone_weights(body, ev)
+    known = _SKIN.get("size") == (body.name, len(me.vertices), len(me.polygons))
+    if not known:  # the skin's faces and weights are the same in every pose
+        _SKIN.clear()
+        _SKIN.update(size=(body.name, len(me.vertices), len(me.polygons)), polys=[tuple(p.vertices) for p in me.polygons],
+                     weights=_bone_weights(body, ev), info={})
+    polys, weights = _SKIN["polys"], _SKIN["weights"]
 
     def info(pi):
         total = {}
@@ -96,7 +103,7 @@ def self_clashes(body, allow=()):
     tree = BVHTree.FromPolygons(verts, polys, all_triangles=False)
     allowed = {frozenset(a) for a in allow}
     clashes = 0
-    cache = {}
+    cache = _SKIN["info"]
     LAST_PAIRS.clear()
     for a, b in tree.overlap(tree):
         if a >= b or set(polys[a]) & set(polys[b]):
@@ -117,16 +124,21 @@ PIERCE = 0.003  # equipment may enter the skin this far where nothing else is sa
 GRIPPED = ("Handle", "Shaft", "Horn", "Knee")  # held parts: how the hand meets them is what contacts measure
 
 
-def bone_kinds(body):
-    """Per skin vertex, the kind of bone that moves it most ("hand", "index", "spine", ...)."""
+def bone_names(body):
+    """Per skin vertex, the bone that moves it most ("hand_l", "index_01_r", "spine_03", ...)."""
     names = [g.name for g in body.vertex_groups]
     bones = set(body.find_armature().data.bones.keys())
     dg = bpy.context.evaluated_depsgraph_get()
     out = []
     for v in body.evaluated_get(dg).data.vertices:
         best = max(((g.weight, names[g.group]) for g in v.groups if names[g.group] in bones), default=(0, "pelvis"))
-        out.append(best[1].partition("_")[0])
+        out.append(best[1])
     return out
+
+
+def kind(bone):
+    """"hand", "index", "spine", ... : the bone's name without number and side."""
+    return bone.partition("_")[0]
 
 
 HAND = {"hand", "thumb", "index", "middle", "ring", "pinky"}
@@ -179,7 +191,12 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
     name narrows it: ("upperarm", "torso") still catches a forearm or hand in the body. `solids` are the pieces of
     equipment nothing may sink into, but for the depths in `soft` ({start of the mesh's name: metres}: pads)."""
     soft = soft or {}
-    kinds = bone_kinds(body)
+    names = bone_names(body)
+    kinds = [kind(n) for n in names]
+    planted = {a.bone: [i for i, n in enumerate(names) if n[-2:] == a.bone[-2:] and kinds[i] in
+                        (HAND if kind(a.bone) in HAND else {"foot", "ball"} if kind(a.bone) in ("foot", "ball") else {kind(a.bone)})]
+               for a in anchors}
+    shorts = bpy.data.objects.get("AequivAthlete.shorts")
     sc = bpy.context.scene
     fails, worst = [], {}
     order = list(frames)[::step]
@@ -191,11 +208,13 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
         sc.frame_set(f)
         update()
         pts, normals = contact.skin(body)
-        low = min(p.z for p in pts)
+        low = min(min(p.z for p in pts), min(p.z for p in contact.skin(shorts)[0]) if shorts else 0.0)
         worst["floor"] = min(worst.get("floor", math.inf), low)
         if low < -FLOOR_SINK:
             where = f" ({kinds[min(range(len(pts)), key=lambda i: pts[i].z)]})" if kinds else ""
             fails.append(f"floor: frame {f} skin {low * 1000:.1f} mm under the floor{where}")
+        if low > FLOATS and not solids:
+            fails.append(f"air: frame {f} the whole figure hangs {low * 1000:.0f} mm over the floor")
         for c in contacts:
             gap = _contact_gap(c, pts, normals)
             key = f"contact:{c.name}"
@@ -224,6 +243,13 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
             worst[key] = max(worst.get(key, 0.0), moved)
             if moved > a.max_slide:
                 fails.append(f"{key}: frame {f} moved {moved * 1000:.1f} mm")
+            if a.on is None:
+                continue
+            over = min(pts[i].z for i in planted[a.bone]) - a.on
+            key = f"stands:{a.bone}"
+            worst[key] = max(worst.get(key, 0.0), over)
+            if over > FLOATS:
+                fails.append(f"{key}: frame {f} floats {over * 1000:.0f} mm over what it stands on")
         n = self_clashes(body, allow_touch)
         worst["self"] = max(worst.get("self", 0), n)
         if n:
@@ -234,7 +260,7 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
     before = _pose(rig)
     sc.frame_set(end)
     last = _pose(rig)
-    apart = lambda p, q: max(math.degrees(p[b].rotation_difference(q[b]).angle) for b in p)
+    apart = lambda p, q: max(math.degrees(2 * math.acos(min(1.0, abs(p[b].dot(q[b]))))) for b in p)
     turn = apart(first, last)
     worst["loop_deg"] = turn
     if turn > max(LOOP_DEG, 1.5 * apart(before, last)):  # one more step of the same size is no jump

@@ -43,7 +43,7 @@ def pull(ctx, gear_radius, low, half, lean, width, toes, two=None, plate=0.225, 
             hip = z + math.sqrt(max(0.01, drop * drop - fwd * fwd)) - sh.z
             P.reset()
             kit.lower(P, hip, back, pitch, width, toes, gaze=0.45 * pitch)
-            y[0] = min(shape.leg_front(P, z, gear_radius), -0.1 if s > 0.5 else 0) - gear_radius - 0.006
+            y[0] = min(shape.leg_front(P, z, gear_radius), -0.1 if s > 0.5 else 0) - gear_radius - 0.016
             at = Vector((0, y[0], z))
             if two:
                 out = {}
@@ -72,14 +72,33 @@ def smooth_lean(low):
     return lambda u: low * (math.cos(math.pi / 2 * u) ** 0.9 if u < 1 else 0)
 
 
+def at_the_sides(ctx):
+    """Dumbbell deadlift: the weights hang beside the legs, down past the knees."""
+    P = kit.Poser(ctx.rig)
+    gear = {s: equipment.dumbbell(f"Dumbbell_{s}") for s in "lr"}
+
+    def pose(P, s):
+        def place(back):
+            kit.lower(P, mix(kit.HIP, 0.60, s), back, 52 * s, 0.115, 8, gaze=24 * s)
+            out = {gear[side]: kit.hang(P, side, out=mix(13, 15, s), blade=(0, 5 * s)) for side in "lr"}
+            return out, [(20, m.translation) for m in out.values()]
+        return kit.balanced(P, place)
+
+    return kit.make(ctx, pose, kit.reps(1.3), LIFT, HELP, P=P, held=kit.each_held(gear), camera=CAMERA,
+                    allow=[("upperarm", "torso"), ("leg", "torso")])
+
+
 def build(entry, ctx):
     key = entry["key"]
+    if key == "hinge.base.dumbbell":
+        return at_the_sides(ctx)
+    if key == "hinge.goodmorning.barbell":
+        from motions.squat import good_morning
+        return good_morning(ctx)
     if key == "hinge.base.barbell":
         return pull(ctx, equipment.BAR_RADIUS, 0.226, 0.295, smooth_lean(62), 0.13, 8, kilos=80)
     if key == "hinge.sumo.barbell":
-        return pull(ctx, equipment.BAR_RADIUS, 0.226, 0.192, smooth_lean(47), 0.40, 42, kilos=80)
-    if key == "hinge.base.dumbbell":
-        return pull(ctx, 0.062, 0.27, 0.215, smooth_lean(60), 0.14, 10, two=True, kilos=40)
+        return pull(ctx, equipment.BAR_RADIUS, 0.226, 0.192, smooth_lean(46), 0.43, 46, kilos=80)
     if key == "hinge.rdl.dumbbell":
         return pull(ctx, 0.062, 0.44, 0.215, smooth_lean(74), 0.14, 10, two=True, kilos=40,
                     muscles=["hams", "glutes", "lower_back"], helping=["upper_back", "forearms"])

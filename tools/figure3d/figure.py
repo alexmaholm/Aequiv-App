@@ -679,6 +679,55 @@ def soften_shoulders(body):
     body.modifiers.move(len(body.modifiers) - 1, 1)  # right after the armature
 
 
+ROLL_REACH = 0.8  # how far down the upper arm the skin keeps turning gradually with the elbow
+
+
+def add_roll_bones(body, rig):
+    """agg84 has one bone per upper arm, so turning the elbow drags the whole shoulder round. A second bone, which
+    follows the arm's direction but not its roll (Poser.free_roll), takes over the skin near the shoulder; the
+    turn grows along the arm. In the approved stance both bones agree and nothing moves."""
+    stance = {s: rig.pose.bones[f"upperarm_{s}"].matrix_basis.copy() for s in "lr"}
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    for s in "lr":
+        arm = rig.data.edit_bones[f"upperarm_{s}"]
+        roll = rig.data.edit_bones.new(f"upperarm_roll_{s}")
+        roll.head, roll.tail, roll.roll, roll.parent = arm.head, arm.tail, arm.roll, arm.parent
+        roll.use_connect = False
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for s in "lr":
+        rig.pose.bones[f"upperarm_roll_{s}"].matrix_basis = stance[s]
+        bone = rig.data.bones[f"upperarm_{s}"]
+        head, along = bone.head_local, (bone.tail_local - bone.head_local)
+        to_rig = rig.matrix_world.inverted() @ body.matrix_world
+        arm, roll = body.vertex_groups[f"upperarm_{s}"], body.vertex_groups.new(name=f"upperarm_roll_{s}")
+        for v in body.data.vertices:
+            w = next((g.weight for g in v.groups if g.group == arm.index), 0.0)
+            t = ((to_rig @ v.co) - head).dot(along) / along.length_squared / ROLL_REACH
+            t = min(1.0, max(0.0, t))
+            free = w * (1.0 - t * t * (3 - 2 * t))
+            if free > 1e-4:
+                arm.add([v.index], w - free, "REPLACE")
+                roll.add([v.index], free, "REPLACE")
+
+
+WAIST = (1.00, 1.10)  # metres over the floor: from here the thighs let go of the shorts, and here they have
+
+
+def steady_waist(ob):
+    """agg84's thighs pull on the waistband: in a deep hip bend it opens in a notch at the side. Over the hips the
+    cloth, and the skin under it, follow the pelvis instead."""
+    pelvis = ob.vertex_groups["pelvis"]
+    thighs = {ob.vertex_groups[f"thigh_{s}"].index: ob.vertex_groups[f"thigh_{s}"] for s in "lr"}
+    for v in ob.data.vertices:
+        t = min(1.0, max(0.0, ((ob.matrix_world @ v.co).z - WAIST[0]) / (WAIST[1] - WAIST[0])))
+        for g, w in [(thighs[x.group], x.weight) for x in v.groups if x.group in thighs]:
+            loose = w * t * t * (3 - 2 * t)
+            if loose > 1e-4:
+                g.add([v.index], w - loose, "REPLACE")
+                pelvis.add([v.index], loose, "ADD")
+
+
 def hide_under_shorts(body, shorts):
     """The skin under the shorts can only show as a fault, poking through them in a deep bend: hide it."""
     top = max((shorts.matrix_world @ v.co).z for v in shorts.data.vertices) - WAISTBAND
@@ -718,6 +767,9 @@ def load_agg84():
     for ob in (body, shorts):
         ob.modifiers["Armature"].use_deform_preserve_volume = True
     soften_shoulders(body)
+    add_roll_bones(body, rig)
+    steady_waist(body)
+    steady_waist(shorts)
     hide_under_shorts(body, shorts)
     rig.location.z -= min(p.z for p in contact.body_points(body))  # the blend stands 8 mm below its own floor
     bpy.context.view_layer.update()
@@ -736,20 +788,19 @@ def light_muscles(body, primary, secondary=()):
     rig = body.find_armature()
     for ob in (body, bpy.data.objects["AequivAthlete.shorts"]):
         me = ob.data
-        co, no = np.empty(3 * len(me.vertices)), np.empty(3 * len(me.vertices))
+        co = np.empty(3 * len(me.vertices))
         me.vertices.foreach_get("co", co)
-        me.vertices.foreach_get("normal", no)
-        co, no = co.reshape(-1, 3), no.reshape(-1, 3)
-        on_cloth = [n for n in ("glutes",) if ob is not body]
+        co = co.reshape(-1, 3)
+        on_cloth = [n for n in ("glutes", "glute_side") if ob is not body]
         for name, ids in (("work_d", primary), ("work_d2", secondary)):
-            ids = [i for i in ids if ob is body or i in on_cloth]
-            d = muscles_agg84.distance(co, no, rig, ids) if ids else np.full(len(co), -1.0)
+            ids = [i for i in ids if ob is body or i.split("@")[0] in on_cloth]
+            d = muscles_agg84.distance(co, rig, ids) if ids else np.full(len(co), -1.0)
             attr = me.attributes.get(name) or me.attributes.new(name, "FLOAT", "POINT")
             attr.data.foreach_set("value", d.astype(np.float32))
         me.update()
 
 
-def _coral(m, effort_from=None):
+def _coral(m, soft=0.007):
     """Lay the coral over a finished material: its colour where the muscles work, and a little of its own light."""
     nt = m.node_tree
     p = nt.nodes["Principled BSDF"]
@@ -769,7 +820,7 @@ def _coral(m, effort_from=None):
         n.attribute_name = name
         e = nt.nodes.new("ShaderNodeMapRange")
         e.interpolation_type = "SMOOTHSTEP"
-        e.inputs["From Min"].default_value, e.inputs["From Max"].default_value = -0.007, 0.007
+        e.inputs["From Min"].default_value, e.inputs["From Max"].default_value = -soft, soft
         nt.links.new(n.outputs["Fac"], e.inputs["Value"])
         return e.outputs["Result"]
 
@@ -816,7 +867,7 @@ def agg84_material(body):
     for n in m.node_tree.nodes:
         if n.type == "AMBIENT_OCCLUSION":
             n.samples = 4  # the denoised frame is the same (47.6 against 47.8 dB) and a third faster
-    return _coral(m), _coral(bpy.data.objects["AequivAthlete.shorts"].data.materials[0])
+    return _coral(m), _coral(bpy.data.objects["AequivAthlete.shorts"].data.materials[0], soft=0.022)
 
 
 def aim_lights(direction):
@@ -828,15 +879,33 @@ def aim_lights(direction):
             ob.matrix_world = spin @ ob.matrix_world
 
 
+POOL_HEIGHT, POOL_SIZE = 6.0, 2.6  # the floor's lamp: straight above and large, so high things leave no mark
+POOL_WATTS, FLOOR_GREY = 53 * 20, 0.8 / 20  # 53 W on a 0.8 floor gives the figure the bounce it was approved with; a darker
+# floor under a stronger lamp gives the same bounce, and the glow of the muscles no longer washes the shadow out
+
+
 def pool_shadow(floor):
-    """Only the lamp above throws the figure's shadow on the floor: a soft pool under the feet, as in the owner's
-    references. The low side lamps shape the figure but drew long streaks out to the edges of the picture."""
-    skip = bpy.data.collections.new("NoFloor")
-    skip.objects.link(floor)
-    skip.collection_objects[0].light_linking.link_state = "EXCLUDE"
-    for ob in bpy.data.objects:
-        if ob.type == "LIGHT" and ob.name.startswith("Side"):
-            ob.light_linking.receiver_collection = skip
+    """The floor has its own lamp, straight above, that lights nothing else: a soft pool right under whatever is
+    near the floor. The lamps that shape the figure leave the floor alone; they drew streaks and loose blots."""
+    others, only = (bpy.data.collections.new(n) for n in ("NoFloor", "OnlyFloor"))
+    for group, state in ((others, "EXCLUDE"), (only, "INCLUDE")):
+        group.objects.link(floor)
+        group.collection_objects[0].light_linking.link_state = state
+    for ob in [o for o in bpy.data.objects if o.type == "LIGHT"]:
+        ob.light_linking.receiver_collection = others
+    grey = bpy.data.materials.new("Floor")
+    nodes = grey.node_tree.nodes
+    matt = nodes.new("ShaderNodeBsdfDiffuse")
+    matt.inputs["Color"].default_value = (FLOOR_GREY, FLOOR_GREY, FLOOR_GREY, 1)
+    grey.node_tree.links.new(matt.outputs[0], next(n for n in nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    floor.data.materials.append(grey)
+    for name, share in (("Pool", 0.96), ("PoolFill", 0.04)):  # a trace of shadowless light: no spot goes quite black
+        data = bpy.data.lights.new(name, "AREA")
+        data.energy, data.size, data.use_shadow = POOL_WATTS * share, POOL_SIZE, name == "Pool"
+        lamp = bpy.data.objects.new(name, data)
+        lamp.location = (0, 0, POOL_HEIGHT)
+        bpy.context.scene.collection.objects.link(lamp)
+        lamp.light_linking.receiver_collection = only
 
 
 def setup(frames, out, muscles=("quads", "glutes"), engine="cycles"):
@@ -847,6 +916,7 @@ def setup(frames, out, muscles=("quads", "glutes"), engine="cycles"):
         stage.render_settings(frames, out, engine=engine)
         sc = bpy.context.scene
         sc.cycles.max_bounces, sc.cycles.denoising_use_gpu = 4, True  # the same picture, faster
+        sc.cycles.samples = 8  # against 16: 47 dB the same after denoising, a quarter faster
         for ob in (body, bpy.data.objects["AequivAthlete.shorts"]):
             for mod in ob.modifiers:
                 if mod.type == "SUBSURF" and ob is body:

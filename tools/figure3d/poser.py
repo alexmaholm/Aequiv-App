@@ -13,6 +13,8 @@ SX = {"l": 1, "r": -1}
 SPINE = (("spine_01", 0.3), ("spine_02", 0.35), ("spine_03", 0.35))
 LIMBS = {"arm": ("upperarm", "lowerarm", "hand", BACK), "leg": ("thigh", "calf", "foot", FORWARD)}
 BALL = 0.034  # the ball joint over the sole
+HALF_RAISED = 70.0  # degrees out from the approved stance
+FREE, TURNED = 40.0, 85.0
 STRAIGHT = 0.9985  # a limb never locks completely: at full stretch the joint's direction is undefined
 FOREARM_ROLL = 0.6  # share of a palm's turn taken by the forearm; the wrist takes the rest
 # The shoulder blade follows the arm: beyond START degrees from hanging, SHARE of each degree lifts it.
@@ -118,7 +120,7 @@ class Poser:
         return (self.head("thigh_l") + self.head("thigh_r")) / 2
 
     def spine(self, flex=0.0, side=0.0, twist=0.0, neck=None, head=0.0):
-        """Bend the back: `flex` forward, `side` to its left, `twist` to its left, shared by the three spine
+        """Bend the back: `flex` forward, `side` to its right, `twist` to its left, shared by the three spine
         bones. `neck` bends neck and head forward (default: they undo 40 % of the flexion)."""
         left, up, fwd = self.body_axes()
         for bone, share in SPINE:
@@ -165,7 +167,23 @@ class Poser:
         for bone, along in ((upper, u1), (lower, u2)):
             y, h0 = self.hinge[bone]
             self.orient(bone, frame(along, h) @ frame(y, h0).inverted())
+        if kind == "arm":
+            self.free_roll(side)
         return end
+
+    def free_roll(self, side):
+        """The roll bone at the shoulder: the upper arm's direction reached the short way, without its turn. A raised
+        arm turns the shoulder with it: from FREE to TURNED degrees of lift the bone goes over to the arm's own roll.
+        Measured from the arm half raised to the side, so that the way is never ambiguous."""
+        arm, roll, blade = f"upperarm_{side}", f"upperarm_roll_{side}", f"clavicle_{side}"
+        if roll not in self.M:
+            return
+        carried = self.M[blade] @ self.base[blade].inverted()
+        half = carried.to_3x3() @ Quaternion(FORWARD, rad(SX[side] * HALF_RAISED)).to_matrix() @ self.base[arm].to_3x3()
+        way = half.col[1].rotation_difference(self.M[arm].to_3x3().col[1])
+        free, own = way @ half.to_quaternion(), self.M[arm].to_quaternion()
+        t = min(1.0, max(0.0, (self.lift(side) - FREE) / (TURNED - FREE)))
+        self.M[roll] = Matrix.Translation(self.head(arm)) @ free.slerp(own, t * t * (3 - 2 * t)).to_matrix().to_4x4()
 
     def arm(self, side, wrist, pole, blade=None):
         """Reach with the arm; the shoulder blade follows the upper arm unless `blade` = (up, forward) is given."""
@@ -302,11 +320,11 @@ class Poser:
             self.last[n] = q.copy()
             pb.location, pb.rotation_quaternion, pb.scale = loc, q, (1, 1, 1)
 
-    def lift(self):
+    def lift(self, sides="lr"):
         """The higher arm's angle from hanging along the ribs, in degrees."""
         r = (self.M["spine_03"].to_3x3() @ self.base["spine_03"].to_3x3().inverted()).inverted()
         out = []
-        for side in "lr":
+        for side in sides:
             u = r @ (self.tail(f"upperarm_{side}") - self.head(f"upperarm_{side}")).normalized()
             out.append(math.degrees(math.acos(max(-1.0, min(1.0, -u.z)))))
         return max(out)

@@ -15,7 +15,7 @@ def material(name):
     """One shared material per kind: iron (bars), rubber (plates), steel (frames), pad (upholstery), rope, band."""
     look = {"rubber": ((0.05, 0.05, 0.055), 0.55), "steel": ((0.16, 0.165, 0.175), 0.5), "pad": ((0.045, 0.047, 0.052), 0.62),
             "rope": ((0.09, 0.085, 0.08), 0.9), "band": ((0.09, 0.1, 0.12), 0.7), "wood": ((0.22, 0.17, 0.12), 0.7),
-            "ball": ((0.13, 0.14, 0.155), 0.6)}
+            "ball": ((0.13, 0.14, 0.155), 0.6), "wall": ((0.60, 0.61, 0.63), 0.9)}
     m = _materials.get(name)
     try:
         m.name
@@ -130,15 +130,15 @@ def weight_gap(points, root):
     return best
 
 
-def kettlebell(name="Kettlebell"):
-    """The handle's middle is the root, along X; the bell hangs along the root's local -Z."""
+def kettlebell(name="Kettlebell", horn=0.085):
+    """The handle's middle is the root, along X; the bell hangs along the root's local -Z under horns `horn` long."""
     r = BAR_RADIUS
-    meshes = [cylinder("Handle", r, 0.115, 0, "iron"), ball("Bell", 0.1, (0, 0, -0.155), "rubber")]
+    meshes = [cylinder("Handle", r, 0.115, 0, "iron"), ball("Bell", 0.1, (0, 0, -0.07 - horn), "rubber")]
     for side in (-1, 1):
-        meshes += [tube("Horn", (side * 0.056, 0, 0), (side * 0.07, 0, -0.085), r, "iron"),
+        meshes += [tube("Horn", (side * 0.056, 0, 0), (side * 0.07, 0, -horn), r, "iron"),
                    ball("Knee", r * 1.02, (side * 0.056, 0, 0), "iron")]
     meshes.append(cylinder("Foot", 0.055, 0.02, 0, "rubber"))
-    meshes[-1].matrix_world = Matrix.Translation((0, 0, -0.247))
+    meshes[-1].matrix_world = Matrix.Translation((0, 0, -0.162 - horn))
     return group(name, meshes)
 
 
@@ -188,10 +188,10 @@ def rack_bar(height, half=0.62, depth=0.0, name="PullBar"):
     return group(name, meshes)
 
 
-def cable(name="Cable", radius=0.0035):
+def cable(name="Cable", radius=0.0035, mat="iron"):
     """A unit cylinder to lay between two points with kit.stretch."""
     bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=radius, depth=1.0)
-    return _finish(bpy.context.object, name, "iron", 0)
+    return _finish(bpy.context.object, name, mat, 0)
 
 
 def tower(at, height=2.1, pulley=None, name="Tower"):
@@ -214,12 +214,14 @@ def tower(at, height=2.1, pulley=None, name="Tower"):
     return root
 
 
-def handle(name="Handle", width=0.13):
-    """A single cable grip: the bar along X; the cable hooks on at the root's local +Z, 0.11 up."""
+def handle(name="Handle", width=0.158):
+    """A single cable grip: the bar along X in a stirrup; the cable hooks on at the root's local +Z, 0.11 up."""
     r = BAR_RADIUS
     meshes = [cylinder("Shaft", r, width, 0, "iron")]
     for side in (-1, 1):
-        meshes.append(tube("Strap", (side * (width / 2 - 0.006), 0, 0), (side * 0.008, 0, 0.11), 0.006, "rope"))
+        x = side * (width / 2 - 0.004)
+        meshes.append(tube("Strap", (x, 0, 0), (x, 0, 0.05), 0.005, "rope"))  # clear of the fingers
+        meshes.append(tube("Strap", (x, 0, 0.05), (0, 0, 0.11), 0.005, "rope"))
     return group(name, meshes)
 
 

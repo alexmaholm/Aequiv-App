@@ -9,7 +9,7 @@ def dumbbells(ctx):
 
     def pose(P, s):
         kit.stand(P)
-        a = mix(16, 90, s)
+        a = mix(22, 90, s)
         return {gear[side]: P.carry(side, direction(mix(9, 3, s), a, side), direction(mix(9, 1, s), a + 9, side),
                                     -SX[side] * LEFT, blade=(kit.follow_blade(a), mix(0, 6, s))) for side in "lr"}
 
