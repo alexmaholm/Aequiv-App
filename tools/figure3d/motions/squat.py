@@ -88,7 +88,7 @@ def good_morning(ctx):
     shape = kit.Shape(ctx, P)
     bar = equipment.barbell(plate=0.16)
     z, half = 1.592, 0.335
-    seat = (0, shape.back(z, 0.2) + equipment.BAR_RADIUS + 0.001, z)
+    seat = (0, shape.back(z, 0.2) + equipment.BAR_RADIUS + 0.004, z)
 
     def pose(P, s):
         def place(back):

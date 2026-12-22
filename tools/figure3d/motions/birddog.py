@@ -17,17 +17,20 @@ def build(entry, ctx):
         fours.pose(lean=-SX[leg] * 0.015 * u)
         # the leg: the knee leaves the floor and the whole leg straightens behind
         if u > 0:
-            home, hip = P.head(f"foot_{leg}"), P.head(f"thigh_{leg}")
-            far = hip + 0.994 * (P.length["thigh_l"] + P.length["calf_l"]) * Vector((SX[leg] * 0.01, 1, 0.02)).normalized()
-            P.leg(leg, home.lerp(far, u) + Vector((0, 0, 0.05)) * kit.math.sin(kit.math.pi * u), Vector((0, -1, mix(-0.3, -1, u))))
+            home = P.head(f"foot_{leg}") - P.head(f"thigh_{leg}")
+            far = 0.994 * (P.length["thigh_l"] + P.length["calf_l"]) * Vector((SX[leg] * 0.01, 1, 0.02)).normalized()
+            P.leg(leg, P.unfold("leg", leg, home, far, u), Vector((0, -1, mix(-0.3, -1, u))))
             P.foot(leg, 0, mix(148, 100, u))
             # the arm: forward past the head, the thumb up at the end
             x = SX[arm]
-            home = P.head(f"hand_{arm}")
-            P.M.update({n: P.M["spine_03"] @ P.base["spine_03"].inverted() @ P.base[n] for n in P.below[f"clavicle_{arm}"]})
-            far = P.head(f"upperarm_{arm}") + 0.517 * Vector((x * 0.10, -1, 0.10)).normalized()
-            way = home.lerp(far, ease(u)) + Vector((0, -0.05, 0)) * kit.math.sin(kit.math.pi * u)
-            P.arm(arm, way, Vector((x * mix(0.5, 0.7, u), mix(1, 0.2, u), mix(0, -0.8, u))))
+            home, down = P.head(f"hand_{arm}") - P.head(f"upperarm_{arm}"), P.bladed
+            carried = {n: P.M["spine_03"] @ P.base["spine_03"].inverted() @ P.base[n] for n in P.below[f"clavicle_{arm}"]}
+            P.M.update(carried)
+            P.stretch(arm, Vector((x * 0.10, -1, 0.10)), Vector((x * 0.7, 0.2, -0.8)))
+            far, out = P.head(f"hand_{arm}") - P.head(f"upperarm_{arm}"), P.bladed
+            P.M.update(carried)
+            P.blade(arm, *(mix(a, b, u) for a, b in zip(down, out)))
+            P.limb("arm", arm, P.unfold("arm", arm, home, far, u, bend=30), Vector((x * mix(0.5, 0.7, u), mix(1, 0.2, u), mix(0, -0.8, u))))
             fore = (P.head(f"hand_{arm}") - P.head(f"lowerarm_{arm}")).normalized()
             P.hand(arm, kit.mixv(kit.Quaternion(kit.DOWN, kit.rad(x * 6)) @ FORWARD, fore, u), kit.mixv(kit.DOWN, (-x, 0, -0.35), u))
         return {}

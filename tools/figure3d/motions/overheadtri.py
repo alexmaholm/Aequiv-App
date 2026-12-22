@@ -32,17 +32,20 @@ def rope(ctx):
     from cables import Line, Rope
     P = kit.Poser(ctx.rig)
     line = Line((0, 1.05), 1.66)
-    ends = Rope(line)
+    ends = Rope(line, thumb_in=True)
 
     def pose(P, s):
         kit.lower(P, 1.03, 0.05, 14, 0.15, 12, gaze=10)
-        a = P.head("upperarm_l")
-        lean, fold = rad(mix(30, 26, s)), rad(mix(108, 2, s))
+        up = kit.follow_blade(150)
+        P.blade("l", up)
+        a = P.head("upperarm_l")  # where the shoulder is with the arm up
+        P.blade("l", -up)
+        lean, fold = rad(mix(30, 26, s)), rad(mix(108, 12, s))
         elbow = a + 0.265 * Vector((mix(0.06, -0.06, s), -math.sin(lean), math.cos(lean)))
         fore = Vector((0, math.sin(fold - lean), math.cos(fold - lean)))
-        at = elbow + 0.335 * fore
-        thumb = Vector((0, -math.cos(fold - lean), math.sin(fold - lean)))
-        return ends.lay(P, (mix(0.13, 0.17, s), at.y, at.z), thumb, (0.5, -1, 0.4))
+        at = elbow + mix(0.335, 0.318, s) * fore
+        thumb = Vector((0, math.cos(fold - lean), -math.sin(fold - lean)))  # thumbs to the cable, knobs at the little fingers
+        return ends.lay(P, (mix(0.13, 0.17, s), at.y, at.z), thumb, (0.5, -1, 0.4), blade=(up, 0))
 
     return kit.make(ctx, pose, kit.reps(1.1, 0.3), ["triceps"], ["forearms"], P=P, held=ends.held(), static=line.static(),
                     camera=Vector((-3.1, -2.4, 0.55)), allow=[("upperarm", "torso")])

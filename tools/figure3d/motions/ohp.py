@@ -8,15 +8,17 @@ def barbell(ctx):
     bar = equipment.barbell()
     half = 0.29
 
-    def pose(P, s):
+    P = kit.Poser(ctx.rig)
+
+    def pose(P, s, blade):
         kit.stand(P)
         z = mix(1.475, 2.195, s)
-        past = ease((z - 1.80) / 0.24)  # clear of the face first, then back over the shoulders
+        past = ease((z - 1.76) / 0.34)  # clear of the face first, then back over the shoulders
         at = Vector((0, mix(-0.205, -0.03, past), z))
         P.gaze(mix(-7, 0, past))
-        return {bar: kit.on_bar(P, at, half, mixv((0.42, -0.30, -1), (0.5, -1, -0.1), s), tilt=mix(18, 6, s))}
+        return {bar: kit.on_bar(P, at, half, mixv((0.42, -0.30, -1), (0.5, -1, -0.1), s), tilt=mix(18, 6, s), blade=blade)}
 
-    return kit.make(ctx, pose, kit.reps(), ["shoulders"], ["triceps"], held=kit.bar_held(bar, half),
+    return kit.make(ctx, kit.gliding(P, pose), kit.reps(), ["shoulders"], ["triceps"], P=P, held=kit.bar_held(bar, half),
                     allow=[("upperarm", "torso")])
 
 

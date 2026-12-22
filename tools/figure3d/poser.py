@@ -198,13 +198,23 @@ class Poser:
         self.blade(side, *blade)
         return self.limb("arm", side, wrist, pole)
 
+    def unfold(self, kind, side, start, end, u, bend=0.0):
+        """Where the wrist or ankle is on its way between two vectors from the shoulder or hip: the joint opens evenly,
+        instead of snapping as the limb gets straight, with `bend` degrees extra halfway."""
+        upper, lower = (f"{n}_{side}" for n in LIMBS[kind][:2])
+        l1, l2, ways = self.length[upper], self.length[lower], (start, end)
+        fold = [math.acos(max(-1.0, min(1.0, (w.length_squared - l1 * l1 - l2 * l2) / (2 * l1 * l2)))) for w in ways]
+        turn = fold[0] + (fold[1] - fold[0]) * u + rad(bend) * math.sin(math.pi * u)
+        reach = math.sqrt(l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(turn))
+        return self.head(upper) + reach * ways[0].normalized().slerp(ways[1].normalized(), u)
+
     def stretch(self, side, along, pole, reach=0.985):
         """The arm long in the direction `along`, measured from where the shoulder ends up once its blade follows."""
         upper, lower = f"upperarm_{side}", f"lowerarm_{side}"
         d = reach * (self.length[upper] + self.length[lower]) * Vector(along).normalized()
         saved = {n: self.M[n].copy() for n in self.below[f"clavicle_{side}"]}
         self.limb("arm", side, self.head(upper) + d, pole)
-        blade = self.follow(side)
+        blade = self.bladed = self.follow(side)
         self.M.update(saved)
         self.blade(side, *blade)
         return self.limb("arm", side, self.head(upper) + d, pole)
