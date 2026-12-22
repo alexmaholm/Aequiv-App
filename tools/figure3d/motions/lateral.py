@@ -124,7 +124,52 @@ def machine(ctx):
     return kit.make(ctx, pose, kit.reps(), ["shoulders"], ["traps"], P=P, held=held, static=[still], soft={**SOFT, "Pad": 0.012}, allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
+def on_side(ctx, lean=44.0):
+    """The left side against a slanting pad: the right arm lifts the dumbbell from the hip out to shoulder height."""
+    import hands
+    P = kit.Poser(ctx.rig)
+    hands.use(P, "loose", sides="l")
+    skin, tube, r = kit.Skin(ctx, P), equipment.tube, kit.rad(lean)
+    up, left = Vector((kit.math.sin(r), 0, kit.math.cos(r))), Vector((kit.math.cos(r), 0, -kit.math.sin(r)))
+    hip, bell = Vector((0, 0, 0.905)), equipment.dumbbell("Dumbbell_r")
+
+    def lie(s):
+        P.reset()
+        P.hips(hip, roll=lean)
+        P.spine(0, side=mix(3, 1, s), neck=0)
+        P.turn("neck_01", kit.Quaternion((0, 1, 0), kit.rad(-14)))
+        P.turn("head", kit.Quaternion((0, 1, 0), kit.rad(-14)))
+        for side, (x, y, toes) in (("l", (-0.300, -0.130, 4)), ("r", (-0.430, 0.110, 24))):
+            P.leg(side, Vector((x, y, kit.ANKLE)), Vector((-0.10, -1, 0)))
+            P.foot(side, toes)
+        # the lower arm rests ahead of the pad, bent
+        P.blade("l", 10, 14)
+        a = P.head("upperarm_l")
+        P.blade("l", -10, -14)
+        P.arm("l", a + Vector((0.075, -0.335, -0.235)), Vector((0.5, 0.1, -1)), blade=(10, 14))
+        P.hand("l", Vector((-0.35, -0.80, -0.35)), Vector((-0.25, 0.25, -0.9)))
+
+    lie(0)
+    far = max((p - hip).dot(left) for p in skin.points("spine", "pelvis") if 0.02 < (p - hip).dot(up) < 0.40 and abs(p.y) < 0.12)
+    c = hip + 0.235 * up + (far + 0.026) * left
+    low = c + 0.05 * left
+    pad = equipment.group("Bench", [equipment.block("BackPad", (0.26, 0.62, 0.08), (0, c.x, c.z), turn=90 - lean), tube("Rail", (0, c.x - 0.20 * up.x + 0.055 * left.x, c.z - 0.20 * up.z + 0.055 * left.z), (0, c.x + 0.20 * up.x + 0.055 * left.x, c.z + 0.20 * up.z + 0.055 * left.z), 0.024),
+        tube("Post", (0, low.x + 0.02, low.z - 0.03), (0, c.x + 0.12, 0.03), 0.034), tube("Beam", (0, c.x - 0.22, 0.028), (0, c.x + 0.40, 0.028), 0.028), *[tube("Foot", (-0.26, y, 0.028), (0.26, y, 0.028), 0.028) for y in (c.x - 0.22, c.x + 0.40)]])
+    pad.matrix_world = kit.Matrix.Rotation(kit.rad(-90), 4, "Z")
+
+    def pose(P, s):
+        lie(s)
+        a = mix(lean + 13, lean + 84, s)
+        lift = kit.follow_blade(a - lean)
+        return {bell: P.carry("r", swing(a, 12, "r"), swing(a - 3, 24, "r"), FORWARD, blade=(lift, 0))}
+
+    return kit.make(ctx, pose, kit.reps(1.1, 0.2), ["shoulders@r"], ["traps@r"], P=P, held=[kit.Held("r", equipment.parts(bell)[0], bell)], static=[pad], camera=Vector((-2.3, -3.5, 0.7)), soft={"BackPad": 0.04}, slack=0.006,
+                    allow=[("upperarm", "torso"), ("leg", "torso"), ("leg", "leg")])
+
+
 def build(entry, ctx):
+    if entry["key"].startswith("lateral.inclinelateral"):
+        return on_side(ctx)
     if entry["key"] == "lateral.btblateral.cable":
         return one_cable(ctx, behind=True)
     if entry["key"] == "lateral.cableylift.cable":

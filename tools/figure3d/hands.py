@@ -32,6 +32,13 @@ def use(poser, name, data=None, sides="lr"):
     poser.fingers.update({b: Matrix(m) for b, m in data[name].items() if b[-1] in sides})
 
 
+def blend(poser, a, b, w, sides="lr"):
+    """The fingers part way, `w` 0..1, from the pose `a` to the pose `b`: for a hand that opens or closes in a clip."""
+    data = json.loads(STORE.read_text()) if not hasattr(poser, "poses") else poser.poses
+    poser.poses = data
+    poser.fingers.update({n: Matrix(data[a][n]).lerp(Matrix(data[b][n]), w) for n in data[a] if n[-1] in sides})
+
+
 def build():
     """Close both hands on a bar with the arms hanging, palms forward, and store the joints."""
     import equipment

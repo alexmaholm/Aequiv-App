@@ -65,6 +65,7 @@ class Poser:
                     inv = self.rest[n].to_3x3().inverted()
                     self.hinge[n] = (Vector((0, 1, 0)), inv @ h)
         self.last = {}
+        self.give = 0.0  # metres before an arm is straight where it starts to slow down; for fast lifts
         self.fingers, self.bar_in_hand = {}, {}  # finger bone -> basis; side -> the bar's matrix in the hand's space
         hands.load(self)
         self.reset()
@@ -154,7 +155,10 @@ class Poser:
         a, t = self.head(upper), Vector(target)
         l1, l2 = self.length[upper], self.length[lower]
         line = t - a
-        d = min(line.length, STRAIGHT * (l1 + l2))
+        most = STRAIGHT * (l1 + l2)
+        d = min(line.length, most)
+        if kind == "arm" and self.give:
+            d -= self.give * math.log1p(math.exp(-abs(line.length - most) / self.give))
         d = max(d, abs(l1 - l2) * 1.02)
         u = line.normalized()
         p = pole - pole.dot(u) * u

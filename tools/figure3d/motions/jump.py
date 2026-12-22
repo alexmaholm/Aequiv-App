@@ -108,6 +108,7 @@ def skipping(ctx, turns=1):
 
     def pose(P, t):
         v = way(t)
+        P.reset()
         keys.body(P, (0, 0.012, v["z"]), pitch=3, gaze=2)
         for side in "lr":
             x = SX[side]

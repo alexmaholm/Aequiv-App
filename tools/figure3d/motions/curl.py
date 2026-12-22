@@ -344,6 +344,9 @@ def build(entry, ctx):
     if more:
         return more(ctx)
     key = entry["key"]
+    if key == "curl.grip.none":
+        from motions.squeeze import grippers
+        return grippers(ctx)
     if key == "curl.base.cable":
         return cable(ctx)
     if key == "curl.hammer.cable":

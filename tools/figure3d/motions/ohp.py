@@ -263,6 +263,13 @@ def build(entry, ctx):
             "ohp.landminepress.barbell": landmine, "ohp.viking.none-machine": viking}.get(entry["key"])
     if more:
         return more(ctx)
+    lift = {"ohp.cleanpress.barbell": "clean_press", "ohp.snatch.dumbbell": "snatch", "ohp.thruster.dumbbell": "thruster", "ohp.thrusterone.dumbbell": "thruster_one"}.get(entry["key"])
+    if lift:
+        from motions import lifts
+        return getattr(lifts, lift)(ctx)
+    if entry["key"] in ("ohp.devil.dumbbell", "ohp.manmaker.dumbbell"):
+        from motions import burpee
+        return burpee.build(entry, ctx)
     if entry["key"] == "ohp.onearm.dumbbell":
         return dumbbells(ctx, sides="r")
     if entry["key"] == "ohp.kneelpress.dumbbell":

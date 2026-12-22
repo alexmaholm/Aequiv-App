@@ -3,7 +3,7 @@ import math
 
 import hands
 import kit
-from kit import SX, Vector, rad
+from kit import SX, Matrix, Vector, rad
 
 CAMERA = Vector((-3.1, -2.3, 1.35))
 

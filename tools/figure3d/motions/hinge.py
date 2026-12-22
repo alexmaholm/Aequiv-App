@@ -291,6 +291,10 @@ def rack(height):
 
 def build(entry, ctx):
     key = entry["key"]
+    lift = {"hinge.hangclean.barbell": "hang_clean", "hinge.kbclean.kettlebell": "kettlebell_clean", "hinge.sandbag.none": "sandbag", "hinge.slam.medball": "slam"}.get(key)
+    if lift:
+        from motions import lifts
+        return getattr(lifts, lift)(ctx)
     if key == "hinge.sumo.kettlebell":
         return between(ctx, "kettlebell", 0.262, 44, 0.36, 38, ["glutes", "hams", "lower_back"], ["quads", "adductors", "forearms"])
     if key == "hinge.trapbar.barbell":

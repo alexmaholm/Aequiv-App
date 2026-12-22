@@ -25,6 +25,10 @@ class Track(unittest.TestCase):
         self.assertAlmostEqual(at(0.1), 0.0, 9)
         self.assertAlmostEqual(at(0.55), 1.0, 9)
 
+    def test_timed_keys_are_in_seconds_of_the_round(self):
+        at = keys.timed(2.0, {"up": {0: 0.0, 1.0: 5.0}, "still": 3.0})
+        self.assertEqual({n: round(v, 6) for n, v in at(0.5).items()}, {"up": 5.0, "still": 3.0})
+
     def test_a_thrown_body_follows_a_parabola(self):
         fly = keys.flight(0.2, 0.6, 0.3, 1.0)
         self.assertAlmostEqual(fly[0.2], 1.0)

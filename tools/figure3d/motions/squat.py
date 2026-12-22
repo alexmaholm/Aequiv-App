@@ -284,14 +284,38 @@ def belt(ctx):
                     allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
+class Goblet:
+    """A kettlebell against the chest, a hand on each of its horns."""
+
+    def __init__(self, ctx, P):
+        self.P, self.bell = P, equipment.kettlebell(horn=0.13)  # room for a whole hand on each horn
+        self.horns = {s: next(m for m in equipment.parts(self.bell) if m.name.startswith("Horn") and m.location.x * SX[s] > 0) for s in "lr"}
+        self.grips = {s: equipment.group(f"Grip_{s}", []) for s in "lr"}
+        self.chest = (0, kit.Shape(ctx, P).front(1.33, 0.12) - 0.108, 1.495)
+
+    def lay(self, upright=0.0):
+        """Bell and hands on the trunk as posed, the bell leaning `upright` degrees less than the chest."""
+        P = self.P
+        m = P.M["spine_03"] @ P.rest["spine_03"].inverted()
+        turn = m.to_3x3() @ kit.Matrix.Rotation(kit.rad(-upright), 3, "X")
+        root = kit.Matrix.Translation(kit.on_body(P, "spine_03", self.chest)) @ turn.to_4x4()
+        out = {self.bell: root}
+        for side in "lr":
+            x = SX[side]
+            axis = (turn @ Vector((-x * 0.014, 0, 0.13))).normalized()
+            at = root @ Vector((x * 0.0615, 0, -0.050))
+            P.hold(side, at, axis, Vector((x * 0.45, 0.10, -1)))
+            out[self.grips[side]] = kit.bar_matrix(at, axis)
+        return out, root.translation
+
+    def held(self):
+        return [kit.Held(s, self.horns[s], self.grips[s]) for s in "lr"]
+
+
 def goblet(ctx, heels=False):
     """A kettlebell held by the horns against the chest. `heels`: up on a weight plate."""
     P = kit.Poser(ctx.rig)
-    shape = kit.Shape(ctx, P)
-    bell = equipment.kettlebell(horn=0.13)  # room for a whole hand on each horn
-    horns = {s: next(m for m in equipment.parts(bell) if m.name.startswith("Horn") and m.location.x * SX[s] > 0) for s in "lr"}
-    grips = {s: equipment.group(f"Grip_{s}", []) for s in "lr"}
-    chest = (0, shape.front(1.33, 0.12) - 0.108, 1.495)
+    weight = Goblet(ctx, P)
 
     def pose(P, s):
         def place(back):
@@ -301,20 +325,11 @@ def goblet(ctx, heels=False):
                     ankle = P.ankle_on_toes(side, ball[side], 13, 16)
                     P.leg(side, ankle, Vector((SX[side] * 0.28, -1, 0)))
                     P.foot(side, 16, 13, ball=13)
-            m = P.M["spine_03"] @ P.rest["spine_03"].inverted()
-            turn = m.to_3x3() @ kit.Matrix.Rotation(kit.rad(-0.6 * 30 * s), 3, "X")  # the bell stays nearly upright
-            root = kit.Matrix.Translation(kit.on_body(P, "spine_03", chest)) @ turn.to_4x4()
-            out = {bell: root}
-            for side in "lr":
-                x = SX[side]
-                axis = (turn @ Vector((-x * 0.014, 0, 0.13))).normalized()
-                at = root @ Vector((x * 0.0615, 0, -0.050))
-                P.hold(side, at, axis, Vector((x * 0.45, 0.10, -1)))
-                out[grips[side]] = kit.bar_matrix(at, axis)
-            return out, [(16, root.translation)]
+            out, at = weight.lay(upright=0.6 * 30 * s)  # the bell stays nearly upright
+            return out, [(16, at)]
         return kit.balanced(P, place)
 
-    held, still = [kit.Held(s, horns[s], grips[s]) for s in "lr"], []
+    held, still = weight.held(), []
     if heels:
         kit.stand(P, 0.16, 16)
         ball = {s: P.head(f"ball_{s}").copy() for s in "lr"}
@@ -426,6 +441,9 @@ def sumo(ctx):
 def build(entry, ctx):
     if entry["key"] == "squat.sumo.dumbbell":
         return sumo(ctx)
+    if entry["key"] == "squat.wallball.medball":
+        from motions.lifts import wall_ball
+        return wall_ball(ctx)
     more = {"squat.boxsquat.barbell": lambda c: on_back(c, width=0.23, toes=26, lean=46, bottom=0.47, box=True), "squat.base.barbell-machine": in_rails, "squat.frontsquat.barbell": front_rack,
             "squat.zercher.barbell": zercher, "squat.sissy.none": sissy, "squat.hack.none-machine": on_carriage, "squat.belt.none": belt,
             "squat.heelgoblet.kettlebell": lambda c: goblet(c, heels=True)}.get(entry["key"])

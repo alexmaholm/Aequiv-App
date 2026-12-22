@@ -53,6 +53,11 @@ def tracks(table, smooth=()):
     return lambda t: {n: f(t) for n, f in run.items()}
 
 
+def timed(total, table, smooth=()):
+    """As tracks(), with the times in seconds of a round that takes `total`."""
+    return tracks({n: {t / total: v for t, v in k.items()} if isinstance(k, dict) else k for n, k in table.items()}, smooth)
+
+
 def body(P, hip, pitch=0.0, roll=0.0, yaw=0.0, flex=0.0, side=0.0, twist=0.0, gaze=None):
     P.hips(hip, pitch=pitch, roll=roll, yaw=yaw)
     if flex or side or twist:
@@ -89,6 +94,7 @@ def arm(P, side, out, ahead, bend, across=0.0, palm=None, blade=None, lean=0.0):
     the forearm `across` degrees towards the middle. `lean` turns the arm with a trunk that leans forward."""
     ahead -= lean
     u, f = direction(out, ahead, side), direction(out - across, ahead + bend, side)
+    P.free = {**getattr(P, "free", {}), side: {n: P.M[n].copy() for n in P.below[f"clavicle_{side}"]}}  # for plant()
     if blade is None:
         lift = math.degrees(math.acos(max(-1.0, min(1.0, -u.z))))
         blade = (kit.follow_blade(lift), max(-14.0, min(16.0, 0.2 * ahead)))
@@ -102,6 +108,21 @@ def arm(P, side, out, ahead, bend, across=0.0, palm=None, blade=None, lean=0.0):
         inward = Vector((-SX[side], 0, 0))
         palm = inward - inward.dot(f) * f
     P.hand(side, f, Vector(palm) if not isinstance(palm, tuple) else Vector((SX[side] * palm[0], palm[1], palm[2])))
+
+
+def plant(P, side, down, spot, out=6.0, pole=(0.6, 1.0, 0.35)):
+    """An arm posed free with arm(), brought `down` (0..1) to a palm on the floor with its wrist at `spot` (out, y, z)."""
+    if down <= 0:
+        return
+    s, free = SX[side], P.head(f"hand_{side}")
+    f = (free - P.head(f"lowerarm_{side}")).normalized()
+    a, b = P.head(f"upperarm_{side}"), P.head(f"lowerarm_{side}")
+    bend = (b - a) - (b - a).project(free - a)
+    P.M.update({n: m.copy() for n, m in P.free[side].items()})
+    P.arm(side, free.lerp(Vector((s * spot[0], spot[1], spot[2])), down), (bend.normalized() if bend.length > 0.01 else kit.BACK).lerp(Vector((s * pole[0], pole[1], pole[2])).normalized(), down))
+    r = math.radians(s * out)
+    inward = Vector((-s, 0, 0))
+    P.hand(side, f.lerp(Vector((math.sin(r), -math.cos(r), 0)), down).normalized(), (inward - inward.dot(f) * f).normalized().lerp(Vector((0, 0, -1)), down).normalized())
 
 
 def rounds(seconds, work=0.9):
@@ -128,6 +149,7 @@ def act(P, v, wide=0.13, toes=10.0, knee=(0.2, -1, 0), gear=None):
     are the left side's and mirrored; a value for one side only is called name_l or name_r."""
     get = lambda n, s, d=None: v.get(f"{n}_{s}", v.get(n, d))
     y, z = v["hip"]
+    P.reset()
     body(P, (v.get("sway", 0.0), y, z), v.get("pitch", 0.0), v.get("roll", 0.0), v.get("yaw", 0.0), v.get("flex", 0.0), v.get("side", 0.0), v.get("twist", 0.0), v.get("gaze"))
     for s in "lr":
         step(P, s, get("out", s, wide), get("y", s, 0.0), max(0.0, get("up", s, 0.0)), get("tip", s, 0.0), get("toes", s, toes), knee=get("knee", s, knee))

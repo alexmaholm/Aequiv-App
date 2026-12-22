@@ -169,6 +169,12 @@ def skater(ctx):
 
 def build(entry, ctx):
     key = entry["key"]
+    if key in ("cardio.elliptical.none", "cardio.skierg.none-machine", "cardio.jacob.none"):
+        import motions.cardiomachines as machines
+        return (machines.crosstrainer if "elliptical" in key else machines.ski if "ski" in key else machines.ladder)(ctx)
+    if key == "cardio.swim.none":
+        from motions.swim import crawl
+        return crawl(ctx)
     if key == "cardio.base.none":
         return gait.run(ctx, gait.JOG, LEGS, HELP)
     if key == "cardio.sprint.none":

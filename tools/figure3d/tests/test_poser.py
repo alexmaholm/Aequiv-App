@@ -1,3 +1,4 @@
+import json
 import math
 import unittest
 
@@ -6,6 +7,8 @@ from mathutils import Vector
 
 import contact
 import figure
+import hands
+import keys
 import kit
 import poser
 from scene import figure_scene
@@ -55,6 +58,34 @@ class Posing(unittest.TestCase):
             self.P.arm(side, Vector((x * 0.25, -0.05, 2.0)), Vector((x, 0.2, 0)))
             arm, free = (self.P.M[f"{n}_{side}"].to_quaternion() for n in ("upperarm", "upperarm_roll"))
             self.assertLess(math.degrees(arm.rotation_difference(free).angle), 0.5)
+
+    def test_an_arm_with_give_slows_down_before_it_is_straight(self):
+        long, got = self.P.length["upperarm_l"] + self.P.length["lowerarm_l"], []
+        self.P.give = 0.018
+        for d in (long - 0.10, long, long + 0.10):
+            self.P.reset()
+            a = self.P.head("upperarm_l")
+            self.P.arm("l", a + Vector((0, -d, 0)), Vector((1, 0, -0.5)), blade=(0, 0))
+            got.append((self.P.head("hand_l") - a).length)
+        self.P.give = 0.0
+        self.assertAlmostEqual(got[0], long - 0.10, places=3)
+        self.assertLess(got[1], long - 0.01)
+        self.assertTrue(got[1] < got[2] < long)
+
+    def test_a_planted_hand_stands_on_its_spot(self):
+        keys.body(self.P, (0, 0.17, 0.46), 84)
+        for side, x in (("l", 1), ("r", -1)):
+            keys.arm(self.P, side, 10, 40, 20)
+            keys.plant(self.P, side, 1.0, (0.24, -0.35, 0.04))
+            self.assertLess((self.P.head(f"hand_{side}") - Vector((x * 0.24, -0.35, 0.04))).length, 1e-3)
+
+    def test_a_blended_hand_goes_from_one_pose_to_the_other(self):
+        poses = json.loads(hands.STORE.read_text())
+        for w, name in ((0.0, "loose"), (1.0, "flat")):
+            hands.blend(self.P, "loose", "flat", w)
+            off = max(abs(self.P.fingers[b][i][j] - m[i][j]) for b, m in poses[name].items() for i in range(3) for j in range(3))
+            self.assertLess(off, 1e-4)
+        hands.use(self.P, "grip")
 
     def test_a_repetition_starts_and_ends_in_the_same_place(self):
         curve = kit.reps()

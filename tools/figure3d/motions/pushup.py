@@ -218,6 +218,9 @@ def across(ctx, plank, top):
 
 def build(entry, ctx):
     key = entry["key"]
+    if key == "pushup.inchworm.none":
+        from motions.burpee import inchworm
+        return inchworm(ctx)
     if key == "pushup.base.none":
         return pushup(ctx)
     if key == "pushup.wide.none":

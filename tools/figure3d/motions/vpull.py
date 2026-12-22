@@ -16,19 +16,19 @@ class Hanging:
         self.half, self.thumbs_in = half, thumbs_in
         self.at = Vector((0, 0, BAR))
 
-    def pose(self, drop, back=0.0, pitch=0.0, blade=None, spine=0.0, pole=(0.6, 0.5, -0.8), gaze=None):
-        """Shoulder joints `drop` under the bar and `back` behind it."""
+    def pose(self, drop, back=0.0, pitch=0.0, blade=None, spine=0.0, pole=(0.6, 0.5, -0.8), gaze=None, turn=0.0):
+        """Shoulder joints `drop` under the bar and `back` behind it; the hips turned `turn` degrees to its left under them."""
         P = self.P
         P.reset()
-        P.hips((0, 0, 1.2), pitch=pitch)
-        if spine:
-            P.spine(spine)
+        P.hips((0, 0, 1.2), pitch=pitch, yaw=turn)
+        if spine or turn:
+            P.spine(spine, twist=-turn)
         for _ in range(4):  # the shoulder blades move the joints: settle
             keep = {n: m.copy() for n, m in P.M.items()}
             self.grip(pole, blade)
-            a = P.head("upperarm_l")
+            a = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
             P.M = keep
-            P.shift("pelvis", Vector((0, back - a.y, BAR - drop - a.z)))
+            P.shift("pelvis", Vector((-a.x, back - a.y, BAR - drop - a.z)))
         if gaze is not None:
             P.gaze(gaze)
         self.grip(pole, blade)

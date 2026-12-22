@@ -37,8 +37,8 @@ def build(entry, ctx):
         arms[side] = (equipment.group(f"Lever_{side}", [
             block("Pad", (0.055, 0.19, 0.17), m(side_of, near, hips["l"].z)), tube("Hub", m(hips["l"].x, axle[1], low - 0.03), m(hips["l"].x, axle[1], low + 0.03), 0.04, "iron"),
             tube("Arm", m(hips["l"].x, axle[1], low), m(link, near, low), 0.02), equipment.ball("Joint", 0.0205, m(link, near, low), "steel"),
-            tube("Arm", m(link, near, low), m(link, near, hips["l"].z + 0.05), 0.018), tube("Arm", m(link, near, low), m(foot.x, foot.y - 0.02, foot.z - kit.ANKLE - 0.03), 0.018),
-            block("FootRest", (0.12, 0.27, 0.02), m(foot.x + 0.008, foot.y - 0.055, foot.z - kit.ANKLE - 0.012), "steel", 0.006, turn=4)], at=axle), Vector(axle))
+            tube("Arm", m(link, near, low), m(link, near, hips["l"].z + 0.05), 0.018), tube("Arm", m(link, near, low), m(foot.x, foot.y + 0.105, foot.z - kit.ANKLE - 0.022), 0.016),
+            block("FootRest", (0.12, 0.31, 0.02), m(foot.x + 0.008, foot.y - 0.035, foot.z - kit.ANKLE - 0.012), "steel", 0.006, turn=4)], at=axle), Vector(axle))
     meshes, held, hold = grips(P, (0.235, -0.02, TOP - 0.01), (0, -1, 0), (0.5, 1, 0))
     frame = equipment.group("Machine", [*chair.meshes, *meshes, tube("Beam", (-0.12, hips["l"].y, low - 0.05), (0.12, hips["l"].y, low - 0.05), 0.024),
                                         tube("Leg", (0, hips["l"].y, low - 0.05), (0, hips["l"].y, 0.03), 0.026)])

@@ -1,7 +1,8 @@
 """On hands and feet: the knees driven to the chest from a plank, and the crawl."""
+import hands
 import keys
 import kit
-from kit import SX, Vector
+from kit import SX, Vector, mix
 from motions.pushup import CAMERA, Plank
 
 
@@ -36,7 +37,48 @@ def mountain(ctx):
                     slack=0.012, allow=[("upperarm", "torso"), ("leg", "torso")], jerk=keys.FLING)
 
 
+TRAVEL, STANCE = 0.27, 0.60  # how far a hand or foot goes back while it carries, and for how much of the round
+
+
+def crawl(front, back, high):
+    """A hand or foot: along the floor from `front` to `back`, then lifted `high` and forward again."""
+    d = STANCE
+    y = {round(d * k / 4, 4): front + (back - front) * k / 4 for k in range(5)}
+    slope = (back - front) / d
+    return keys.tracks({"y": {**y, d + 0.05: back + 0.012, d + 0.21: mix(back, front, 0.55), 0.93: front - 0.07 * slope * 0.55, 0.97: front - 0.03 * slope}, "up": {0.0: 0.0, d: 0.0, d + 0.10: 0.8 * high, d + 0.23: high, 0.95: 0.12 * high}})
+
+
+def bear(ctx):
+    """On hands and toes with the knees just off the floor: the opposite hand and foot step together."""
+    P = kit.Poser(ctx.rig)
+    hands.use(P, "flat")
+    skin = kit.Skin(ctx, P)
+    for side in "lr":
+        kit.palm(P, side, Vector((SX[side] * 0.3, -0.35, 1.2)), Vector((SX[side], 0.5, 0)))
+    wrist = skin.under("hand_l", *kit.HAND) - 0.001
+    hand, foot = crawl(-0.640, -0.640 + TRAVEL, 0.055), crawl(0.245, 0.245 + TRAVEL, 0.050)
+    sway = keys.tracks({"x": {0.30: 0.020, 0.80: -0.020}, "z": {0.05: 0.632, 0.30: 0.642, 0.55: 0.632, 0.80: 0.642}, "roll": {0.30: 1.6, 0.80: -1.6}, "yaw": {0.02: 3.5, 0.52: -3.5}}, smooth=("x", "z", "roll", "yaw"))
+
+    def pose(P, t):
+        v = sway(t)
+        P.reset()
+        keys.body(P, (v["x"], 0.0, v["z"]), pitch=94, yaw=v["yaw"], twist=1.7 * v["yaw"], gaze=62)
+        for side in "lr":
+            x = SX[side]
+            h, f = hand((t + (0.0 if side == "r" else 0.5)) % 1.0), foot((t + (0.5 if side == "r" else 0.0)) % 1.0)
+            ball = Vector((x * 0.125, f["y"], kit.BALL + keys.ROLLED + max(0.0, f["up"])))
+            tip = mix(62, 78, (f["y"] - 0.245) / TRAVEL)
+            P.leg(side, P.ankle_on_toes(side, ball, tip, 2), Vector((x * 0.05, -1, -0.6)))
+            P.foot(side, 2, tip, ball=min(60, tip))
+            kit.palm(P, side, Vector((x * 0.205, h["y"], wrist + max(0.0, h["up"]))), Vector((x * 0.6, 1, 0)), 6)
+        return {}
+
+    return kit.make(ctx, pose, kit.cycle(1.35), ["abs", "shoulders"], ["quads", "chest", "triceps"], P=P, planted=(), camera=Vector((-3.1, -2.3, 1.0)), allow=[("upperarm", "torso"), ("leg", "torso"), ("leg", "leg"), ("leg", "arm")], jerk=keys.FLING, flies=True)
+
+
 def build(entry, ctx):
+    if entry["key"] == "climber.bear.none":
+        return bear(ctx)
     if entry["key"] == "climber.base.none":
         return mountain(ctx)
     raise NotImplementedError(f"{entry['key']}: not made yet")
