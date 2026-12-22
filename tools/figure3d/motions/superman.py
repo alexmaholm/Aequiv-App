@@ -31,7 +31,7 @@ def build(entry, ctx):
             r = 0.515
             rise = mix(state["arm"] - shoulder.z, 0.16, s)
             flat = math.sqrt(r * r - rise * rise)
-            P.arm(side, shoulder + Vector((x * 0.24 * flat, -0.97 * flat, rise)), Vector((x, 0.2, mix(0.3, -0.2, s))))
+            P.stretch(side, Vector((x * 0.24 * flat, -0.97 * flat, rise)), Vector((x, 0.2, mix(0.3, -0.2, s))))
             P.hand(side, (P.head(f"hand_{side}") - P.head(f"lowerarm_{side}")).normalized() * 0.6 + Vector((0, -0.4, 0)), kit.DOWN)
 
     for _ in range(4):

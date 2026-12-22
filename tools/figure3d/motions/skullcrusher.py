@@ -33,7 +33,7 @@ def build(entry, ctx):
             # the middle of the bar lies where the straight wrists carry it
             fore = Vector((0, kit.math.sin(bend), kit.math.cos(bend)))
             a = P.head("upperarm_l")
-            at = Vector((0, a.y, a.z)) + 0.262 * Vector((0, kit.math.sin(lean), kit.math.cos(lean))) + (0.253 + 0.078) * fore
+            at = Vector((0, a.y, a.z)) + 0.262 * Vector((0, kit.math.sin(lean), kit.math.cos(lean))) + (0.253 + 0.078 + mix(0.016, 0, s)) * fore
             mid = (lean + bend) / 2  # the elbows point square to the arm, towards the feet, all the way
             m = kit.on_bar(P, at, half, Vector((0.2, -kit.math.cos(mid), kit.math.sin(mid))), blade=(0, 6))
             out[gear] = m

@@ -197,6 +197,17 @@ class Poser:
         self.blade(side, *blade)
         return self.limb("arm", side, wrist, pole)
 
+    def stretch(self, side, along, pole, reach=0.985):
+        """The arm long in the direction `along`, measured from where the shoulder ends up once its blade follows."""
+        upper, lower = f"upperarm_{side}", f"lowerarm_{side}"
+        d = reach * (self.length[upper] + self.length[lower]) * Vector(along).normalized()
+        saved = {n: self.M[n].copy() for n in self.below[f"clavicle_{side}"]}
+        self.limb("arm", side, self.head(upper) + d, pole)
+        blade = self.follow(side)
+        self.M.update(saved)
+        self.blade(side, *blade)
+        return self.limb("arm", side, self.head(upper) + d, pole)
+
     def follow(self, side):
         """How far (up, forward) the shoulder blade goes along with the upper arm as posed."""
         r = (self.M["spine_03"].to_3x3() @ self.base["spine_03"].to_3x3().inverted()).inverted()

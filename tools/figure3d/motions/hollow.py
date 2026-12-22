@@ -16,7 +16,7 @@ def build(entry, ctx):
             x = SX[side]
             a = kit.rad(mix(66, 64, s))
             d = Vector((x * 0.12, kit.math.sin(a), kit.math.cos(a))).normalized()
-            P.arm(side, P.head(f"upperarm_{side}") + 0.517 * d, Vector((x, -0.4, 0)))
+            P.stretch(side, d, Vector((x, -0.4, 0)))
             fore = (P.head(f"hand_{side}") - P.head(f"lowerarm_{side}")).normalized()
             P.hand(side, fore, Vector((-x, 0, 0)))
         return {}

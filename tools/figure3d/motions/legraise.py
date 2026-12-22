@@ -68,10 +68,9 @@ def v_up(ctx):
         for side in "lr":
             lying.leg_to(side, 4, mix(9, 66, s), out=4, toes=30)
             x = SX[side]
-            shoulder = P.head(f"upperarm_{side}")
             a = kit.rad(mix(74, -48, s))  # over the head at first, then forward towards the feet
             d = Vector((x * 0.08, math.sin(a), math.cos(a))).normalized()
-            P.arm(side, shoulder + 0.515 * d, Vector((x, -0.4 + s, 0)))
+            P.stretch(side, d, Vector((x, -0.4 + s, 0)))
             fore = (P.head(f"hand_{side}") - P.head(f"lowerarm_{side}")).normalized()
             P.hand(side, fore, Vector((-x, 0, 0)))
         return {}
