@@ -1,112 +1,5 @@
 [
   {
-    "key": "cardio.base.none",
-    "slug": "cardio--base--none",
-    "pattern": "cardio",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Ben & kondition",
-    "exercises": [
-      {
-        "id": "höga-knän",
-        "name": "Höga knän"
-      },
-      {
-        "id": "intervalljoggning",
-        "name": "Intervalljoggning"
-      },
-      {
-        "id": "powerwalk-med-lutning",
-        "name": "Powerwalk med lutning"
-      },
-      {
-        "id": "löpband-intervaller",
-        "name": "Löpband intervaller"
-      },
-      {
-        "id": "shuttle-run",
-        "name": "Shuttle run"
-      },
-      {
-        "id": "sprintintervaller",
-        "name": "Sprintintervaller"
-      },
-      {
-        "id": "backintervaller",
-        "name": "Backintervaller"
-      }
-    ]
-  },
-  {
-    "key": "pushup.base.none",
-    "slug": "pushup--base--none",
-    "pattern": "pushup",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Bröst & triceps",
-    "exercises": [
-      {
-        "id": "armhävningar",
-        "name": "Armhävningar"
-      },
-      {
-        "id": "armhävningar-med-smalt-grepp",
-        "name": "Armhävningar med smalt grepp"
-      },
-      {
-        "id": "breda-armhävningar",
-        "name": "Breda armhävningar"
-      },
-      {
-        "id": "diamantarmhävningar",
-        "name": "Diamantarmhävningar"
-      },
-      {
-        "id": "archer-armhävningar",
-        "name": "Archer-armhävningar"
-      }
-    ]
-  },
-  {
-    "key": "vpull.pulldown.cable",
-    "slug": "vpull--pulldown--cable",
-    "pattern": "vpull",
-    "variant": "pulldown",
-    "gear": "cable",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Latissimus & biceps",
-    "exercises": [
-      {
-        "id": "latsdrag",
-        "name": "Latsdrag"
-      },
-      {
-        "id": "latsdrag-med-smalt-grepp",
-        "name": "Latsdrag med smalt grepp"
-      },
-      {
-        "id": "latsdrag-med-brett-grepp",
-        "name": "Latsdrag med brett grepp"
-      },
-      {
-        "id": "latsdrag-med-underhandsgrepp",
-        "name": "Latsdrag med underhandsgrepp"
-      },
-      {
-        "id": "enarms-latsdrag",
-        "name": "Enarms latsdrag"
-      }
-    ]
-  },
-  {
     "key": "bike.base.none",
     "slug": "bike--base--none",
     "pattern": "bike",
@@ -122,211 +15,12 @@
         "name": "Cykling"
       },
       {
-        "id": "assault-bike",
-        "name": "Assault bike"
-      },
-      {
         "id": "spinningpass",
         "name": "Spinningpass"
       },
       {
         "id": "cykelintervaller",
         "name": "Cykelintervaller"
-      }
-    ]
-  },
-  {
-    "key": "bridge.base.none",
-    "slug": "bridge--base--none",
-    "pattern": "bridge",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Rumpa",
-    "exercises": [
-      {
-        "id": "glute-bridge",
-        "name": "Glute bridge"
-      },
-      {
-        "id": "ettbens-glute-bridge",
-        "name": "Ettbens glute bridge"
-      },
-      {
-        "id": "glute-bridge-med-paus",
-        "name": "Glute bridge med paus"
-      },
-      {
-        "id": "frog-pumps",
-        "name": "Frog pumps"
-      }
-    ]
-  },
-  {
-    "key": "curl.base.dumbbell",
-    "slug": "curl--base--dumbbell",
-    "pattern": "curl",
-    "variant": null,
-    "gear": "dumbbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Biceps",
-    "exercises": [
-      {
-        "id": "bicepscurls",
-        "name": "Bicepscurls"
-      },
-      {
-        "id": "alternerande-bicepscurls",
-        "name": "Alternerande bicepscurls"
-      },
-      {
-        "id": "zottmancurl",
-        "name": "Zottmancurl"
-      },
-      {
-        "id": "omvänd-curl",
-        "name": "Omvänd curl"
-      }
-    ]
-  },
-  {
-    "key": "hinge.base.barbell",
-    "slug": "hinge--base--barbell",
-    "pattern": "hinge",
-    "variant": null,
-    "gear": "barbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Baksida lår, rumpa & ländrygg",
-    "exercises": [
-      {
-        "id": "marklyft",
-        "name": "Marklyft"
-      },
-      {
-        "id": "trap-bar-marklyft",
-        "name": "Trap bar marklyft"
-      },
-      {
-        "id": "raka-bens-marklyft",
-        "name": "Raka bens marklyft"
-      },
-      {
-        "id": "rackmarklyft",
-        "name": "Rackmarklyft"
-      }
-    ]
-  },
-  {
-    "key": "triceps.base.cable",
-    "slug": "triceps--base--cable",
-    "pattern": "triceps",
-    "variant": null,
-    "gear": "cable",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Triceps",
-    "exercises": [
-      {
-        "id": "triceps-pushdown",
-        "name": "Triceps pushdown"
-      },
-      {
-        "id": "triceps-pushdown-med-rep",
-        "name": "Triceps pushdown med rep"
-      },
-      {
-        "id": "triceps-pushdown-med-underhandsgrepp",
-        "name": "Triceps pushdown med underhandsgrepp"
-      },
-      {
-        "id": "enarms-triceps-pushdown",
-        "name": "Enarms triceps pushdown"
-      }
-    ]
-  },
-  {
-    "key": "vpull.base.none",
-    "slug": "vpull--base--none",
-    "pattern": "vpull",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Latissimus & biceps",
-    "exercises": [
-      {
-        "id": "chins",
-        "name": "Chins"
-      },
-      {
-        "id": "assisterade-chins",
-        "name": "Assisterade chins"
-      },
-      {
-        "id": "chins-med-underhandsgrepp",
-        "name": "Chins med underhandsgrepp"
-      },
-      {
-        "id": "chins-med-neutralt-grepp",
-        "name": "Chins med neutralt grepp"
-      }
-    ]
-  },
-  {
-    "key": "bench.base.barbell",
-    "slug": "bench--base--barbell",
-    "pattern": "bench",
-    "variant": null,
-    "gear": "barbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Bröst & triceps",
-    "exercises": [
-      {
-        "id": "bänkpress",
-        "name": "Bänkpress"
-      },
-      {
-        "id": "smithmaskin-bänkpress",
-        "name": "Smithmaskin bänkpress"
-      },
-      {
-        "id": "bänkpress-med-smalt-grepp",
-        "name": "Bänkpress med smalt grepp"
-      }
-    ]
-  },
-  {
-    "key": "bench.base.dumbbell",
-    "slug": "bench--base--dumbbell",
-    "pattern": "bench",
-    "variant": null,
-    "gear": "dumbbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Bröst & triceps",
-    "exercises": [
-      {
-        "id": "bänkpress-med-hantlar",
-        "name": "Bänkpress med hantlar"
-      },
-      {
-        "id": "hantelpress-med-neutralt-grepp",
-        "name": "Hantelpress med neutralt grepp"
-      },
-      {
-        "id": "enarms-hantelpress",
-        "name": "Enarms hantelpress"
       }
     ]
   },
@@ -356,244 +50,6 @@
     ]
   },
   {
-    "key": "hipthrust.base.none",
-    "slug": "hipthrust--base--none",
-    "pattern": "hipthrust",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Rumpa",
-    "exercises": [
-      {
-        "id": "hip-raises-på-bänk",
-        "name": "Hip raises på bänk"
-      },
-      {
-        "id": "höftlyft-i-maskin",
-        "name": "Höftlyft i maskin"
-      },
-      {
-        "id": "ettbens-höftlyft",
-        "name": "Ettbens höftlyft"
-      }
-    ]
-  },
-  {
-    "key": "legcurl.base.none",
-    "slug": "legcurl--base--none",
-    "pattern": "legcurl",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Baksida lår",
-    "exercises": [
-      {
-        "id": "bencurl",
-        "name": "Bencurl"
-      },
-      {
-        "id": "bencurl-liggande",
-        "name": "Bencurl liggande"
-      },
-      {
-        "id": "enbens-bencurl",
-        "name": "Enbens bencurl"
-      }
-    ]
-  },
-  {
-    "key": "legpress.base.none",
-    "slug": "legpress--base--none",
-    "pattern": "legpress",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Framsida lår & rumpa",
-    "exercises": [
-      {
-        "id": "benpress",
-        "name": "Benpress"
-      },
-      {
-        "id": "benpress-med-smal-fotställning",
-        "name": "Benpress med smal fotställning"
-      },
-      {
-        "id": "enbens-benpress",
-        "name": "Enbens benpress"
-      }
-    ]
-  },
-  {
-    "key": "lunge.base.none",
-    "slug": "lunge--base--none",
-    "pattern": "lunge",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Framsida lår & rumpa",
-    "exercises": [
-      {
-        "id": "utfallssteg",
-        "name": "Utfallssteg"
-      },
-      {
-        "id": "gående-utfall",
-        "name": "Gående utfall"
-      },
-      {
-        "id": "utfallshopp",
-        "name": "Utfallshopp"
-      }
-    ]
-  },
-  {
-    "key": "ohp.base.barbell",
-    "slug": "ohp--base--barbell",
-    "pattern": "ohp",
-    "variant": null,
-    "gear": "barbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Axlar",
-    "exercises": [
-      {
-        "id": "militärpress",
-        "name": "Militärpress"
-      },
-      {
-        "id": "push-press",
-        "name": "Push press"
-      },
-      {
-        "id": "viking-press",
-        "name": "Viking press"
-      }
-    ]
-  },
-  {
-    "key": "ohp.base.dumbbell",
-    "slug": "ohp--base--dumbbell",
-    "pattern": "ohp",
-    "variant": null,
-    "gear": "dumbbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Axlar",
-    "exercises": [
-      {
-        "id": "axelpress-med-hantlar",
-        "name": "Axelpress med hantlar"
-      },
-      {
-        "id": "stående-axelpress-med-hantlar",
-        "name": "Stående axelpress med hantlar"
-      },
-      {
-        "id": "enarms-axelpress",
-        "name": "Enarms axelpress"
-      }
-    ]
-  },
-  {
-    "key": "superman.base.none",
-    "slug": "superman--base--none",
-    "pattern": "superman",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Ländrygg & rumpa",
-    "exercises": [
-      {
-        "id": "superman",
-        "name": "Superman"
-      },
-      {
-        "id": "superman-med-armlyft",
-        "name": "Superman med armlyft"
-      },
-      {
-        "id": "ryggresning-på-golvet",
-        "name": "Ryggresning på golvet"
-      }
-    ]
-  },
-  {
-    "key": "ballcurl.base.none",
-    "slug": "ballcurl--base--none",
-    "pattern": "ballcurl",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Baksida lår & rumpa",
-    "exercises": [
-      {
-        "id": "bencurl-med-boll",
-        "name": "Bencurl med boll"
-      },
-      {
-        "id": "glidande-bencurl",
-        "name": "Glidande bencurl"
-      }
-    ]
-  },
-  {
-    "key": "bench.base.barbell-incline",
-    "slug": "bench--base--barbell-incline",
-    "pattern": "bench",
-    "variant": null,
-    "gear": "barbell",
-    "incline": true,
-    "decline": false,
-    "machine": false,
-    "primary": "Bröst & triceps",
-    "exercises": [
-      {
-        "id": "lutande-bänkpress",
-        "name": "Lutande bänkpress"
-      },
-      {
-        "id": "smithmaskin-lutande-press",
-        "name": "Smithmaskin lutande press"
-      }
-    ]
-  },
-  {
-    "key": "benchdip.base.none",
-    "slug": "benchdip--base--none",
-    "pattern": "benchdip",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Triceps",
-    "exercises": [
-      {
-        "id": "tricepsdips-på-bänk",
-        "name": "Tricepsdips på bänk"
-      },
-      {
-        "id": "tricepsdips-med-raka-ben",
-        "name": "Tricepsdips med raka ben"
-      }
-    ]
-  },
-  {
     "key": "birddog.base.none",
     "slug": "birddog--base--none",
     "pattern": "birddog",
@@ -615,107 +71,23 @@
     ]
   },
   {
-    "key": "burpee.base.none",
-    "slug": "burpee--base--none",
-    "pattern": "burpee",
+    "key": "bridge.base.none",
+    "slug": "bridge--base--none",
+    "pattern": "bridge",
     "variant": null,
     "gear": "none",
     "incline": false,
     "decline": false,
     "machine": false,
-    "primary": "Helkropp & kondition",
+    "primary": "Rumpa",
     "exercises": [
       {
-        "id": "burpees",
-        "name": "Burpees"
+        "id": "glute-bridge",
+        "name": "Glute bridge"
       },
       {
-        "id": "burpees-med-armhävning",
-        "name": "Burpees med armhävning"
-      }
-    ]
-  },
-  {
-    "key": "calf.base.none",
-    "slug": "calf--base--none",
-    "pattern": "calf",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Vader",
-    "exercises": [
-      {
-        "id": "tåhävningar",
-        "name": "Tåhävningar"
-      },
-      {
-        "id": "ettbens-tåhävningar",
-        "name": "Ettbens tåhävningar"
-      }
-    ]
-  },
-  {
-    "key": "cardio.stairs.none",
-    "slug": "cardio--stairs--none",
-    "pattern": "cardio",
-    "variant": "stairs",
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Ben & kondition",
-    "exercises": [
-      {
-        "id": "trappsteg",
-        "name": "Trappsteg"
-      },
-      {
-        "id": "stairmaster",
-        "name": "Stairmaster"
-      }
-    ]
-  },
-  {
-    "key": "core.base.none",
-    "slug": "core--base--none",
-    "pattern": "core",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Raka magmuskeln",
-    "exercises": [
-      {
-        "id": "crunches",
-        "name": "Crunches"
-      },
-      {
-        "id": "cykelcrunches",
-        "name": "Cykelcrunches"
-      }
-    ]
-  },
-  {
-    "key": "curl.base.barbell",
-    "slug": "curl--base--barbell",
-    "pattern": "curl",
-    "variant": null,
-    "gear": "barbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Biceps",
-    "exercises": [
-      {
-        "id": "skivstångscurl",
-        "name": "Skivstångscurl"
-      },
-      {
-        "id": "curls-med-ez-stång",
-        "name": "Curls med EZ-stång"
+        "id": "glute-bridge-med-paus",
+        "name": "Glute bridge med paus"
       }
     ]
   },
@@ -741,170 +113,23 @@
     ]
   },
   {
-    "key": "curl.preacher.dumbbell",
-    "slug": "curl--preacher--dumbbell",
-    "pattern": "curl",
-    "variant": "preacher",
-    "gear": "dumbbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Biceps",
-    "exercises": [
-      {
-        "id": "preacher-curls",
-        "name": "Preacher curls"
-      },
-      {
-        "id": "preacher-curl-med-hantel",
-        "name": "Preacher curl med hantel"
-      }
-    ]
-  },
-  {
-    "key": "curl.wrist.dumbbell",
-    "slug": "curl--wrist--dumbbell",
-    "pattern": "curl",
-    "variant": "wrist",
-    "gear": "dumbbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Biceps",
-    "exercises": [
-      {
-        "id": "wrist-curls",
-        "name": "Wrist curls"
-      },
-      {
-        "id": "omvända-wrist-curls",
-        "name": "Omvända wrist curls"
-      }
-    ]
-  },
-  {
-    "key": "glute.base.none-machine",
-    "slug": "glute--base--none-machine",
-    "pattern": "glute",
+    "key": "ergrow.base.none-machine",
+    "slug": "ergrow--base--none-machine",
+    "pattern": "ergrow",
     "variant": null,
     "gear": "none",
     "incline": false,
     "decline": false,
     "machine": true,
-    "primary": "Rumpa",
+    "primary": "Rygg, ben & kondition",
     "exercises": [
       {
-        "id": "glute-kickback-i-maskin",
-        "name": "Glute kickback i maskin"
+        "id": "roddmaskin",
+        "name": "Roddmaskin"
       },
       {
-        "id": "benspark-i-maskin",
-        "name": "Benspark i maskin"
-      }
-    ]
-  },
-  {
-    "key": "hang.base.none",
-    "slug": "hang--base--none",
-    "pattern": "hang",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Nedre mage",
-    "exercises": [
-      {
-        "id": "hängande-knälyft",
-        "name": "Hängande knälyft"
-      },
-      {
-        "id": "hängande-knälyft-med-rotation",
-        "name": "Hängande knälyft med rotation"
-      }
-    ]
-  },
-  {
-    "key": "hinge.swing.kettlebell",
-    "slug": "hinge--swing--kettlebell",
-    "pattern": "hinge",
-    "variant": "swing",
-    "gear": "kettlebell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Baksida lår, rumpa & ländrygg",
-    "exercises": [
-      {
-        "id": "kettlebellsving",
-        "name": "Kettlebellsving"
-      },
-      {
-        "id": "kettlebell-sving-med-en-arm",
-        "name": "Kettlebell-sving med en arm"
-      }
-    ]
-  },
-  {
-    "key": "hipthrust.base.barbell",
-    "slug": "hipthrust--base--barbell",
-    "pattern": "hipthrust",
-    "variant": null,
-    "gear": "barbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Rumpa",
-    "exercises": [
-      {
-        "id": "höftlyft-med-skivstång",
-        "name": "Höftlyft med skivstång"
-      },
-      {
-        "id": "höftlyft-i-smithmaskin",
-        "name": "Höftlyft i smithmaskin"
-      }
-    ]
-  },
-  {
-    "key": "hollow.base.none",
-    "slug": "hollow--base--none",
-    "pattern": "hollow",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Raka magmuskeln",
-    "exercises": [
-      {
-        "id": "hollow-hold",
-        "name": "Hollow hold"
-      },
-      {
-        "id": "hollow-rock",
-        "name": "Hollow rock"
-      }
-    ]
-  },
-  {
-    "key": "jack.base.none",
-    "slug": "jack--base--none",
-    "pattern": "jack",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Kondition",
-    "exercises": [
-      {
-        "id": "jumping-jacks",
-        "name": "Jumping jacks"
-      },
-      {
-        "id": "seal-jacks",
-        "name": "Seal jacks"
+        "id": "roddintervaller",
+        "name": "Roddintervaller"
       }
     ]
   },
@@ -930,94 +155,31 @@
     ]
   },
   {
-    "key": "legext.base.none",
-    "slug": "legext--base--none",
-    "pattern": "legext",
+    "key": "legcurl.base.none",
+    "slug": "legcurl--base--none",
+    "pattern": "legcurl",
     "variant": null,
     "gear": "none",
     "incline": false,
     "decline": false,
     "machine": false,
-    "primary": "Framsida lår",
+    "primary": "Baksida lår",
     "exercises": [
       {
-        "id": "bensträck",
-        "name": "Bensträck"
+        "id": "bencurl",
+        "name": "Bencurl"
       },
       {
-        "id": "enbens-bensträck",
-        "name": "Enbens bensträck"
+        "id": "bencurl-liggande",
+        "name": "Bencurl liggande"
       }
     ]
   },
   {
-    "key": "legraise.flutter.none",
-    "slug": "legraise--flutter--none",
-    "pattern": "legraise",
-    "variant": "flutter",
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Nedre mage & höftböjare",
-    "exercises": [
-      {
-        "id": "fladdersparkar",
-        "name": "Fladdersparkar"
-      },
-      {
-        "id": "saxsparkar",
-        "name": "Saxsparkar"
-      }
-    ]
-  },
-  {
-    "key": "lunge.splitsquat.none",
-    "slug": "lunge--splitsquat--none",
-    "pattern": "lunge",
-    "variant": "splitsquat",
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Framsida lår & rumpa",
-    "exercises": [
-      {
-        "id": "statisk-utfallshållning",
-        "name": "Statisk utfallshållning"
-      },
-      {
-        "id": "utfallssteg-på-stället",
-        "name": "Utfallssteg på stället"
-      }
-    ]
-  },
-  {
-    "key": "machinepress.base.none",
-    "slug": "machinepress--base--none",
-    "pattern": "machinepress",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Bröst & triceps",
-    "exercises": [
-      {
-        "id": "bröstpress-i-maskin",
-        "name": "Bröstpress i maskin"
-      },
-      {
-        "id": "lutande-bröstpress-i-maskin",
-        "name": "Lutande bröstpress i maskin"
-      }
-    ]
-  },
-  {
-    "key": "ohp.devil.dumbbell",
-    "slug": "ohp--devil--dumbbell",
+    "key": "ohp.base.dumbbell",
+    "slug": "ohp--base--dumbbell",
     "pattern": "ohp",
-    "variant": "devil",
+    "variant": null,
     "gear": "dumbbell",
     "incline": false,
     "decline": false,
@@ -1025,12 +187,12 @@
     "primary": "Axlar",
     "exercises": [
       {
-        "id": "man-makers",
-        "name": "Man makers"
+        "id": "axelpress-med-hantlar",
+        "name": "Axelpress med hantlar"
       },
       {
-        "id": "devil-press",
-        "name": "Devil press"
+        "id": "stående-axelpress-med-hantlar",
+        "name": "Stående axelpress med hantlar"
       }
     ]
   },
@@ -1056,69 +218,6 @@
     ]
   },
   {
-    "key": "ohp.thruster.dumbbell",
-    "slug": "ohp--thruster--dumbbell",
-    "pattern": "ohp",
-    "variant": "thruster",
-    "gear": "dumbbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Axlar",
-    "exercises": [
-      {
-        "id": "thrusters",
-        "name": "Thrusters"
-      },
-      {
-        "id": "hantelthrusters-med-en-arm",
-        "name": "Hantelthrusters med en arm"
-      }
-    ]
-  },
-  {
-    "key": "plank.base.none",
-    "slug": "plank--base--none",
-    "pattern": "plank",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Hela bålen",
-    "exercises": [
-      {
-        "id": "planka",
-        "name": "Planka"
-      },
-      {
-        "id": "planka-på-raka-armar",
-        "name": "Planka på raka armar"
-      }
-    ]
-  },
-  {
-    "key": "plank.sideplank.none",
-    "slug": "plank--sideplank--none",
-    "pattern": "plank",
-    "variant": "sideplank",
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Hela bålen",
-    "exercises": [
-      {
-        "id": "sidoplanka",
-        "name": "Sidoplanka"
-      },
-      {
-        "id": "sidoplanka-med-höftlyft",
-        "name": "Sidoplanka med höftlyft"
-      }
-    ]
-  },
-  {
     "key": "rollout.base.wheel",
     "slug": "rollout--base--wheel",
     "pattern": "rollout",
@@ -1136,27 +235,6 @@
       {
         "id": "maghjul-från-knä",
         "name": "Maghjul från knä"
-      }
-    ]
-  },
-  {
-    "key": "row.base.barbell",
-    "slug": "row--base--barbell",
-    "pattern": "row",
-    "variant": null,
-    "gear": "barbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Övre rygg & latissimus",
-    "exercises": [
-      {
-        "id": "skivstångsrodd",
-        "name": "Skivstångsrodd"
-      },
-      {
-        "id": "skivstångsrodd-med-underhandsgrepp",
-        "name": "Skivstångsrodd med underhandsgrepp"
       }
     ]
   },
@@ -1182,111 +260,6 @@
     ]
   },
   {
-    "key": "seatedcalf.base.none",
-    "slug": "seatedcalf--base--none",
-    "pattern": "seatedcalf",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Djupa vadmuskeln (soleus)",
-    "exercises": [
-      {
-        "id": "tåhävning-i-maskin",
-        "name": "Tåhävning i maskin"
-      },
-      {
-        "id": "sittande-tåhävningar",
-        "name": "Sittande tåhävningar"
-      }
-    ]
-  },
-  {
-    "key": "seatedrow.base.cable",
-    "slug": "seatedrow--base--cable",
-    "pattern": "seatedrow",
-    "variant": null,
-    "gear": "cable",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Mellersta rygg & latissimus",
-    "exercises": [
-      {
-        "id": "sittande-kabelrodd",
-        "name": "Sittande kabelrodd"
-      },
-      {
-        "id": "enarms-kabelrodd",
-        "name": "Enarms kabelrodd"
-      }
-    ]
-  },
-  {
-    "key": "shrug.carry.dumbbell",
-    "slug": "shrug--carry--dumbbell",
-    "pattern": "shrug",
-    "variant": "carry",
-    "gear": "dumbbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Kappmuskel (trapezius)",
-    "exercises": [
-      {
-        "id": "farmers-walk",
-        "name": "Farmers walk"
-      },
-      {
-        "id": "suitcase-carry",
-        "name": "Suitcase carry"
-      }
-    ]
-  },
-  {
-    "key": "sidelunge.base.none",
-    "slug": "sidelunge--base--none",
-    "pattern": "sidelunge",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Lår (insida) & rumpa",
-    "exercises": [
-      {
-        "id": "sidoutfall",
-        "name": "Sidoutfall"
-      },
-      {
-        "id": "kosackknäböj",
-        "name": "Kosackknäböj"
-      }
-    ]
-  },
-  {
-    "key": "skullcrusher.base.barbell",
-    "slug": "skullcrusher--base--barbell",
-    "pattern": "skullcrusher",
-    "variant": null,
-    "gear": "barbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Triceps (långa huvudet)",
-    "exercises": [
-      {
-        "id": "fransk-press-med-skivstång",
-        "name": "Fransk press med skivstång"
-      },
-      {
-        "id": "jm-press",
-        "name": "JM-press"
-      }
-    ]
-  },
-  {
     "key": "squat.base.barbell",
     "slug": "squat--base--barbell",
     "pattern": "squat",
@@ -1308,44 +281,23 @@
     ]
   },
   {
-    "key": "squat.base.none",
-    "slug": "squat--base--none",
-    "pattern": "squat",
-    "variant": null,
-    "gear": "none",
+    "key": "vpull.pulldown.cable",
+    "slug": "vpull--pulldown--cable",
+    "pattern": "vpull",
+    "variant": "pulldown",
+    "gear": "cable",
     "incline": false,
     "decline": false,
     "machine": false,
-    "primary": "Framsida lår & rumpa",
+    "primary": "Latissimus & biceps",
     "exercises": [
       {
-        "id": "knäböj",
-        "name": "Knäböj"
+        "id": "latsdrag",
+        "name": "Latsdrag"
       },
       {
-        "id": "bältesknäböj",
-        "name": "Bältesknäböj"
-      }
-    ]
-  },
-  {
-    "key": "squat.goblet.kettlebell",
-    "slug": "squat--goblet--kettlebell",
-    "pattern": "squat",
-    "variant": "goblet",
-    "gear": "kettlebell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Framsida lår & rumpa",
-    "exercises": [
-      {
-        "id": "goblet-squat",
-        "name": "Goblet squat"
-      },
-      {
-        "id": "hälhöjd-goblet-squat",
-        "name": "Hälhöjd goblet squat"
+        "id": "latsdrag-med-brett-grepp",
+        "name": "Latsdrag med brett grepp"
       }
     ]
   },
@@ -1384,6 +336,57 @@
     ]
   },
   {
+    "key": "ballcurl.base.none",
+    "slug": "ballcurl--base--none",
+    "pattern": "ballcurl",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår & rumpa",
+    "exercises": [
+      {
+        "id": "bencurl-med-boll",
+        "name": "Bencurl med boll"
+      }
+    ]
+  },
+  {
+    "key": "ballcurl.slide.none",
+    "slug": "ballcurl--slide--none",
+    "pattern": "ballcurl",
+    "variant": "slide",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår & rumpa",
+    "exercises": [
+      {
+        "id": "glidande-bencurl",
+        "name": "Glidande bencurl"
+      }
+    ]
+  },
+  {
+    "key": "bench.base.barbell",
+    "slug": "bench--base--barbell",
+    "pattern": "bench",
+    "variant": null,
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "bänkpress",
+        "name": "Bänkpress"
+      }
+    ]
+  },
+  {
     "key": "bench.base.barbell-decline",
     "slug": "bench--base--barbell-decline",
     "pattern": "bench",
@@ -1397,6 +400,40 @@
       {
         "id": "nedåtlutande-bänkpress",
         "name": "Nedåtlutande bänkpress"
+      }
+    ]
+  },
+  {
+    "key": "bench.base.barbell-incline",
+    "slug": "bench--base--barbell-incline",
+    "pattern": "bench",
+    "variant": null,
+    "gear": "barbell",
+    "incline": true,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "lutande-bänkpress",
+        "name": "Lutande bänkpress"
+      }
+    ]
+  },
+  {
+    "key": "bench.base.dumbbell",
+    "slug": "bench--base--dumbbell",
+    "pattern": "bench",
+    "variant": null,
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "bänkpress-med-hantlar",
+        "name": "Bänkpress med hantlar"
       }
     ]
   },
@@ -1435,6 +472,142 @@
     ]
   },
   {
+    "key": "bench.closegrip.barbell",
+    "slug": "bench--closegrip--barbell",
+    "pattern": "bench",
+    "variant": "closegrip",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "bänkpress-med-smalt-grepp",
+        "name": "Bänkpress med smalt grepp"
+      }
+    ]
+  },
+  {
+    "key": "bench.neutral.dumbbell",
+    "slug": "bench--neutral--dumbbell",
+    "pattern": "bench",
+    "variant": "neutral",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "hantelpress-med-neutralt-grepp",
+        "name": "Hantelpress med neutralt grepp"
+      }
+    ]
+  },
+  {
+    "key": "bench.onearm.dumbbell",
+    "slug": "bench--onearm--dumbbell",
+    "pattern": "bench",
+    "variant": "onearm",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "enarms-hantelpress",
+        "name": "Enarms hantelpress"
+      }
+    ]
+  },
+  {
+    "key": "bench.smith.barbell",
+    "slug": "bench--smith--barbell",
+    "pattern": "bench",
+    "variant": "smith",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "smithmaskin-bänkpress",
+        "name": "Smithmaskin bänkpress"
+      }
+    ]
+  },
+  {
+    "key": "bench.smith.barbell-incline",
+    "slug": "bench--smith--barbell-incline",
+    "pattern": "bench",
+    "variant": "smith",
+    "gear": "barbell",
+    "incline": true,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "smithmaskin-lutande-press",
+        "name": "Smithmaskin lutande press"
+      }
+    ]
+  },
+  {
+    "key": "benchdip.base.none",
+    "slug": "benchdip--base--none",
+    "pattern": "benchdip",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Triceps",
+    "exercises": [
+      {
+        "id": "tricepsdips-på-bänk",
+        "name": "Tricepsdips på bänk"
+      }
+    ]
+  },
+  {
+    "key": "benchdip.straight.none",
+    "slug": "benchdip--straight--none",
+    "pattern": "benchdip",
+    "variant": "straight",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Triceps",
+    "exercises": [
+      {
+        "id": "tricepsdips-med-raka-ben",
+        "name": "Tricepsdips med raka ben"
+      }
+    ]
+  },
+  {
+    "key": "bike.assault.none",
+    "slug": "bike--assault--none",
+    "pattern": "bike",
+    "variant": "assault",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & kondition",
+    "exercises": [
+      {
+        "id": "assault-bike",
+        "name": "Assault bike"
+      }
+    ]
+  },
+  {
     "key": "bridge.base.band",
     "slug": "bridge--base--band",
     "pattern": "bridge",
@@ -1452,6 +625,57 @@
     ]
   },
   {
+    "key": "bridge.frog.none",
+    "slug": "bridge--frog--none",
+    "pattern": "bridge",
+    "variant": "frog",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "frog-pumps",
+        "name": "Frog pumps"
+      }
+    ]
+  },
+  {
+    "key": "bridge.oneleg.none",
+    "slug": "bridge--oneleg--none",
+    "pattern": "bridge",
+    "variant": "oneleg",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "ettbens-glute-bridge",
+        "name": "Ettbens glute bridge"
+      }
+    ]
+  },
+  {
+    "key": "burpee.base.none",
+    "slug": "burpee--base--none",
+    "pattern": "burpee",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Helkropp & kondition",
+    "exercises": [
+      {
+        "id": "burpees",
+        "name": "Burpees"
+      }
+    ]
+  },
+  {
     "key": "burpee.burpeebox.none",
     "slug": "burpee--burpeebox--none",
     "pattern": "burpee",
@@ -1465,6 +689,23 @@
       {
         "id": "burpee-box-jump",
         "name": "Burpee box jump"
+      }
+    ]
+  },
+  {
+    "key": "burpee.pushup.none",
+    "slug": "burpee--pushup--none",
+    "pattern": "burpee",
+    "variant": "pushup",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Helkropp & kondition",
+    "exercises": [
+      {
+        "id": "burpees-med-armhävning",
+        "name": "Burpees med armhävning"
       }
     ]
   },
@@ -1520,6 +761,23 @@
     ]
   },
   {
+    "key": "calf.base.none",
+    "slug": "calf--base--none",
+    "pattern": "calf",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Vader",
+    "exercises": [
+      {
+        "id": "tåhävningar",
+        "name": "Tåhävningar"
+      }
+    ]
+  },
+  {
     "key": "calf.base.none-machine",
     "slug": "calf--base--none-machine",
     "pattern": "calf",
@@ -1554,6 +812,40 @@
     ]
   },
   {
+    "key": "calf.oneleg.none",
+    "slug": "calf--oneleg--none",
+    "pattern": "calf",
+    "variant": "oneleg",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Vader",
+    "exercises": [
+      {
+        "id": "ettbens-tåhävningar",
+        "name": "Ettbens tåhävningar"
+      }
+    ]
+  },
+  {
+    "key": "cardio.base.none",
+    "slug": "cardio--base--none",
+    "pattern": "cardio",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "intervalljoggning",
+        "name": "Intervalljoggning"
+      }
+    ]
+  },
+  {
     "key": "cardio.elliptical.none",
     "slug": "cardio--elliptical--none",
     "pattern": "cardio",
@@ -1567,6 +859,57 @@
       {
         "id": "crosstrainer",
         "name": "Crosstrainer"
+      }
+    ]
+  },
+  {
+    "key": "cardio.highknees.none",
+    "slug": "cardio--highknees--none",
+    "pattern": "cardio",
+    "variant": "highknees",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "höga-knän",
+        "name": "Höga knän"
+      }
+    ]
+  },
+  {
+    "key": "cardio.hill.none",
+    "slug": "cardio--hill--none",
+    "pattern": "cardio",
+    "variant": "hill",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "backintervaller",
+        "name": "Backintervaller"
+      }
+    ]
+  },
+  {
+    "key": "cardio.inclinewalk.none",
+    "slug": "cardio--inclinewalk--none",
+    "pattern": "cardio",
+    "variant": "inclinewalk",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "powerwalk-med-lutning",
+        "name": "Powerwalk med lutning"
       }
     ]
   },
@@ -1605,6 +948,23 @@
     ]
   },
   {
+    "key": "cardio.shuttle.none",
+    "slug": "cardio--shuttle--none",
+    "pattern": "cardio",
+    "variant": "shuttle",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "shuttle-run",
+        "name": "Shuttle run"
+      }
+    ]
+  },
+  {
     "key": "cardio.skater.none",
     "slug": "cardio--skater--none",
     "pattern": "cardio",
@@ -1639,6 +999,57 @@
     ]
   },
   {
+    "key": "cardio.sprint.none",
+    "slug": "cardio--sprint--none",
+    "pattern": "cardio",
+    "variant": "sprint",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "sprintintervaller",
+        "name": "Sprintintervaller"
+      }
+    ]
+  },
+  {
+    "key": "cardio.stairmaster.none",
+    "slug": "cardio--stairmaster--none",
+    "pattern": "cardio",
+    "variant": "stairmaster",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "stairmaster",
+        "name": "Stairmaster"
+      }
+    ]
+  },
+  {
+    "key": "cardio.stairs.none",
+    "slug": "cardio--stairs--none",
+    "pattern": "cardio",
+    "variant": "stairs",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "trappsteg",
+        "name": "Trappsteg"
+      }
+    ]
+  },
+  {
     "key": "cardio.swim.none",
     "slug": "cardio--swim--none",
     "pattern": "cardio",
@@ -1652,6 +1063,23 @@
       {
         "id": "simning",
         "name": "Simning"
+      }
+    ]
+  },
+  {
+    "key": "cardio.treadmill.none",
+    "slug": "cardio--treadmill--none",
+    "pattern": "cardio",
+    "variant": "treadmill",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "löpband-intervaller",
+        "name": "Löpband intervaller"
       }
     ]
   },
@@ -1758,6 +1186,40 @@
     ]
   },
   {
+    "key": "core.base.none",
+    "slug": "core--base--none",
+    "pattern": "core",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Raka magmuskeln",
+    "exercises": [
+      {
+        "id": "crunches",
+        "name": "Crunches"
+      }
+    ]
+  },
+  {
+    "key": "core.bicycle.none",
+    "slug": "core--bicycle--none",
+    "pattern": "core",
+    "variant": "bicycle",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Raka magmuskeln",
+    "exercises": [
+      {
+        "id": "cykelcrunches",
+        "name": "Cykelcrunches"
+      }
+    ]
+  },
+  {
     "key": "core.situp.none",
     "slug": "core--situp--none",
     "pattern": "core",
@@ -1860,6 +1322,23 @@
     ]
   },
   {
+    "key": "curl.alternating.dumbbell",
+    "slug": "curl--alternating--dumbbell",
+    "pattern": "curl",
+    "variant": "alternating",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "alternerande-bicepscurls",
+        "name": "Alternerande bicepscurls"
+      }
+    ]
+  },
+  {
     "key": "curl.base.band",
     "slug": "curl--base--band",
     "pattern": "curl",
@@ -1873,6 +1352,40 @@
       {
         "id": "bicepscurls-med-band",
         "name": "Bicepscurls med band"
+      }
+    ]
+  },
+  {
+    "key": "curl.base.barbell",
+    "slug": "curl--base--barbell",
+    "pattern": "curl",
+    "variant": null,
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "skivstångscurl",
+        "name": "Skivstångscurl"
+      }
+    ]
+  },
+  {
+    "key": "curl.base.dumbbell",
+    "slug": "curl--base--dumbbell",
+    "pattern": "curl",
+    "variant": null,
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "bicepscurls",
+        "name": "Bicepscurls"
       }
     ]
   },
@@ -1928,6 +1441,23 @@
     ]
   },
   {
+    "key": "curl.ez.barbell",
+    "slug": "curl--ez--barbell",
+    "pattern": "curl",
+    "variant": "ez",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "curls-med-ez-stång",
+        "name": "Curls med EZ-stång"
+      }
+    ]
+  },
+  {
     "key": "curl.grip.none",
     "slug": "curl--grip--none",
     "pattern": "curl",
@@ -1979,6 +1509,40 @@
     ]
   },
   {
+    "key": "curl.preacher.barbell",
+    "slug": "curl--preacher--barbell",
+    "pattern": "curl",
+    "variant": "preacher",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "preacher-curls",
+        "name": "Preacher curls"
+      }
+    ]
+  },
+  {
+    "key": "curl.preacher.dumbbell",
+    "slug": "curl--preacher--dumbbell",
+    "pattern": "curl",
+    "variant": "preacher",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "preacher-curl-med-hantel",
+        "name": "Preacher curl med hantel"
+      }
+    ]
+  },
+  {
     "key": "curl.preacher.none-machine",
     "slug": "curl--preacher--none-machine",
     "pattern": "curl",
@@ -1992,6 +1556,74 @@
       {
         "id": "bicepscurl-i-maskin",
         "name": "Bicepscurl i maskin"
+      }
+    ]
+  },
+  {
+    "key": "curl.reverse.dumbbell",
+    "slug": "curl--reverse--dumbbell",
+    "pattern": "curl",
+    "variant": "reverse",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "omvänd-curl",
+        "name": "Omvänd curl"
+      }
+    ]
+  },
+  {
+    "key": "curl.wrist.dumbbell",
+    "slug": "curl--wrist--dumbbell",
+    "pattern": "curl",
+    "variant": "wrist",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "wrist-curls",
+        "name": "Wrist curls"
+      }
+    ]
+  },
+  {
+    "key": "curl.wristreverse.dumbbell",
+    "slug": "curl--wristreverse--dumbbell",
+    "pattern": "curl",
+    "variant": "wristreverse",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "omvända-wrist-curls",
+        "name": "Omvända wrist curls"
+      }
+    ]
+  },
+  {
+    "key": "curl.zottman.dumbbell",
+    "slug": "curl--zottman--dumbbell",
+    "pattern": "curl",
+    "variant": "zottman",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Biceps",
+    "exercises": [
+      {
+        "id": "zottmancurl",
+        "name": "Zottmancurl"
       }
     ]
   },
@@ -2043,40 +1675,6 @@
       {
         "id": "dips-i-maskin",
         "name": "Dips i maskin"
-      }
-    ]
-  },
-  {
-    "key": "ergrow.base.none",
-    "slug": "ergrow--base--none",
-    "pattern": "ergrow",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Rygg, ben & kondition",
-    "exercises": [
-      {
-        "id": "roddintervaller",
-        "name": "Roddintervaller"
-      }
-    ]
-  },
-  {
-    "key": "ergrow.base.none-machine",
-    "slug": "ergrow--base--none-machine",
-    "pattern": "ergrow",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": true,
-    "primary": "Rygg, ben & kondition",
-    "exercises": [
-      {
-        "id": "roddmaskin",
-        "name": "Roddmaskin"
       }
     ]
   },
@@ -2319,6 +1917,40 @@
     ]
   },
   {
+    "key": "glute.base.none-machine",
+    "slug": "glute--base--none-machine",
+    "pattern": "glute",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": true,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "benspark-i-maskin",
+        "name": "Benspark i maskin"
+      }
+    ]
+  },
+  {
+    "key": "glute.kickback.cable",
+    "slug": "glute--kickback--cable",
+    "pattern": "glute",
+    "variant": "kickback",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": true,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "glute-kickback-i-maskin",
+        "name": "Glute kickback i maskin"
+      }
+    ]
+  },
+  {
     "key": "glute.multihip.none-machine",
     "slug": "glute--multihip--none-machine",
     "pattern": "glute",
@@ -2349,6 +1981,23 @@
       {
         "id": "handstående-mot-vägg",
         "name": "Handstående mot vägg"
+      }
+    ]
+  },
+  {
+    "key": "hang.base.none",
+    "slug": "hang--base--none",
+    "pattern": "hang",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Nedre mage",
+    "exercises": [
+      {
+        "id": "hängande-knälyft",
+        "name": "Hängande knälyft"
       }
     ]
   },
@@ -2421,6 +2070,40 @@
     ]
   },
   {
+    "key": "hang.kneetwist.none",
+    "slug": "hang--kneetwist--none",
+    "pattern": "hang",
+    "variant": "kneetwist",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Nedre mage",
+    "exercises": [
+      {
+        "id": "hängande-knälyft-med-rotation",
+        "name": "Hängande knälyft med rotation"
+      }
+    ]
+  },
+  {
+    "key": "hinge.base.barbell",
+    "slug": "hinge--base--barbell",
+    "pattern": "hinge",
+    "variant": null,
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår, rumpa & ländrygg",
+    "exercises": [
+      {
+        "id": "marklyft",
+        "name": "Marklyft"
+      }
+    ]
+  },
+  {
     "key": "hinge.base.dumbbell",
     "slug": "hinge--base--dumbbell",
     "pattern": "hinge",
@@ -2485,6 +2168,23 @@
       {
         "id": "kettlebell-clean",
         "name": "Kettlebell clean"
+      }
+    ]
+  },
+  {
+    "key": "hinge.rackpull.barbell",
+    "slug": "hinge--rackpull--barbell",
+    "pattern": "hinge",
+    "variant": "rackpull",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår, rumpa & ländrygg",
+    "exercises": [
+      {
+        "id": "rackmarklyft",
+        "name": "Rackmarklyft"
       }
     ]
   },
@@ -2557,6 +2257,23 @@
     ]
   },
   {
+    "key": "hinge.stiffleg.barbell",
+    "slug": "hinge--stiffleg--barbell",
+    "pattern": "hinge",
+    "variant": "stiffleg",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår, rumpa & ländrygg",
+    "exercises": [
+      {
+        "id": "raka-bens-marklyft",
+        "name": "Raka bens marklyft"
+      }
+    ]
+  },
+  {
     "key": "hinge.sumo.barbell",
     "slug": "hinge--sumo--barbell",
     "pattern": "hinge",
@@ -2608,6 +2325,57 @@
     ]
   },
   {
+    "key": "hinge.swing.kettlebell",
+    "slug": "hinge--swing--kettlebell",
+    "pattern": "hinge",
+    "variant": "swing",
+    "gear": "kettlebell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår, rumpa & ländrygg",
+    "exercises": [
+      {
+        "id": "kettlebellsving",
+        "name": "Kettlebellsving"
+      }
+    ]
+  },
+  {
+    "key": "hinge.swingone.kettlebell",
+    "slug": "hinge--swingone--kettlebell",
+    "pattern": "hinge",
+    "variant": "swingone",
+    "gear": "kettlebell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår, rumpa & ländrygg",
+    "exercises": [
+      {
+        "id": "kettlebell-sving-med-en-arm",
+        "name": "Kettlebell-sving med en arm"
+      }
+    ]
+  },
+  {
+    "key": "hinge.trapbar.barbell",
+    "slug": "hinge--trapbar--barbell",
+    "pattern": "hinge",
+    "variant": "trapbar",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår, rumpa & ländrygg",
+    "exercises": [
+      {
+        "id": "trap-bar-marklyft",
+        "name": "Trap bar marklyft"
+      }
+    ]
+  },
+  {
     "key": "hinge.windmill.kettlebell",
     "slug": "hinge--windmill--kettlebell",
     "pattern": "hinge",
@@ -2642,6 +2410,23 @@
     ]
   },
   {
+    "key": "hipthrust.base.barbell",
+    "slug": "hipthrust--base--barbell",
+    "pattern": "hipthrust",
+    "variant": null,
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "höftlyft-med-skivstång",
+        "name": "Höftlyft med skivstång"
+      }
+    ]
+  },
+  {
     "key": "hipthrust.base.dumbbell",
     "slug": "hipthrust--base--dumbbell",
     "pattern": "hipthrust",
@@ -2655,6 +2440,108 @@
       {
         "id": "höftlyft-med-hantel",
         "name": "Höftlyft med hantel"
+      }
+    ]
+  },
+  {
+    "key": "hipthrust.base.none",
+    "slug": "hipthrust--base--none",
+    "pattern": "hipthrust",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "hip-raises-på-bänk",
+        "name": "Hip raises på bänk"
+      }
+    ]
+  },
+  {
+    "key": "hipthrust.base.none-machine",
+    "slug": "hipthrust--base--none-machine",
+    "pattern": "hipthrust",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "höftlyft-i-maskin",
+        "name": "Höftlyft i maskin"
+      }
+    ]
+  },
+  {
+    "key": "hipthrust.oneleg.none",
+    "slug": "hipthrust--oneleg--none",
+    "pattern": "hipthrust",
+    "variant": "oneleg",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "ettbens-höftlyft",
+        "name": "Ettbens höftlyft"
+      }
+    ]
+  },
+  {
+    "key": "hipthrust.smith.barbell",
+    "slug": "hipthrust--smith--barbell",
+    "pattern": "hipthrust",
+    "variant": "smith",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "höftlyft-i-smithmaskin",
+        "name": "Höftlyft i smithmaskin"
+      }
+    ]
+  },
+  {
+    "key": "hollow.base.none",
+    "slug": "hollow--base--none",
+    "pattern": "hollow",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Raka magmuskeln",
+    "exercises": [
+      {
+        "id": "hollow-hold",
+        "name": "Hollow hold"
+      }
+    ]
+  },
+  {
+    "key": "hollow.rock.none",
+    "slug": "hollow--rock--none",
+    "pattern": "hollow",
+    "variant": "rock",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Raka magmuskeln",
+    "exercises": [
+      {
+        "id": "hollow-rock",
+        "name": "Hollow rock"
       }
     ]
   },
@@ -2723,6 +2610,40 @@
       {
         "id": "ringrodd-med-fötterna-upp",
         "name": "Ringrodd med fötterna upp"
+      }
+    ]
+  },
+  {
+    "key": "jack.base.none",
+    "slug": "jack--base--none",
+    "pattern": "jack",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Kondition",
+    "exercises": [
+      {
+        "id": "jumping-jacks",
+        "name": "Jumping jacks"
+      }
+    ]
+  },
+  {
+    "key": "jack.seal.none",
+    "slug": "jack--seal--none",
+    "pattern": "jack",
+    "variant": "seal",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Kondition",
+    "exercises": [
+      {
+        "id": "seal-jacks",
+        "name": "Seal jacks"
       }
     ]
   },
@@ -3016,6 +2937,108 @@
     ]
   },
   {
+    "key": "legcurl.oneleg.none",
+    "slug": "legcurl--oneleg--none",
+    "pattern": "legcurl",
+    "variant": "oneleg",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Baksida lår",
+    "exercises": [
+      {
+        "id": "enbens-bencurl",
+        "name": "Enbens bencurl"
+      }
+    ]
+  },
+  {
+    "key": "legext.base.none",
+    "slug": "legext--base--none",
+    "pattern": "legext",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår",
+    "exercises": [
+      {
+        "id": "bensträck",
+        "name": "Bensträck"
+      }
+    ]
+  },
+  {
+    "key": "legext.oneleg.none",
+    "slug": "legext--oneleg--none",
+    "pattern": "legext",
+    "variant": "oneleg",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår",
+    "exercises": [
+      {
+        "id": "enbens-bensträck",
+        "name": "Enbens bensträck"
+      }
+    ]
+  },
+  {
+    "key": "legpress.base.none",
+    "slug": "legpress--base--none",
+    "pattern": "legpress",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "benpress",
+        "name": "Benpress"
+      }
+    ]
+  },
+  {
+    "key": "legpress.narrow.none",
+    "slug": "legpress--narrow--none",
+    "pattern": "legpress",
+    "variant": "narrow",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "benpress-med-smal-fotställning",
+        "name": "Benpress med smal fotställning"
+      }
+    ]
+  },
+  {
+    "key": "legpress.oneleg.none",
+    "slug": "legpress--oneleg--none",
+    "pattern": "legpress",
+    "variant": "oneleg",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "enbens-benpress",
+        "name": "Enbens benpress"
+      }
+    ]
+  },
+  {
     "key": "legpress.pendulum.none",
     "slug": "legpress--pendulum--none",
     "pattern": "legpress",
@@ -3067,6 +3090,23 @@
     ]
   },
   {
+    "key": "legraise.flutter.none",
+    "slug": "legraise--flutter--none",
+    "pattern": "legraise",
+    "variant": "flutter",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Nedre mage & höftböjare",
+    "exercises": [
+      {
+        "id": "fladdersparkar",
+        "name": "Fladdersparkar"
+      }
+    ]
+  },
+  {
     "key": "legraise.revcrunch.none",
     "slug": "legraise--revcrunch--none",
     "pattern": "legraise",
@@ -3080,6 +3120,23 @@
       {
         "id": "omvända-crunches",
         "name": "Omvända crunches"
+      }
+    ]
+  },
+  {
+    "key": "legraise.scissors.none",
+    "slug": "legraise--scissors--none",
+    "pattern": "legraise",
+    "variant": "scissors",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Nedre mage & höftböjare",
+    "exercises": [
+      {
+        "id": "saxsparkar",
+        "name": "Saxsparkar"
       }
     ]
   },
@@ -3152,6 +3209,23 @@
     ]
   },
   {
+    "key": "lunge.base.none",
+    "slug": "lunge--base--none",
+    "pattern": "lunge",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "utfallssteg",
+        "name": "Utfallssteg"
+      }
+    ]
+  },
+  {
     "key": "lunge.bulgarian.barbell",
     "slug": "lunge--bulgarian--barbell",
     "pattern": "lunge",
@@ -3220,6 +3294,23 @@
     ]
   },
   {
+    "key": "lunge.jump.none",
+    "slug": "lunge--jump--none",
+    "pattern": "lunge",
+    "variant": "jump",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "utfallshopp",
+        "name": "Utfallshopp"
+      }
+    ]
+  },
+  {
     "key": "lunge.lateralstep.none",
     "slug": "lunge--lateralstep--none",
     "pattern": "lunge",
@@ -3250,6 +3341,40 @@
       {
         "id": "bakåtutfall",
         "name": "Bakåtutfall"
+      }
+    ]
+  },
+  {
+    "key": "lunge.splitjack.none",
+    "slug": "lunge--splitjack--none",
+    "pattern": "lunge",
+    "variant": "splitjack",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "utfallssteg-på-stället",
+        "name": "Utfallssteg på stället"
+      }
+    ]
+  },
+  {
+    "key": "lunge.splitsquat.none",
+    "slug": "lunge--splitsquat--none",
+    "pattern": "lunge",
+    "variant": "splitsquat",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "statisk-utfallshållning",
+        "name": "Statisk utfallshållning"
       }
     ]
   },
@@ -3288,6 +3413,23 @@
     ]
   },
   {
+    "key": "lunge.walking.none",
+    "slug": "lunge--walking--none",
+    "pattern": "lunge",
+    "variant": "walking",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "gående-utfall",
+        "name": "Gående utfall"
+      }
+    ]
+  },
+  {
     "key": "machinecrunch.base.none",
     "slug": "machinecrunch--base--none",
     "pattern": "machinecrunch",
@@ -3301,6 +3443,40 @@
       {
         "id": "magmaskin",
         "name": "Magmaskin"
+      }
+    ]
+  },
+  {
+    "key": "machinepress.base.none",
+    "slug": "machinepress--base--none",
+    "pattern": "machinepress",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "bröstpress-i-maskin",
+        "name": "Bröstpress i maskin"
+      }
+    ]
+  },
+  {
+    "key": "machinepress.incline.none",
+    "slug": "machinepress--incline--none",
+    "pattern": "machinepress",
+    "variant": "incline",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "lutande-bröstpress-i-maskin",
+        "name": "Lutande bröstpress i maskin"
       }
     ]
   },
@@ -3373,6 +3549,23 @@
     ]
   },
   {
+    "key": "ohp.base.barbell",
+    "slug": "ohp--base--barbell",
+    "pattern": "ohp",
+    "variant": null,
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Axlar",
+    "exercises": [
+      {
+        "id": "militärpress",
+        "name": "Militärpress"
+      }
+    ]
+  },
+  {
     "key": "ohp.base.kettlebell",
     "slug": "ohp--base--kettlebell",
     "pattern": "ohp",
@@ -3424,6 +3617,23 @@
     ]
   },
   {
+    "key": "ohp.devil.dumbbell",
+    "slug": "ohp--devil--dumbbell",
+    "pattern": "ohp",
+    "variant": "devil",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Axlar",
+    "exercises": [
+      {
+        "id": "devil-press",
+        "name": "Devil press"
+      }
+    ]
+  },
+  {
     "key": "ohp.kneelpress.dumbbell",
     "slug": "ohp--kneelpress--dumbbell",
     "pattern": "ohp",
@@ -3458,6 +3668,57 @@
     ]
   },
   {
+    "key": "ohp.manmaker.dumbbell",
+    "slug": "ohp--manmaker--dumbbell",
+    "pattern": "ohp",
+    "variant": "manmaker",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Axlar",
+    "exercises": [
+      {
+        "id": "man-makers",
+        "name": "Man makers"
+      }
+    ]
+  },
+  {
+    "key": "ohp.onearm.dumbbell",
+    "slug": "ohp--onearm--dumbbell",
+    "pattern": "ohp",
+    "variant": "onearm",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Axlar",
+    "exercises": [
+      {
+        "id": "enarms-axelpress",
+        "name": "Enarms axelpress"
+      }
+    ]
+  },
+  {
+    "key": "ohp.pushpress.barbell",
+    "slug": "ohp--pushpress--barbell",
+    "pattern": "ohp",
+    "variant": "pushpress",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Axlar",
+    "exercises": [
+      {
+        "id": "push-press",
+        "name": "Push press"
+      }
+    ]
+  },
+  {
     "key": "ohp.seatedpress.dumbbell",
     "slug": "ohp--seatedpress--dumbbell",
     "pattern": "ohp",
@@ -3488,6 +3749,57 @@
       {
         "id": "hantelsnatch",
         "name": "Hantelsnatch"
+      }
+    ]
+  },
+  {
+    "key": "ohp.thruster.dumbbell",
+    "slug": "ohp--thruster--dumbbell",
+    "pattern": "ohp",
+    "variant": "thruster",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Axlar",
+    "exercises": [
+      {
+        "id": "thrusters",
+        "name": "Thrusters"
+      }
+    ]
+  },
+  {
+    "key": "ohp.thrusterone.dumbbell",
+    "slug": "ohp--thrusterone--dumbbell",
+    "pattern": "ohp",
+    "variant": "thrusterone",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Axlar",
+    "exercises": [
+      {
+        "id": "hantelthrusters-med-en-arm",
+        "name": "Hantelthrusters med en arm"
+      }
+    ]
+  },
+  {
+    "key": "ohp.viking.none-machine",
+    "slug": "ohp--viking--none-machine",
+    "pattern": "ohp",
+    "variant": "viking",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Axlar",
+    "exercises": [
+      {
+        "id": "viking-press",
+        "name": "Viking press"
       }
     ]
   },
@@ -3662,6 +3974,23 @@
     ]
   },
   {
+    "key": "plank.base.none",
+    "slug": "plank--base--none",
+    "pattern": "plank",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Hela bålen",
+    "exercises": [
+      {
+        "id": "planka",
+        "name": "Planka"
+      }
+    ]
+  },
+  {
     "key": "plank.copenhagen.none",
     "slug": "plank--copenhagen--none",
     "pattern": "plank",
@@ -3747,6 +4076,57 @@
     ]
   },
   {
+    "key": "plank.sidedip.none",
+    "slug": "plank--sidedip--none",
+    "pattern": "plank",
+    "variant": "sidedip",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Hela bålen",
+    "exercises": [
+      {
+        "id": "sidoplanka-med-höftlyft",
+        "name": "Sidoplanka med höftlyft"
+      }
+    ]
+  },
+  {
+    "key": "plank.sideplank.none",
+    "slug": "plank--sideplank--none",
+    "pattern": "plank",
+    "variant": "sideplank",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Hela bålen",
+    "exercises": [
+      {
+        "id": "sidoplanka",
+        "name": "Sidoplanka"
+      }
+    ]
+  },
+  {
+    "key": "plank.straight.none",
+    "slug": "plank--straight--none",
+    "pattern": "plank",
+    "variant": "straight",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Hela bålen",
+    "exercises": [
+      {
+        "id": "planka-på-raka-armar",
+        "name": "Planka på raka armar"
+      }
+    ]
+  },
+  {
     "key": "pullover.base.dumbbell",
     "slug": "pullover--base--dumbbell",
     "pattern": "pullover",
@@ -3781,6 +4161,23 @@
     ]
   },
   {
+    "key": "pushup.archer.none",
+    "slug": "pushup--archer--none",
+    "pattern": "pushup",
+    "variant": "archer",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "archer-armhävningar",
+        "name": "Archer-armhävningar"
+      }
+    ]
+  },
+  {
     "key": "pushup.base.band",
     "slug": "pushup--base--band",
     "pattern": "pushup",
@@ -3794,6 +4191,23 @@
       {
         "id": "armhävningar-med-band",
         "name": "Armhävningar med band"
+      }
+    ]
+  },
+  {
+    "key": "pushup.base.none",
+    "slug": "pushup--base--none",
+    "pattern": "pushup",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "armhävningar",
+        "name": "Armhävningar"
       }
     ]
   },
@@ -3828,6 +4242,23 @@
       {
         "id": "nedåtlutande-armhävningar",
         "name": "Nedåtlutande armhävningar"
+      }
+    ]
+  },
+  {
+    "key": "pushup.diamond.none",
+    "slug": "pushup--diamond--none",
+    "pattern": "pushup",
+    "variant": "diamond",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "diamantarmhävningar",
+        "name": "Diamantarmhävningar"
       }
     ]
   },
@@ -3879,6 +4310,40 @@
       {
         "id": "armhävningar-på-knä",
         "name": "Armhävningar på knä"
+      }
+    ]
+  },
+  {
+    "key": "pushup.narrow.none",
+    "slug": "pushup--narrow--none",
+    "pattern": "pushup",
+    "variant": "narrow",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "armhävningar-med-smalt-grepp",
+        "name": "Armhävningar med smalt grepp"
+      }
+    ]
+  },
+  {
+    "key": "pushup.wide.none",
+    "slug": "pushup--wide--none",
+    "pattern": "pushup",
+    "variant": "wide",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Bröst & triceps",
+    "exercises": [
+      {
+        "id": "breda-armhävningar",
+        "name": "Breda armhävningar"
       }
     ]
   },
@@ -4087,6 +4552,23 @@
     ]
   },
   {
+    "key": "row.base.barbell",
+    "slug": "row--base--barbell",
+    "pattern": "row",
+    "variant": null,
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Övre rygg & latissimus",
+    "exercises": [
+      {
+        "id": "skivstångsrodd",
+        "name": "Skivstångsrodd"
+      }
+    ]
+  },
+  {
     "key": "row.base.dumbbell",
     "slug": "row--base--dumbbell",
     "pattern": "row",
@@ -4155,6 +4637,23 @@
     ]
   },
   {
+    "key": "row.underhand.barbell",
+    "slug": "row--underhand--barbell",
+    "pattern": "row",
+    "variant": "underhand",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Övre rygg & latissimus",
+    "exercises": [
+      {
+        "id": "skivstångsrodd-med-underhandsgrepp",
+        "name": "Skivstångsrodd med underhandsgrepp"
+      }
+    ]
+  },
+  {
     "key": "sealrow.base.dumbbell",
     "slug": "sealrow--base--dumbbell",
     "pattern": "sealrow",
@@ -4189,6 +4688,40 @@
     ]
   },
   {
+    "key": "seatedcalf.base.dumbbell",
+    "slug": "seatedcalf--base--dumbbell",
+    "pattern": "seatedcalf",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Djupa vadmuskeln (soleus)",
+    "exercises": [
+      {
+        "id": "sittande-tåhävningar",
+        "name": "Sittande tåhävningar"
+      }
+    ]
+  },
+  {
+    "key": "seatedcalf.base.none",
+    "slug": "seatedcalf--base--none",
+    "pattern": "seatedcalf",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Djupa vadmuskeln (soleus)",
+    "exercises": [
+      {
+        "id": "tåhävning-i-maskin",
+        "name": "Tåhävning i maskin"
+      }
+    ]
+  },
+  {
     "key": "seatedlegcurl.base.none",
     "slug": "seatedlegcurl--base--none",
     "pattern": "seatedlegcurl",
@@ -4202,6 +4735,40 @@
       {
         "id": "sittande-bencurl",
         "name": "Sittande bencurl"
+      }
+    ]
+  },
+  {
+    "key": "seatedrow.base.cable",
+    "slug": "seatedrow--base--cable",
+    "pattern": "seatedrow",
+    "variant": null,
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Mellersta rygg & latissimus",
+    "exercises": [
+      {
+        "id": "sittande-kabelrodd",
+        "name": "Sittande kabelrodd"
+      }
+    ]
+  },
+  {
+    "key": "seatedrow.onearm.cable",
+    "slug": "seatedrow--onearm--cable",
+    "pattern": "seatedrow",
+    "variant": "onearm",
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Mellersta rygg & latissimus",
+    "exercises": [
+      {
+        "id": "enarms-kabelrodd",
+        "name": "Enarms kabelrodd"
       }
     ]
   },
@@ -4253,6 +4820,40 @@
       {
         "id": "shrugs",
         "name": "Shrugs"
+      }
+    ]
+  },
+  {
+    "key": "shrug.carry.dumbbell",
+    "slug": "shrug--carry--dumbbell",
+    "pattern": "shrug",
+    "variant": "carry",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Kappmuskel (trapezius)",
+    "exercises": [
+      {
+        "id": "farmers-walk",
+        "name": "Farmers walk"
+      }
+    ]
+  },
+  {
+    "key": "shrug.suitcase.dumbbell",
+    "slug": "shrug--suitcase--dumbbell",
+    "pattern": "shrug",
+    "variant": "suitcase",
+    "gear": "dumbbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Kappmuskel (trapezius)",
+    "exercises": [
+      {
+        "id": "suitcase-carry",
+        "name": "Suitcase carry"
       }
     ]
   },
@@ -4325,6 +4926,57 @@
     ]
   },
   {
+    "key": "sidelunge.base.none",
+    "slug": "sidelunge--base--none",
+    "pattern": "sidelunge",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Lår (insida) & rumpa",
+    "exercises": [
+      {
+        "id": "sidoutfall",
+        "name": "Sidoutfall"
+      }
+    ]
+  },
+  {
+    "key": "sidelunge.cossack.none",
+    "slug": "sidelunge--cossack--none",
+    "pattern": "sidelunge",
+    "variant": "cossack",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Lår (insida) & rumpa",
+    "exercises": [
+      {
+        "id": "kosackknäböj",
+        "name": "Kosackknäböj"
+      }
+    ]
+  },
+  {
+    "key": "skullcrusher.base.barbell",
+    "slug": "skullcrusher--base--barbell",
+    "pattern": "skullcrusher",
+    "variant": null,
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Triceps (långa huvudet)",
+    "exercises": [
+      {
+        "id": "fransk-press-med-skivstång",
+        "name": "Fransk press med skivstång"
+      }
+    ]
+  },
+  {
     "key": "skullcrusher.base.dumbbell",
     "slug": "skullcrusher--base--dumbbell",
     "pattern": "skullcrusher",
@@ -4338,6 +4990,23 @@
       {
         "id": "fransk-press",
         "name": "Fransk press"
+      }
+    ]
+  },
+  {
+    "key": "skullcrusher.jmpress.barbell",
+    "slug": "skullcrusher--jmpress--barbell",
+    "pattern": "skullcrusher",
+    "variant": "jmpress",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Triceps (långa huvudet)",
+    "exercises": [
+      {
+        "id": "jm-press",
+        "name": "JM-press"
       }
     ]
   },
@@ -4444,6 +5113,40 @@
     ]
   },
   {
+    "key": "squat.base.none",
+    "slug": "squat--base--none",
+    "pattern": "squat",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "knäböj",
+        "name": "Knäböj"
+      }
+    ]
+  },
+  {
+    "key": "squat.belt.none",
+    "slug": "squat--belt--none",
+    "pattern": "squat",
+    "variant": "belt",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "bältesknäböj",
+        "name": "Bältesknäböj"
+      }
+    ]
+  },
+  {
     "key": "squat.boxsquat.barbell",
     "slug": "squat--boxsquat--barbell",
     "pattern": "squat",
@@ -4478,6 +5181,23 @@
     ]
   },
   {
+    "key": "squat.goblet.kettlebell",
+    "slug": "squat--goblet--kettlebell",
+    "pattern": "squat",
+    "variant": "goblet",
+    "gear": "kettlebell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "goblet-squat",
+        "name": "Goblet squat"
+      }
+    ]
+  },
+  {
     "key": "squat.hack.none-machine",
     "slug": "squat--hack--none-machine",
     "pattern": "squat",
@@ -4491,6 +5211,23 @@
       {
         "id": "hack-squat",
         "name": "Hack squat"
+      }
+    ]
+  },
+  {
+    "key": "squat.heelgoblet.kettlebell",
+    "slug": "squat--heelgoblet--kettlebell",
+    "pattern": "squat",
+    "variant": "heelgoblet",
+    "gear": "kettlebell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "hälhöjd-goblet-squat",
+        "name": "Hälhöjd goblet squat"
       }
     ]
   },
@@ -4631,6 +5368,57 @@
     ]
   },
   {
+    "key": "superman.armpull.none",
+    "slug": "superman--armpull--none",
+    "pattern": "superman",
+    "variant": "armpull",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ländrygg & rumpa",
+    "exercises": [
+      {
+        "id": "superman-med-armlyft",
+        "name": "Superman med armlyft"
+      }
+    ]
+  },
+  {
+    "key": "superman.backraise.none",
+    "slug": "superman--backraise--none",
+    "pattern": "superman",
+    "variant": "backraise",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ländrygg & rumpa",
+    "exercises": [
+      {
+        "id": "ryggresning-på-golvet",
+        "name": "Ryggresning på golvet"
+      }
+    ]
+  },
+  {
+    "key": "superman.base.none",
+    "slug": "superman--base--none",
+    "pattern": "superman",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ländrygg & rumpa",
+    "exercises": [
+      {
+        "id": "superman",
+        "name": "Superman"
+      }
+    ]
+  },
+  {
     "key": "svend.base.dumbbell",
     "slug": "svend--base--dumbbell",
     "pattern": "svend",
@@ -4648,6 +5436,23 @@
     ]
   },
   {
+    "key": "triceps.base.cable",
+    "slug": "triceps--base--cable",
+    "pattern": "triceps",
+    "variant": null,
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Triceps",
+    "exercises": [
+      {
+        "id": "triceps-pushdown",
+        "name": "Triceps pushdown"
+      }
+    ]
+  },
+  {
     "key": "triceps.base.none-machine",
     "slug": "triceps--base--none-machine",
     "pattern": "triceps",
@@ -4661,6 +5466,57 @@
       {
         "id": "tricepspress-i-maskin",
         "name": "Tricepspress i maskin"
+      }
+    ]
+  },
+  {
+    "key": "triceps.onearm.cable",
+    "slug": "triceps--onearm--cable",
+    "pattern": "triceps",
+    "variant": "onearm",
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Triceps",
+    "exercises": [
+      {
+        "id": "enarms-triceps-pushdown",
+        "name": "Enarms triceps pushdown"
+      }
+    ]
+  },
+  {
+    "key": "triceps.rope.cable",
+    "slug": "triceps--rope--cable",
+    "pattern": "triceps",
+    "variant": "rope",
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Triceps",
+    "exercises": [
+      {
+        "id": "triceps-pushdown-med-rep",
+        "name": "Triceps pushdown med rep"
+      }
+    ]
+  },
+  {
+    "key": "triceps.underhand.cable",
+    "slug": "triceps--underhand--cable",
+    "pattern": "triceps",
+    "variant": "underhand",
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Triceps",
+    "exercises": [
+      {
+        "id": "triceps-pushdown-med-underhandsgrepp",
+        "name": "Triceps pushdown med underhandsgrepp"
       }
     ]
   },
@@ -4733,6 +5589,23 @@
     ]
   },
   {
+    "key": "vpull.assisted.none",
+    "slug": "vpull--assisted--none",
+    "pattern": "vpull",
+    "variant": "assisted",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Latissimus & biceps",
+    "exercises": [
+      {
+        "id": "assisterade-chins",
+        "name": "Assisterade chins"
+      }
+    ]
+  },
+  {
     "key": "vpull.base.band",
     "slug": "vpull--base--band",
     "pattern": "vpull",
@@ -4750,6 +5623,40 @@
     ]
   },
   {
+    "key": "vpull.base.none",
+    "slug": "vpull--base--none",
+    "pattern": "vpull",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Latissimus & biceps",
+    "exercises": [
+      {
+        "id": "chins",
+        "name": "Chins"
+      }
+    ]
+  },
+  {
+    "key": "vpull.closepulldown.cable",
+    "slug": "vpull--closepulldown--cable",
+    "pattern": "vpull",
+    "variant": "closepulldown",
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Latissimus & biceps",
+    "exercises": [
+      {
+        "id": "latsdrag-med-smalt-grepp",
+        "name": "Latsdrag med smalt grepp"
+      }
+    ]
+  },
+  {
     "key": "vpull.negchins.none",
     "slug": "vpull--negchins--none",
     "pattern": "vpull",
@@ -4763,6 +5670,40 @@
       {
         "id": "negativa-chins",
         "name": "Negativa chins"
+      }
+    ]
+  },
+  {
+    "key": "vpull.neutral.none",
+    "slug": "vpull--neutral--none",
+    "pattern": "vpull",
+    "variant": "neutral",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Latissimus & biceps",
+    "exercises": [
+      {
+        "id": "chins-med-neutralt-grepp",
+        "name": "Chins med neutralt grepp"
+      }
+    ]
+  },
+  {
+    "key": "vpull.onearmpulldown.cable",
+    "slug": "vpull--onearmpulldown--cable",
+    "pattern": "vpull",
+    "variant": "onearmpulldown",
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Latissimus & biceps",
+    "exercises": [
+      {
+        "id": "enarms-latsdrag",
+        "name": "Enarms latsdrag"
       }
     ]
   },
@@ -4797,6 +5738,40 @@
       {
         "id": "skulderbladsdrag-i-stång",
         "name": "Skulderbladsdrag i stång"
+      }
+    ]
+  },
+  {
+    "key": "vpull.underhand.none",
+    "slug": "vpull--underhand--none",
+    "pattern": "vpull",
+    "variant": "underhand",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Latissimus & biceps",
+    "exercises": [
+      {
+        "id": "chins-med-underhandsgrepp",
+        "name": "Chins med underhandsgrepp"
+      }
+    ]
+  },
+  {
+    "key": "vpull.underpulldown.cable",
+    "slug": "vpull--underpulldown--cable",
+    "pattern": "vpull",
+    "variant": "underpulldown",
+    "gear": "cable",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Latissimus & biceps",
+    "exercises": [
+      {
+        "id": "latsdrag-med-underhandsgrepp",
+        "name": "Latsdrag med underhandsgrepp"
       }
     ]
   },
