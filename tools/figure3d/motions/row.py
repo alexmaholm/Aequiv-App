@@ -26,7 +26,7 @@ def barbell(ctx, lean=56, under=False, half=0.29, top=(-0.215, 1.115)):
             low = Vector((0, sh.y - 0.02, sh.z - kit.math.sqrt(0.620 ** 2 - (half - 0.205) ** 2)))
             high = kit.on_body(P, "spine_01", touch)
             at = low.lerp(high, s)
-            at.y = min(at.y, shape.leg_front(P, at.z, 0.03) - equipment.BAR_RADIUS - 0.012)
+            at.y = kit.soft_min(at.y, shape.leg_front(P, at.z, 0.03) - equipment.BAR_RADIUS - 0.012)
             shrugged = (mix(-2, 0, s), mix(12, -13, s))
             m = kit.on_bar(P, at, half, mixv((0.8, 0.9, 0.1), (0.42, 0.5, 1), s), thumbs_in=not under, blade=shrugged)
             return {bar: m}, [(50, at)]

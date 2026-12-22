@@ -215,10 +215,12 @@ class Shape:
             a, b = P.head(part), P.head(end)
             axis = b - a
             front = (FORWARD - FORWARD.dot(axis) / axis.length_squared * axis).normalized()
-            for k, r in enumerate(self.leg[part]):
-                p = a + k / 20 * axis + r * front
-                if abs(p.z - z) < reach + 0.014:
-                    out = min(out, p.y)
+            line = [a + k / 20 * axis + r * front for k, r in enumerate(self.leg[part])]
+            for p, q in zip(line, line[1:]):  # cut each piece to the heights asked for: no jump as a point enters or leaves
+                p, q = (p, q) if p.z < q.z else (q, p)
+                lo, hi = max(p.z, z - reach - 0.014), min(q.z, z + reach + 0.014)
+                if lo <= hi and q.z > p.z:
+                    out = min(out, *(p.lerp(q, (h - p.z) / (q.z - p.z)).y for h in (lo, hi)))
         return out
 
 

@@ -36,7 +36,7 @@ def build(entry, ctx):
                        + 0.256 * fore, kit.BACK)
                 P.hand(side, fore, -SX[side] * kit.LEFT)
             return {}, ()
-        aim = mix(kit.MIDFOOT, ball["l"].y, kit.ease(s * 2.5))
+        aim = mix(mix(kit.MIDFOOT, ball["l"].y, 0.5), ball["l"].y, kit.ease(s * 1.5))
         return kit.balanced(P, place, aim)
 
     return kit.make(ctx, pose, kit.reps(0.9, 0.45), ["calves"], ["shins"], P=P, camera=CAMERA,

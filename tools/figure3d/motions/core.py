@@ -37,8 +37,8 @@ def situp(ctx):
     P = lying.P
 
     def pose(P, s):
-        roll = ease(min(1, s / 0.45))  # the back rolls up first, then the whole trunk
-        rise = ease(max(0, (s - 0.2) / 0.8))
+        roll = ease(min(1, s / 0.65))  # the back rolls up first, then the whole trunk
+        rise = ease(max(0, (s - 0.1) / 0.9))
         lying.trunk(curl=mix(0, 42, roll) - 8 * rise, neck=mix(0, 4, s), pitch=mix(0, 62, rise))
         lying.feet_flat(-0.50)
         temples(P)
