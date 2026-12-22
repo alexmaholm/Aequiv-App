@@ -36,17 +36,17 @@ def step_up(ctx, bar=False):
     load = OnBack(ctx, P) if bar else None
     if not bar:
         hands.use(P, "loose")
-    path = keys.tracks({"y": {0: 0.10, 0.09: 0.105, 0.21: 0.06, 0.32: -0.13, 0.43: -0.37, 0.5: front}, "z": {0: 0.0, 0.10: 0.03, 0.21: 0.33, 0.32: 0.515, 0.43: 0.425, 0.5: high},
-                        "tip": {0: 26, 0.10: 48, 0.21: 58, 0.34: 26, 0.45: 4, 0.5: 0}})
+    path = keys.tracks({"y": {0: 0.13, 0.09: 0.135, 0.21: 0.07, 0.32: -0.13, 0.43: -0.37, 0.5: front}, "z": {0: 0.0, 0.10: 0.04, 0.21: 0.33, 0.32: 0.515, 0.43: 0.425, 0.5: high},
+                        "tip": {0: 8, 0.10: 44, 0.21: 58, 0.34: 26, 0.45: 4, 0.5: 0}})
 
     def pose(P, s):
         up = ease(s * 1.02)
         f = path(min(0.5, s / 2))
-        y, z = mix(-0.075, front - 0.005, up), mix(0.925, high + kit.HIP - 0.006, up)
+        y, z = mix(-0.03, front - 0.005, up), mix(0.965, high + kit.HIP - 0.006, up)
         ankles = {"l": Vector((0.105, front, high + kit.ANKLE))}
-        P.hips((0.02 * kit.math.sin(kit.math.pi * s), y, z), pitch=mix(20, 1, up))
+        P.hips((0.02 * kit.math.sin(kit.math.pi * s), y, z), pitch=mix(17, 1, up))
         z = min(z, high + kit.highest(P, y - front, 0.105))
-        P.hips((0.02 * kit.math.sin(kit.math.pi * s), y, z), pitch=mix(20, 1, up))
+        P.hips((0.02 * kit.math.sin(kit.math.pi * s), y, z), pitch=mix(17, 1, up))
         P.gaze(mix(12, 2, up))
         P.leg("l", ankles["l"], Vector((0.06, -1, 0)))
         P.foot("l", 4)
@@ -56,7 +56,7 @@ def step_up(ctx, bar=False):
         relaxed(P, 16 * (1 - up))
         return {}
 
-    return kit.make(ctx, pose, kit.reps(1.45, 0.25, 0.1), ["quads@l", "glutes@l"], ["hams@l", "calves@r"], P=P, camera=CAMERA, static=[box], held=load.held if load else (),
+    return kit.make(ctx, pose, kit.reps(1.45, 0.25, 0.1), ["quads@l", "glutes@l"], ["hams@l", "calves@r"], P=P, camera=Vector((-3.6, -2.1, 0.75)), static=[box], held=load.held if load else (),
                     planted=("foot_l", "ball_l"), on={"foot_l": high, "ball_l": high}, slack=0.006, allow=TOUCH, jerk=12, soft=dict(kit.ON_BACK) if bar else None)
 
 
@@ -77,7 +77,7 @@ def side_step(ctx):
         P.foot("l", 6)
         keys.step(P, "r", f["x"], 0.0, f["z"], f["tip"], 6)
         for side in "lr":
-            keys.arm(P, side, 12, mix(34, 0, up), mix(62, 16, up), 10, lean=8 * (1 - up))
+            keys.arm(P, side, 12 + 9 * kit.math.sin(kit.math.pi * up), mix(34, 0, up), mix(62, 16, up), 10, lean=8 * (1 - up))
         return {}
 
     return kit.make(ctx, pose, kit.reps(1.35, 0.25, 0.1), ["quads@l", "glutes@l"], ["glute_side@l", "hams@l"], P=P, camera=Vector((-2.6, -3.3, 0.65)), static=[box], planted=("foot_l", "ball_l"),
@@ -88,6 +88,7 @@ def switch(ctx, seconds, low, high, air, arms):
     """Jumps from one lunge to the other: the legs change places in the air."""
     P = kit.Poser(ctx.rig)
     hands.use(P, "loose")
+    sole = keys.soles(ctx, P, 0.115)
     # half a round: down in the lunge, up and off the floor, down in the other
     z = {0.0: low, 0.20: high, 0.25: high + air, 0.30: high, 0.5: low, 0.70: high, 0.75: high + air, 0.80: high}
     run = keys.tracks({"z": z, "y": {0.0: -0.42, 0.17: -0.42, 0.25: -0.02, 0.33: 0.40, 0.5: 0.40, 0.67: 0.40, 0.75: -0.02, 0.83: -0.42},
@@ -100,7 +101,7 @@ def switch(ctx, seconds, low, high, air, arms):
         keys.body(P, (0, -0.02, a["l"]["z"]), pitch=7, yaw=-3 * go, twist=5 * go, gaze=5)
         for side in "lr":
             f = a[side]
-            keys.step(P, side, kit.mix(0.115, 0.115, 0), f["y"], f["lift"], f["tip"], 2, knee=(0.03, -1, -0.15))
+            keys.step(P, side, 0.115, f["y"], f["lift"] + sole(f["tip"]), f["tip"], 2, knee=(0.03, -1, -0.15))
             ahead = -SX[side] * go * arms
             keys.arm(P, side, 13, ahead + 4, 84 + 0.15 * ahead, 14 * ease((ahead + 20) / 40))
         return {}
@@ -112,10 +113,11 @@ def walking(ctx):
     """Lunge after lunge: the camera goes along, so the floor slides back under the feet."""
     P = kit.Poser(ctx.rig)
     hands.use(P, "loose")
+    sole = keys.soles(ctx, P, 0.11)
     # the left foot by the share of a round (a lunge on each leg), measured from the hips
     run = keys.tracks({"y": {0.0: -0.42, 0.07: -0.415, 0.25: -0.02, 0.43: 0.385, 0.5: 0.40, 0.57: 0.405, 0.66: 0.30, 0.77: -0.06, 0.88: -0.40, 0.94: -0.43},
                        "lift": {0.0: 0.0, 0.5: 0.0, 0.58: 0.0, 0.68: 0.13, 0.78: 0.12, 0.88: 0.055, 0.94: 0.0}, "tip": {0.0: 0, 0.26: 0, 0.42: 40, 0.5: 60, 0.58: 58, 0.68: 60, 0.78: 18, 0.88: -14, 0.94: -4, 0.98: 0},
-                       "z": {0.0: 0.575, 0.06: 0.60, 0.22: 0.965, 0.28: 0.965, 0.42: 0.74, 0.5: 0.575, 0.56: 0.60, 0.72: 0.965, 0.78: 0.965, 0.92: 0.74}}, smooth=("z",))
+                       "z": {0.0: 0.588, 0.06: 0.612, 0.22: 0.965, 0.28: 0.965, 0.42: 0.745, 0.5: 0.588, 0.56: 0.612, 0.72: 0.965, 0.78: 0.965, 0.92: 0.745}}, smooth=("z",))
 
     def pose(P, t):
         go = kit.math.cos(2 * kit.math.pi * t)
@@ -124,7 +126,7 @@ def walking(ctx):
         keys.body(P, (sway, 0, a["l"]["z"]), pitch=6, yaw=-3 * go, twist=5 * go, gaze=4)
         for side in "lr":
             f = a[side]
-            keys.step(P, side, 0.11, f["y"], f["lift"], f["tip"], 3, knee=(0.03, -1, -0.1))
+            keys.step(P, side, 0.11, f["y"], f["lift"] + sole(f["tip"]), f["tip"], 3, knee=(0.03, -1, -0.1))
             keys.arm(P, side, 12, -SX[side] * go * 16, 24, 6)
         return {}
 

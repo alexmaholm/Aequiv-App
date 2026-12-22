@@ -8,7 +8,7 @@ from machines import Arms
 
 def machine(ctx):
     top = 0.48
-    sit = Seated(ctx, top=top, feet=-0.33, width=0.25, toes=18)
+    sit = Seated(ctx, top=top, feet=-0.33, width=0.17, toes=12)
     P, tube, block = sit.P, equipment.tube, equipment.block
     still = lambda: sit.pose(6, gaze=2)
     still()
@@ -16,7 +16,7 @@ def machine(ctx):
     front = sit.chest(a.z - 0.20, 0.12) + 0.014
     at = Vector((0.185, a.y - 0.555, a.z - 0.20))
     pivot = (at.y + 0.20, 0.10)
-    arms = Arms(pivot, at, (0.12, -0.35, 1), aside=0.085, end=-1)
+    arms = Arms(pivot, at, (0.12, -0.35, 1), aside=0.19, end=-1, gap=0.33)
     post = front - 0.20
     frame = equipment.group("Machine", [
         block("Seat", (0.32, 0.34, 0.09), (0, 0.03, top - 0.045)), tube("Leg", (0, 0.05, top - 0.09), (0, 0.05, 0.03), 0.032), block("ChestPad", (0.21, 0.08, 0.34), (0, front - 0.04, a.z - 0.24), turn=6),

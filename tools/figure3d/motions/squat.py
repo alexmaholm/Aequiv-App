@@ -114,7 +114,7 @@ def zercher(ctx):
             down(P, s, back, 24, width=0.225, toes=30, bottom=0.43)
             lean = 24 * s
             for side in "lr":
-                u, f = direction(4, 30 - lean, side), direction(-16, 156 - lean, side)
+                u, f = direction(4, 47 - lean, side), direction(-16, 160 - lean, side)
                 P.blade(side, 2, 10)
                 a = P.head(f"upperarm_{side}")
                 elbow = a + P.length[f"upperarm_{side}"] * u
@@ -135,23 +135,24 @@ def sissy(ctx):
     """The knees go forward and the body leans back in one line from knees to head; a hand on a post."""
     P = kit.Poser(ctx.rig)
     hands.use(P, "loose", sides="r")
-    kit.stand(P, 0.10, 4)
+    kit.stand(P, 0.135, 8)
     ball = {s: P.head(f"ball_{s}").copy() for s in "lr"}
-    grip = Vector((0.40, -0.20, 1.10))
-    post = equipment.tube("Shaft", (grip.x, grip.y, 0.02), (grip.x, grip.y, 1.55), 0.019, "steel")
+    grip = Vector((0.42, -0.20, 1.10))
+    post = equipment.tube("Shaft", (grip.x, grip.y, 0.02), (grip.x, grip.y, 1.55), equipment.BAR_RADIUS, "steel")
     frame = equipment.group("Post", [post, equipment.tube("Base", (grip.x, grip.y, 0), (grip.x, grip.y, 0.018), 0.13, "iron")])
     at = equipment.group("Grip", [], at=grip)
     at.matrix_world = kit.bar_matrix(grip, UP)
 
     def pose(P, s):
         tip, knee, lean = mix(8, 54, s), kit.rad(mix(7, 63, s)), kit.rad(mix(1, 34, s))
-        ankle = P.ankle_on_toes("l", ball["l"], tip, 4)
+        rolled = Vector((0, 0, 0.0002 * (tip - 8)))  # over on to the toes the ball of the foot comes up a little
+        ankle = P.ankle_on_toes("l", ball["l"] + rolled, tip, 8)
         k = ankle + P.length["calf_l"] * Vector((0, -kit.math.sin(knee), kit.math.cos(knee)))
         hip = k + P.length["thigh_l"] * Vector((0, kit.math.sin(lean), kit.math.cos(lean)))
         P.hips((0, hip.y, hip.z), pitch=-kit.math.degrees(lean))
         P.spine(4 * s, neck=16 * s)
         for side in "lr":
-            P.on_toes(side, ball[side], tip, 4)
+            P.on_toes(side, ball[side] + rolled, tip, 8)
         P.hold("l", grip, UP, Vector((0.6, 0.6, -0.8)))
         fore = direction(10, 34 * s + 8, "r")
         P.limb("arm", "r", P.head("upperarm_r") + 0.266 * direction(15, 14 * s, "r") + 0.256 * fore, kit.BACK)
@@ -227,6 +228,8 @@ def on_carriage(ctx, pendulum=False):
     still += [block("FootPlate", (0.62, 0.42, 0.025), middle, "steel", 0.006, turn=-plate), *[tube("Leg", (s * 0.24, middle.y - 0.10, middle.z), (s * 0.24, middle.y - 0.10, 0.03), 0.024) for s in (-1, 1)]]
     carriage, frame = equipment.group("Carriage", meshes), equipment.group("Machine", still)
     roots = {s: equipment.group(f"Grip_{s}", []) for s in "lr"}
+    heel, face_at = min(skin.points("foot_l"), key=lambda p: p.z), middle + 0.0125 * face
+    under_heel = face_at.z - (heel.y - face_at.y) * face.y / face.z
 
     def pose(P, s):
         body(s)
@@ -240,7 +243,7 @@ def on_carriage(ctx, pendulum=False):
         return out
 
     return kit.make(ctx, pose, kit.reps(1.35), WORK, HELP, P=P, held=[kit.Held(s, shafts[s], roots[s]) for s in "lr"], static=[frame], camera=Vector((-3.4, -2.2, 0.7)),
-                    planted=("foot_l", "foot_r"), slack=0.006, soft={"BackPad": 0.035, "ShoulderPad": 0.03, "FootPlate": 0.006}, allow=[("upperarm", "torso"), ("leg", "torso")])
+                    planted=("foot_l", "foot_r"), on={"foot_l": under_heel, "foot_r": under_heel}, slack=0.006, soft={"BackPad": 0.035, "ShoulderPad": 0.03, "FootPlate": 0.006}, allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
 def belt(ctx):
@@ -253,7 +256,7 @@ def belt(ctx):
 
     def body(s):
         def place(back):
-            down(P, s, back, 33, width=stand, toes=20, bottom=0.42)
+            down(P, s, back, 33, width=stand, toes=20, bottom=0.46)
             for side in "lr":
                 a = mix(20, 80, 1 - (1 - s) ** 2)
                 u, f = direction(mix(9, 2, s), a - 8, side), direction(mix(2, -8, s), a + 16, side)
@@ -265,20 +268,20 @@ def belt(ctx):
         P.shift("pelvis", Vector((0, 0, high)))
 
     body(0.0)
-    waist = bands.Wrap(P, skin, "pelvis", P.hip_middle() + Vector((0, 0, 0.055)), kit.UP, ["pelvis", "spine", "thigh"], high=0.075)
+    waist = bands.Wrap(P, skin, "pelvis", P.hip_middle() + Vector((0, 0, 0.088)), kit.UP, ["pelvis", "spine", "thigh"], high=0.060)
     front = min(waist.line, key=lambda p: p.y).copy()
     chain = equipment.cable("Chain", 0.007, "iron")
-    load = equipment.group("Weights", [*[equipment.tube(f"Plate{i}", (0, 0, z), (0, 0, z + 0.042), 0.125, "rubber", 96) for i, z in enumerate((-0.10, -0.054))],
+    load = equipment.group("Weights", [*[equipment.tube(f"Plate{i}", (0, 0, z), (0, 0, z + 0.042), 0.115, "rubber", 96) for i, z in enumerate((-0.10, -0.054))],
                                        equipment.tube("Pin", (0, 0, -0.115), (0, 0, 0.05), 0.013, "iron"), equipment.tube("Hub", (0, 0, -0.012), (0, 0, 0.004), 0.04, "iron")])
 
     def pose(P, s):
         body(s)
         here, *_ = waist.lay()
         tie = here[waist.root] @ front
-        at = Vector((0, tie.y + 0.02, tie.z - 0.33))
+        at = Vector((0, tie.y + 0.02, tie.z - 0.43))
         return {**here, chain: kit.stretch(at + Vector((0, 0, 0.045)), tie), load: kit.Matrix.Translation(at)}
 
-    return kit.make(ctx, pose, kit.reps(1.3), WORK, HELP, P=P, static=[blocks], soft={"Wrap": 0.012, "Chain": 0.03},
+    return kit.make(ctx, pose, kit.reps(1.3), WORK, HELP, P=P, static=[blocks], on=dict.fromkeys(kit.FEET, high), soft={"Wrap": 0.012, "Chain": 0.03},
                     allow=[("upperarm", "torso"), ("leg", "torso")])
 
 

@@ -6,7 +6,7 @@ import hands
 import kit
 from kit import SX, Matrix, Vector, mix, rad
 
-THICK, COIL, OPEN = 0.009, 0.070, 25.0  # a handle's radius, the spring's place over the middle of the fist, degrees open
+THICK, COIL, OPEN = 0.009, 0.084, 25.0  # a handle's radius, the spring's place over the middle of the fist, degrees open
 
 
 def ring(name, x, z):
@@ -17,7 +17,7 @@ def ring(name, x, z):
 def gripper(side):
     """Two roots with the thumb end along X: the half in the palm with the spring, and the half under the fingers, which
     turns about the spring."""
-    half = lambda y: [equipment.tube("Handle", (-0.066, y, 0), (0.044, y, 0), THICK, "rubber"), equipment.tube("Wire", (0.040, y, 0), (COIL, 1.7 * y, 0), 0.0032)]
+    half = lambda y: [equipment.tube("Handle", (-0.066, y, 0), (0.058, y, 0), THICK, "rubber"), equipment.tube("Wire", (0.054, y, 0), (COIL, 1.7 * y, 0), 0.0032)]
     return (equipment.group(f"Gripper_{side}", [*half(-THICK), *[ring("Spring", COIL, z) for z in (-0.0065, 0, 0.0065)]]),
             equipment.group(f"Lever_{side}", half(THICK)))
 

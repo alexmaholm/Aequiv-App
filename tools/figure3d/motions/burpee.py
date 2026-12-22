@@ -124,7 +124,7 @@ def on_box(ctx):
         "y": {up: at}, "up": {up: 0}, "tip": {t + 0.17: 0, up: 44},
     }
     both = {"y": {up + 0.18: at - 0.32, up + 0.36: far + 0.20, land: far}, "up": {up + 0.18: 0.34, up + 0.36: top + 0.14, land: top}, "tip": {up + 0.18: 40, up + 0.38: 8, land: 0}}
-    right = {"y": {off: far, off + 0.24: far + 0.26, off + 0.52: far + 0.60, off + 0.62: far + 0.60, off + 1.06: far + 0.60, off + 1.32: at}, "up": {off: top, off + 0.20: top + 0.05, off + 0.38: 0.22, off + 0.60: 0.0, off + 1.06: 0.0, off + 1.18: 0.05, off + 1.32: 0.0},
+    right = {"y": {off: far, off + 0.22: far + 0.27, off + 0.34: far + 0.45, off + 0.52: far + 0.60, off + 0.62: far + 0.60, off + 1.06: far + 0.60, off + 1.32: at}, "up": {off: top, off + 0.18: top + 0.07, off + 0.34: top + 0.02, off + 0.48: 0.20, off + 0.64: 0.0, off + 1.06: 0.0, off + 1.18: 0.05, off + 1.32: 0.0},
              "tip": {off: 0, off + 0.22: 30, off + 0.46: 36, off + 0.70: 22, off + 0.90: 0, off + 1.10: 10, off + 1.32: 0}}
     left = {"y": {off + 0.60: far, off + 0.84: far + 0.40, off + 1.06: at}, "up": {off + 0.60: top, off + 0.78: top + 0.05, off + 0.94: 0.17, off + 1.08: 0.0}, "tip": {off + 0.34: 0, off + 0.58: 26, off + 0.84: 32, off + 1.08: 8, off + 1.2: 0}}
     moves = join(first, jump)

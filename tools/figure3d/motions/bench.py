@@ -29,23 +29,22 @@ class OnBench:
                               and abs(p.x) < 0.2)) for k in (0.06, 0.10, 0.14, 0.17, 0.20)}
 
     def decline(self):
-        """One long slanting pad with the head end low; rollers hold the shins at the other end."""
+        """One long slanting pad with the head end low; the knees bend over the other end, a roller holds the shins."""
         from machines import leg_by, sagittal
         P, tube = self.P, equipment.tube
         for side in "lr":
-            leg_by(P, side, -self.long + Vector((SX[side] * 0.09, 0, 0.012)), sagittal(-14), 14)
+            leg_by(P, side, -self.long + Vector((SX[side] * 0.03, 0, 0.012)), sagittal(10), 14)
         if self.gear:
             return
         hinge = Vector((0, 0, HEIGHT + 0.07))
-        end, head = -0.505, 0.78
+        end, head = -0.335, 0.78
         middle = hinge + (end + head) / 2 * self.long - 0.04 * self.up
         shin = (P.head("foot_l") - P.head("calf_l")).normalized()
         front = Vector((0, shin.z, -shin.y)).normalized()  # square to the shin, ahead of it
         on = P.head("calf_l") + 0.30 * shin
         far = max((p - on).dot(front) for p in self.body.skin.points("calf_l") if abs((p - on).dot(shin)) < 0.05)
-        near = min((p - on).dot(front) for p in self.body.skin.points("calf_l") if abs((p - on).dot(shin) + 0.13) < 0.05)
-        a, b = on + (far + 0.043) * front, on - 0.13 * shin + (near - 0.043) * front
-        a.x = b.x = 0
+        a = on + (far + 0.043) * front
+        a.x = 0
         y0, y1 = end * self.long.y - 0.02, head * self.long.y - 0.16
         fall = math.tan(math.radians(self.angle))  # below zero: the head end is low
         z0, z1 = hinge.z + y0 * fall - 0.10, hinge.z + y1 * fall - 0.10
@@ -53,8 +52,7 @@ class OnBench:
             equipment.block("BackPad", (0.28, head - end, 0.08), middle, turn=self.angle), tube("Beam", (0, y0, z0), (0, y1, z1), 0.028),
             tube("Leg", (0, y0, z0), (0, y0, 0.03), 0.030), tube("Leg", (0, y1, z1), (0, y1, 0.03), 0.028), tube("Foot", (-0.27, y0, 0.026), (0.27, y0, 0.026), 0.026),
             tube("Foot", (-0.24, y1, 0.026), (0.24, y1, 0.026), 0.026), tube("Beam", (0, y0, 0.026), (0, y1, 0.026), 0.024),
-            *[t for p in (a, b) for t in (tube("Roller", (-0.21, p.y, p.z), (0.21, p.y, p.z), 0.044, "pad"), tube("Axle", (-0.225, p.y, p.z), (0.225, p.y, p.z), 0.013, "iron"))],
-            tube("Arm", (0, y0, z0 - 0.02), (0, a.y, a.z), 0.018), tube("Arm", (0, y0, (z0 + b.z) / 2), (0, b.y, b.z), 0.016)])
+            tube("Roller", (-0.21, a.y, a.z), (0.21, a.y, a.z), 0.044, "pad"), tube("Axle", (-0.225, a.y, a.z), (0.225, a.y, a.z), 0.013, "iron"), tube("Arm", (0, y0, z0 - 0.02), (0, a.y, a.z), 0.018)])
 
     def pose(self):
         self.body.trunk()
@@ -90,7 +88,7 @@ def bar_press(ctx, angle=0.0, half=0.36, touch=0.17, plate=0.19, muscles=("chest
         elbow = mixv((0.8, 0, 0), (0.75 if half > 0.25 else 0.35, 0, 0), s) - 0.35 * bench.long - 0.9 * bench.up
         return {bar: kit.on_bar(P, at, half, elbow, tilt=8, blade=(0, mix(4, -8, s)))}
 
-    return kit.make(ctx, pose, kit.reps(1.2, 0.15), muscles, helping, P=P, held=kit.bar_held(bar, half), static=still,
+    return kit.make(ctx, pose, kit.reps(1.2, 0.15), muscles, helping, P=P, held=kit.bar_held(bar, half), static=still, planted=kit.FEET if angle >= 0 else (),
                     camera=CAMERA, soft=PADS, allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
@@ -101,14 +99,14 @@ def bell_press(ctx, angle=0.0, neutral=False, one=False):
     gear = {s: equipment.dumbbell(f"Dumbbell_{s}") for s in ("r" if one else "lr")}
     if one:
         import hands
-        hands.use(P, "loose", sides="l")
+        hands.use(P, "flat", sides="l")
 
     def pose(P, s):
         bench.pose()
         out = {}
         if one:
-            P.arm("l", kit.on_body(P, "spine_01", (0.135, -0.175, 1.155)), Vector((1, 0.4, -0.4)))
-            P.hand("l", -bench.long + Vector((-0.55, 0, 0)), -bench.up)
+            P.arm("l", kit.on_body(P, "spine_02", (0.140, -0.206, 1.215)), Vector((1, 0, 0.3)))
+            P.hand("l", -0.30 * bench.long - LEFT + 0.09 * bench.up, 0.34 * bench.long - bench.up)
         for side in gear:
             x = SX[side]
             high = Vector((x * 0.20, bench.shoulder.y - 0.02, bench.shoulder.z + 0.606))
@@ -120,7 +118,7 @@ def bell_press(ctx, angle=0.0, neutral=False, one=False):
             out[gear[side]] = kit.bar_matrix(at, thumb)
         return out
 
-    return kit.make(ctx, pose, kit.reps(1.2, 0.15), ["chest@r" if one else "chest"], ["triceps@r", "delt_front@r"] if one else ["triceps", "delt_front"], P=P, held=kit.each_held(gear), static=[bench.gear],
+    return kit.make(ctx, pose, kit.reps(1.2, 0.15), ["chest@r" if one else "chest"], ["triceps@r", "delt_front@r"] if one else ["triceps", "delt_front"], P=P, held=kit.each_held(gear), static=[bench.gear], planted=kit.FEET if angle >= 0 else (),
                     camera=CAMERA, soft=PADS, allow=[("upperarm", "torso"), ("leg", "torso"), ("hand", "torso")])
 
 
