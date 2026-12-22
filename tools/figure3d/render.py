@@ -86,7 +86,7 @@ def render_clip(entry, module, clips_dir=CLIPS, out_root=OUT, frames=None, with_
     if frames:
         for f in frames:
             sc.frame_set(f)
-            _shoot(sc, out_dir / f"f{f:04d}.png")
+            _shoot(sc, out_dir / f"f{f:04d}.png", clip.over)
         return report
     same = {}  # (s, effort) -> the first frame that shows it: the way back is the way out in reverse
     for f, at in enumerate(clip.curve or range(clip.frames), start=1):
@@ -95,7 +95,7 @@ def render_clip(entry, module, clips_dir=CLIPS, out_root=OUT, frames=None, with_
             path.hardlink_to(same[at])
             continue
         sc.frame_set(f)
-        _shoot(sc, path)
+        _shoot(sc, path, clip.over)
         same[at] = path
         print("FRAME", entry["slug"], f, flush=True)
     _encode(out_dir, Path(clips_dir) / entry["slug"], clip.frames)
@@ -141,27 +141,47 @@ def _fade_mask(path):
 FAINT, DARKEST = 0.14, 0.60  # the floor's shadow: what is weaker than FAINT goes, full shadow becomes DARKEST
 
 
-def _separate(sc):
-    """Render to layers: the picture, and `Cover`, how much of each pixel the figure and its gear fill."""
-    sc.view_layers[0].aovs.add().name = "Cover"
-    sc.view_layers[0].aovs["Cover"].type = "VALUE"
+AWAY = 10.0  # metres added to every place, so that no number in the picture is below zero
+
+
+def _separate(sc, places=False):
+    """Render to layers: the picture, and `Cover`, how much of each pixel the figure and its gear fill; with `places`
+    also `Place`, where in the world they are."""
+    for name, kind in (("Cover", "VALUE"), ("Place", "COLOR"))[:1 + places]:
+        sc.view_layers[0].aovs.add().name = name
+        sc.view_layers[0].aovs[name].type = kind
     for m in bpy.data.materials:
         if m.name != "Floor" and m.node_tree:
             n = m.node_tree.nodes.new("ShaderNodeOutputAOV")
             n.aov_name = "Cover"
             n.inputs["Value"].default_value = 1.0
+            if places:
+                here, far, n = (m.node_tree.nodes.new(f"ShaderNode{x}") for x in ("NewGeometry", "VectorMath", "OutputAOV"))
+                far.inputs[1].default_value, n.aov_name = (AWAY,) * 3, "Place"
+                m.node_tree.links.new(here.outputs["Position"], far.inputs[0])
+                m.node_tree.links.new(far.outputs[0], n.inputs["Color"])
     out = sc.render.image_settings
     out.media_type = "MULTI_LAYER_IMAGE"
     out.file_format, out.color_depth, out.exr_codec = "OPEN_EXR_MULTILAYER", "16", "ZIP"
 
 
-def _shoot(sc, path):
+def _rays(sc):
+    """Where the picture is seen from, and the direction through the middle of every pixel."""
+    import numpy as np
+    turn, n = sc.camera.matrix_world.to_3x3(), sc.render.resolution_x
+    right, _, low, top = (np.array(turn @ v) for v in sc.camera.data.view_frame(scene=sc))
+    u = (np.arange(n) + 0.5) / n
+    way = top + u[None, :, None] * (right - top) + u[:, None, None] * (low - top)
+    return np.array(sc.camera.matrix_world.translation), way / np.linalg.norm(way, axis=-1, keepdims=True)
+
+
+def _shoot(sc, path, over=None):
     """Render the frame to the PNG `path`: the figure untouched, the floor's shadow as one soft pool. The shadow is
     worked on by itself, so the figure's edge pixels do not keep the raw shadow as a jagged dark line."""
     import numpy as np
     import OpenImageIO as oiio
     if "Cover" not in sc.view_layers[0].aovs:
-        _separate(sc)
+        _separate(sc, places=over is not None)
     layers = path.with_suffix(".exr")
     sc.render.filepath = str(layers)
     bpy.ops.render.render(write_still=True)
@@ -180,7 +200,11 @@ def _shoot(sc, path):
     shadow = np.clip((alpha - cover) / np.maximum(1 - cover, 1e-3), 0, 1) * (cover < 0.996)
     x = np.clip((shadow - FAINT) / (1 - FAINT), 0, 1)
     whole = cover + (1 - cover) * DARKEST * x * (2 * x / (1 + x))
-    rgb = np.stack([channel(f"Combined.{c}") for c in "RGB"], -1) / np.maximum(whole, 1e-4)[..., None]
+    light = np.stack([channel(f"Combined.{c}") for c in "RGB"], -1)
+    if over:
+        place = np.stack([channel(f"Place.{c}") for c in "RGB"], -1) / np.maximum(channel("Cover.X"), 1e-3)[..., None] - AWAY
+        light, whole = over(sc.frame_current, *_rays(sc), light, whole, cover, place)
+    rgb = light / np.maximum(whole, 1e-4)[..., None]
     rgb = np.clip(rgb, 0, 1)
     rgb = np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - 0.055)  # the Standard view
     done = np.concatenate([rgb, whole[..., None]], -1)

@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 import checks
@@ -31,6 +32,24 @@ def fake_module(uses, sink=0.0):
                            muscles=["quads"], uses=list(uses))
 
     return SimpleNamespace(build=build, USES=list(uses))
+
+
+class Water(unittest.TestCase):
+    def test_lies_over_what_is_under_it_and_behind_what_is_above(self):
+        from motions.swim import SURFACE, THICK, water
+        eye, spot = np.array((0.0, -3.0, SURFACE + 1.5)), np.array((0.0, 0.16, SURFACE))
+        way = (spot - eye) / np.linalg.norm(spot - eye)
+        # one row of pixels: nothing, a body 0.2 m behind the surface, a body 0.2 m in front of it, and the air above
+        rays = np.array([[way, way, way, (0, 0.98, 0.2)]])
+        cover = np.array([[0.0, 1.0, 1.0, 0.0]])
+        place = np.array([[(0, 0, 0), spot + 0.2 * way, spot - 0.2 * way, (0, 0, 0)]])
+        light = cover[..., None] * np.array((0.6, 0.1, 0.1))
+        after, whole = water(0.0, eye, rays, light, cover, cover, place)
+        self.assertAlmostEqual(whole[0, 0], THICK, places=2)
+        self.assertLess(after[0, 1, 0], light[0, 1, 0])
+        self.assertGreater(after[0, 1, 2], light[0, 1, 2])
+        np.testing.assert_allclose(after[0, 2], light[0, 2])
+        self.assertEqual(whole[0, 3], 0.0)
 
 
 class Render(unittest.TestCase):

@@ -49,7 +49,7 @@ def build(entry, ctx):
                 continue
             ankle = hip + mix(near, far, s) * out + lift * up
             ankle.x = x * wide
-            P.leg(side, ankle, Vector((x * 0.25, -0.2, 1)))
+            P.leg(side, ankle, Vector((x * (0.10 if how == "narrow" else 0.25), -0.2, 1)))
             P.foot(side, toes, -(90 + SLOPE))
             moved[0] = mix(0, far - near, s)
 

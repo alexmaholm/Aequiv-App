@@ -27,6 +27,7 @@ class Clip:
     flies: bool = False  # the whole figure leaves the floor for a moment: running, jumping
     allow_touch: list = field(default_factory=list)
     show: list = field(default_factory=list)  # equipment objects the camera must keep in frame
+    over: object = None  # over(frame, eye, rays, light, whole, cover, place): draws on the finished picture, see swim.py
 
     def unique(self, step=1):
         """The first frame of every different picture (every `step`-th of them), the last of them included."""

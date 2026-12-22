@@ -34,12 +34,12 @@ def rotary(ctx):
         tube("Drop", (x * hand.x, hand.y, top), (x * hand.x, hand.y, hand.z + 0.08), 0.0165))]], at=mid)
     knee = P.head("calf_l")
     wide = max(abs(p.x) for p in skin.points("thigh", "calf") if abs(p.y - knee.y - 0.05) < 0.03 and p.z > knee.z - 0.06)
-    post, low = chair.post, chair.top - 0.12
+    post, low, behind = chair.post, chair.top - 0.12, knee.y + 0.20  # behind the calves
     frame = equipment.group("Machine", [*chair.meshes, tube("Column", (0, post, chair.top + 0.40), (0, post, top + 0.095), 0.030), equipment.ball("Bend", 0.0302, (0, post, top + 0.095), "steel"),
         tube("Boom", (0, post, top + 0.095), (0, mid.y, top + 0.095), 0.030), tube("Pin", (0, mid.y, top + 0.125), (0, mid.y, top + 0.04), 0.034),
         tube("Foot", (-0.30, post, 0.026), (0.30, post, 0.026), 0.026),
-        *[m for x in (1, -1) for m in (equipment.block("KneePad", (0.05, 0.17, 0.12), (x * (wide + 0.022), knee.y + 0.05, knee.z)), tube("Stay", (x * (wide + 0.055), knee.y + 0.05, knee.z - 0.02), (x * (wide + 0.055), knee.y + 0.05, low), 0.016),
-                                     tube("Stay", (x * (wide + 0.055), knee.y + 0.05, low), (0, knee.y + 0.05, low), 0.016))], tube("Beam", (0, knee.y + 0.05, low), (0, 0, low), 0.028)])
+        *[m for x in (1, -1) for m in (equipment.block("KneePad", (0.05, 0.17, 0.12), (x * (wide + 0.022), knee.y + 0.05, knee.z)), tube("Stay", (x * (wide + 0.055), knee.y + 0.05, knee.z - 0.02), (x * (wide + 0.055), behind, low), 0.016), equipment.ball("Corner", 0.0162, (x * (wide + 0.055), behind, low), "steel"),
+                                     tube("Stay", (x * (wide + 0.055), behind, low), (0, behind, low), 0.016))], tube("Beam", (0, behind, low), (0, 0, low), 0.028)])
     grips = {s: equipment.group(f"Grip_{s}", []) for s in "lr"}
 
     def pose(P, t):

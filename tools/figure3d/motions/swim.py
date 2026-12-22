@@ -1,7 +1,6 @@
 """Front crawl: one arm pulls back under the surface while the other swings forward over it."""
 import math
 
-import bpy
 import numpy as np
 
 import hands
@@ -24,38 +23,30 @@ STROKE = {
 }
 
 
-def water(half=(0.92, 1.62), middle=0.16):
-    """A patch of the surface with small waves that move past; it fades to nothing at the edge, so it has no shape of its own."""
-    nx, ny = 70, 120
-    x, y = np.meshgrid(np.linspace(-half[0], half[0], nx), np.linspace(-half[1], half[1], ny))
-    waves = [(0.0, 2 * math.pi / 0.62, 0.010, 0.0), (2.2, 2 * math.pi / 0.41, 0.006, 1.3), (-4.6, 2 * math.pi / 0.85, 0.008, 2.1)]
-    high = lambda turn: sum(a * np.cos(kx * x + ky * y + p + turn) for kx, ky, a, p in waves)
-    flat = lambda z: np.stack((x, y + middle, SURFACE + z), -1).reshape(-1, 3)
-    faces = [(j * nx + i, j * nx + i + 1, (j + 1) * nx + i + 1, (j + 1) * nx + i) for j in range(ny - 1) for i in range(nx - 1)]
-    me = bpy.data.meshes.new("Water")
-    me.from_pydata(flat(0 * x).tolist(), [], faces)
-    r = np.sqrt((x / half[0]) ** 2 + (y / half[1]) ** 2).reshape(-1)
-    me.attributes.new("fade", "FLOAT", "POINT").data.foreach_set("value", np.clip((1 - r) / 0.42, 0, 1) ** 1.3)
-    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    ob = bpy.data.objects.new("Water", me)
-    bpy.context.collection.objects.link(ob)
-    ob.shape_key_add(name="flat")
-    for name, turn in (("cos", 0.0), ("sin", -math.pi / 2)):  # a wave that travels is a sum of two that stand
-        k = ob.shape_key_add(name=name)
-        k.slider_min, k.slider_max = -1.0, 1.0
-        k.data.foreach_set("co", flat(high(turn)).astype(np.float32).ravel())
-    m = bpy.data.materials.new("Water")
-    m.use_nodes = True
-    nodes, link = m.node_tree.nodes, m.node_tree.links.new
-    shader, fade, thin = nodes["Principled BSDF"], nodes.new("ShaderNodeAttribute"), nodes.new("ShaderNodeMath")
-    shader.inputs["Base Color"].default_value = (0.23, 0.47, 0.66, 1)
-    shader.inputs["Roughness"].default_value = 0.12
-    fade.attribute_name, thin.operation = "fade", "MULTIPLY"
-    thin.inputs[1].default_value = 0.46
-    link(fade.outputs["Fac"], thin.inputs[0])
-    link(thin.outputs[0], shader.inputs["Alpha"])
-    me.materials.append(m)
-    return ob
+WAVES = np.array([(0.0, 2 * math.pi / 0.62, 0.010, 0.0), (2.2, 2 * math.pi / 0.41, 0.006, 1.3), (-4.6, 2 * math.pi / 0.85, 0.008, 2.1)])
+PATCH, MIDDLE = (0.92, 1.62), 0.16  # the surface fades to nothing this far out, so it has no shape of its own
+BLUE, THICK = np.array((0.10, 0.36, 0.58)), 0.58
+
+
+def water(turn, eye, rays, light, whole, cover, place):
+    """Lay the surface over the finished picture, in front of what is under it and behind what is above. Worked out for
+    each pixel, since a see-through surface comes out speckled from the renderer. `turn` is how far the waves have gone;
+    the light is as the picture holds it, already weighed by how much of the pixel it fills."""
+    kx, ky, high, start = WAVES.T
+    far = (SURFACE - eye[2]) / np.minimum(rays[..., 2], -1e-3)
+    for _ in range(3):  # where the look meets the waves
+        x, y = (eye[i] + far * rays[..., i] for i in (0, 1))
+        phase = x[..., None] * kx + y[..., None] * ky + start - turn
+        far = (SURFACE + (high * np.cos(phase)).sum(-1) - eye[2]) / np.minimum(rays[..., 2], -1e-3)
+    slope = high * np.sin(phase)
+    up = np.stack([(slope * kx).sum(-1), (slope * ky).sum(-1), np.ones_like(x)], -1)
+    facing = np.clip(-(up * rays).sum(-1) / np.linalg.norm(up, axis=-1), 0, 1)
+    shine = 0.75 * (1 - facing) ** 5  # the lower it is seen, the more of the bright room it mirrors
+    edge = np.clip((1 - np.hypot(x / PATCH[0], (y - MIDDLE) / PATCH[1])) / 0.42, 0, 1)
+    thick = THICK * edge * edge * (3 - 2 * edge) * (rays[..., 2] < -1e-3)
+    glow = (thick * (1 - shine))[..., None] * BLUE + (thick * shine)[..., None] * 0.92
+    under = np.clip((((place - eye) * rays).sum(-1) - far) / 0.012 + 0.5, 0, 1) * (cover > 0.01)  # 1 where the body is behind the surface
+    return light * (1 - thick * under)[..., None] + glow * (under * cover + 1 - cover)[..., None], whole + thick * (1 - whole)
 
 
 def crawl(ctx):
@@ -82,10 +73,5 @@ def crawl(ctx):
         return {}
 
     clip = kit.make(ctx, pose, curve, ["back", "shoulders"], ["chest", "triceps", "core", "glutes"], P=P, planted=(), camera=CAMERA, jerk=keys.FLING, flies=True, allow=[*TOUCH, ("arm", "torso"), ("leg", "leg")])
-    sheet = water()  # not among the clip's equipment: the body goes through it, and the picture is framed round the body
-    for f in range(1, len(curve) + 1):
-        for name, wave in (("cos", math.cos), ("sin", math.sin)):
-            k = sheet.data.shape_keys.key_blocks[name]
-            k.value = wave(2 * math.pi * (f - 1) / len(curve))
-            k.keyframe_insert("value", frame=f)
+    clip.over = lambda frame, *picture: water(2 * math.pi * (frame - 1) / len(curve), *picture)
     return clip

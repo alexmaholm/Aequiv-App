@@ -33,10 +33,11 @@ def machine(ctx):
     pads, axle = {}, (-1.02, 0.60)
     for side in "lr":
         x = SX[side] * 0.13
-        pads[side] = Ride(P, f"thigh_{side}", [block("Pad", (0.17, 0.13, 0.065), (x, at, up + 0.030)), tube("Bracket", (x, at, up + 0.06), (x, at - 0.02, up + 0.15), 0.014),
+        post = x - SX[side] * 0.07  # beside the hand, not through it
+        pads[side] = Ride(P, f"thigh_{side}", [block("Pad", (0.17, 0.13, 0.065), (x, at, up + 0.030)), tube("Bracket", (post, at, up + 0.06), (post, at - 0.02, up + 0.15), 0.014),
                                                tube("Handle", (x - SX[side] * 0.09, at - 0.02, up + 0.15), (x + SX[side] * 0.09, at - 0.02, up + 0.15), equipment.BAR_RADIUS, "iron")],
-                          [((x, *axle), (x, at - 0.02, up + 0.12), 0.017)], name=f"Pad_{side}")
-    grip = Vector((0.13, at - 0.02, up + 0.15))
+                          [((post, *axle), (post, at - 0.02, up + 0.12), 0.017)], name=f"Pad_{side}")
+    grip = Vector((0.145, at - 0.02, up + 0.15))
     shaft = {s: next(c for c in pads[s].root.children if c.name.startswith("Handle")) for s in "lr"}
     frame = equipment.group("Machine", [
         block("Seat", (0.36, 0.36, 0.09), (0, 0.0, top - 0.045)), tube("Leg", (0, 0.02, top - 0.09), (0, 0.02, 0.03), 0.032), tube("Beam", (0, 0.20, 0.026), (0, axle[0], 0.026), 0.028),
@@ -57,7 +58,7 @@ def machine(ctx):
         return out
 
     held = [kit.Held(s, shaft[s], grips[s]) for s in "lr"]
-    return kit.make(ctx, pose, kit.reps(0.95, 0.4), ["calves"], [], P=P, held=held, static=[frame], planted=("ball_l", "ball_r"), slack=0.012, camera=CAMERA,
+    return kit.make(ctx, pose, kit.reps(0.95, 0.4), ["calves"], [], P=P, held=held, static=[frame], planted=("ball_l", "ball_r"), on={"ball_l": high, "ball_r": high}, slack=0.012, camera=CAMERA,
                     soft={**SEAT, "Pad": 0.014}, allow=[("upperarm", "torso"), ("leg", "torso")])
 
 

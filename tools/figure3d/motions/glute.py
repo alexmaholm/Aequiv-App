@@ -53,7 +53,7 @@ def machine(ctx):
 
     def stand(s):
         P.reset()
-        P.hips((0, 0.10, 0.985), pitch=mix(lean, lean + 3, s))
+        P.hips((0, 0.10, 0.998), pitch=lean)
         P.gaze(24)
         P.leg("l", Vector((0.105, 0.06, kit.ANKLE)), Vector((0.1, -1, 0)))
         P.foot("l", 7)
@@ -98,69 +98,71 @@ def cable(ctx):
     P = kit.Poser(ctx.rig)
     line = Line((-0.02, -0.98), pulley=0.12, height=1.50)
     skin = kit.Skin(ctx, P)
-    lean, foot = 24.0, 0.095
+    lean, foot, step = 24.0, 0.095, 0.12  # the standing foot is up on a step, so that the straight leg swings free
 
     def stand(s):
         P.reset()
-        P.hips((0.018, 0.035, 0.998), pitch=mix(lean, lean + 5, s))
+        P.hips((0.018, 0.035, 0.998 + step), pitch=mix(lean, lean + 5, s))
         P.gaze(18)
-        P.leg("l", Vector((foot, 0.0, kit.ANKLE)), Vector((0.1, -1, 0)))
+        P.leg("l", Vector((foot, 0.0, kit.ANKLE + step)), Vector((0.1, -1, 0)))
         P.foot("l", 7)
         a = mix(16, -31, s)
-        machines.leg_by(P, "r", machines.sagittal(a) + Vector((-0.03, 0, 0)), machines.sagittal(a - 9) + Vector((-0.03, 0, 0)), point=mix(4, 18, s))
+        machines.leg_by(P, "r", machines.sagittal(a) + Vector((-0.03, 0, 0)), machines.sagittal(a - 9) + Vector((-0.03, 0, 0)), point=mix(-4, 8, s))
 
     stand(0)
     a = P.head("upperarm_l")
     cuff = Cuff(P, skin, "r", kit.FORWARD)
-    grip = (0.170, -0.86, a.z - 0.115)
+    grip = (0.170, a.y - 0.50, a.z - 0.115)
     meshes, held, hold = machines.grips(P, grip, (0, 0, 1), (0.6, 0.4, -0.8))
-    stand_ = equipment.group("Grips", [*meshes, *[equipment.tube("Stub", (x * grip[0], grip[1], grip[2] + z), (x * 0.075, -0.98, grip[2] + z), 0.010, "steel") for x in (1, -1) for z in (0.066, -0.066)]])
+    stand_ = equipment.group("Grips", [equipment.block("Step", (0.24, 0.40, step), (0.110, -0.055, step / 2), "rubber", 0.012), *meshes, *[equipment.tube("Stub", (x * grip[0], grip[1], grip[2] + z), (x * 0.075, -0.98, grip[2] + z), 0.010, "steel") for x in (1, -1) for z in (0.066, -0.066)]])
 
     def pose(P, s):
         stand(s)
         hold(blade=(2, 6))
         return cuff.lay(line)
 
-    return kit.make(ctx, pose, kit.reps(1.15, 0.35), ["glutes@r"], ["hams@r"], P=P, held=held, static=[*line.static(), stand_], planted=("foot_l", "ball_l"), camera=FACING,
-                    soft={"Cuff": 0.012, "Ring": 0.01}, allow=[("upperarm", "torso"), ("leg", "torso"), ("leg", "leg")])
+    return kit.make(ctx, pose, kit.reps(1.15, 0.35), ["glutes@r"], ["hams@r"], P=P, held=held, static=[*line.static(), stand_], planted=("foot_l", "ball_l"), on={"foot_l": step, "ball_l": step}, camera=FACING,
+                    soft={"Cuff": 0.012, "Ring": 0.01, "Step": 0.004}, allow=[("upperarm", "torso"), ("leg", "torso"), ("leg", "leg")])
 
 
 def multihip(ctx):
-    """Upright beside the machine: a roller behind the left thigh, pressed down and back from a raised knee."""
+    """Upright on the machine's platform: a roller behind the right thigh, pressed down and back from a raised knee."""
     P = kit.Poser(ctx.rig)
     skin, tube = kit.Skin(ctx, P), equipment.tube
-    high, low, reach = 66.0, -14.0, 0.325
+    high, low, reach, step = 66.0, -14.0, 0.325, 0.11  # the standing foot is on the platform, so that the other clears the floor
 
     def stand(s):
         P.reset()
-        P.hips((-0.020, 0.0, kit.HIP - 0.010), pitch=mix(2, 7, s))
+        P.hips((0.020, 0.0, kit.HIP - 0.010 + step), pitch=mix(2, 7, s))
         P.gaze(4)
-        P.leg("r", Vector((-0.085, 0.0, kit.ANKLE)), Vector((-0.1, -1, 0)))
-        P.foot("r", 8)
+        P.leg("l", Vector((0.085, 0.0, kit.ANKLE + step)), Vector((0.1, -1, 0)))
+        P.foot("l", 8)
         a = mix(high, low, s)
-        machines.leg_by(P, "l", machines.sagittal(a) + Vector((0.02, 0, 0)), machines.sagittal(mix(high - 74, low - 26, s)), point=mix(14, 20, s))
-        return P.head("thigh_l")
+        machines.leg_by(P, "r", machines.sagittal(a) + Vector((-0.02, 0, 0)), machines.sagittal(mix(high - 74, low - 26, s)), point=mix(10, 4, s))
+        return P.head("thigh_r")
 
     hip = stand(0).copy()
     along, square = machines.sagittal(high), machines.sagittal(high - 90)
-    back = max((p - hip).dot(square) for p in skin.points("thigh_l") if abs((p - hip).dot(along) - reach) < 0.05)
-    arm = machines.lever(reach, -(back + 0.045), half=0.105, arms=(0.175,))
-    x = hip.x + 0.175
+    back = max((p - hip).dot(square) for p in skin.points("thigh_r") if abs((p - hip).dot(along) - reach) < 0.05)
+    arm = machines.lever(reach, -(back + 0.045), half=0.105, arms=(-0.175,))
+    x = hip.x - 0.175
     a = P.head("upperarm_l")
     bar = Vector((0, a.y - 0.40, a.z - 0.30))
     meshes, held, hold = machines.grips(P, (0.20, bar.y, bar.z), (-1, 0, 0), (0.6, 0.5, -0.8))
-    post = x + 0.10
-    frame = equipment.group("Machine", [tube("Disc", (x + 0.030, hip.y, hip.z), (x + 0.055, hip.y, hip.z), 0.115, "iron", 64), tube("Axle", (x + 0.02, hip.y, hip.z), (post, hip.y, hip.z), 0.026), tube("Post", (post, hip.y, 0.03), (post, hip.y, bar.z), 0.036),
-        equipment.ball("Corner", 0.0362, (post, hip.y, bar.z), "steel"), tube("Rail", (post, hip.y, bar.z), (post, bar.y, bar.z), 0.020), equipment.ball("Corner", 0.0202, (post, bar.y, bar.z), "steel"),
-        tube("HandleBar", (post, bar.y, bar.z), (-0.29, bar.y, bar.z), 0.0145, "iron"), tube("Foot", (post, -0.46, 0.026), (post, 0.34, 0.026), 0.026), tube("Foot", (post, -0.46, 0.026), (-0.26, -0.46, 0.026), 0.026), *meshes])
+    front, side = bar.y - 0.16, x - 0.045  # the post stands in front, and a slim bracket carries the lever: nothing hides the leg
+    frame = equipment.group("Machine", [equipment.block("Step", (0.26, 0.40, step), (0.105, -0.055, step / 2), "rubber", 0.012),
+        tube("Axle", (x + 0.02, hip.y, hip.z), (side, hip.y, hip.z), 0.026, "iron"), tube("Bracket", (side, hip.y, hip.z), (side, front, hip.z - 0.04), 0.020), equipment.ball("Corner", 0.0202, (side, front, hip.z - 0.04), "steel"),
+        tube("Bracket", (side, front, hip.z - 0.04), (0, front, hip.z - 0.04), 0.020), tube("Post", (0, front, 0.03), (0, front, bar.z), 0.034), equipment.ball("Corner", 0.0342, (0, front, bar.z), "steel"),
+        tube("Stay", (0, front, bar.z), bar, 0.020), tube("HandleBar", (-0.29, bar.y, bar.z), (0.29, bar.y, bar.z), 0.0145, "iron"), tube("Foot", (-0.30, front, 0.026), (0.30, front, 0.026), 0.026),
+        tube("Beam", (0.105, front, 0.026), (0.105, 0.40, 0.026), 0.024), tube("Foot", (-0.16, 0.40, 0.026), (0.34, 0.40, 0.026), 0.026), *meshes])
 
     def pose(P, s):
         at = stand(s)
         hold(blade=(0, 4))
         return {arm: machines.turned(at, mix(high, low, s))}
 
-    return kit.make(ctx, pose, kit.reps(1.15, 0.3), ["glutes@l"], ["hams@l"], P=P, held=held, static=[frame], planted=("foot_r", "ball_r"), camera=machines.SIDE,
-                    soft={"Roller": 0.014}, allow=[("upperarm", "torso"), ("leg", "torso"), ("leg", "leg")])
+    return kit.make(ctx, pose, kit.reps(1.15, 0.3), ["glutes@r"], ["hams@r"], P=P, held=held, static=[frame], planted=("foot_l", "ball_l"), on={"foot_l": step, "ball_l": step}, camera=machines.SIDE,
+                    soft={"Roller": 0.014, "Step": 0.004}, allow=[("upperarm", "torso"), ("leg", "torso"), ("leg", "leg")])
 
 
 def build(entry, ctx):
