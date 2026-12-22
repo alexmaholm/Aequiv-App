@@ -1,8 +1,6 @@
 """From standing to a plank on the floor and back up: burpees, and the presses that start with one."""
 import math
 
-import numpy as np
-
 import equipment
 import hands
 import keys

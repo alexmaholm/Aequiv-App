@@ -27,7 +27,7 @@ def fours(ctx, side="r"):
 
     leg(1.0)
     foot = P.M[f"foot_{side}"].to_3x3().col[1].normalized()
-    centre = (P.head(f"foot_{side}") + P.head(f"ball_{side}")) / 2
+    centre = P.head(f"foot_{side}").lerp(P.head(f"ball_{side}"), 0.65)  # past the instep, where the foot is as thick across the band
     ring = bands.Wrap(P, base.skin, f"foot_{side}", centre, foot, [f"foot_{side}", f"ball_{side}"], high=0.04)
     out = max(range(len(ring.line)), key=lambda i: ring.line[i].x * x)
     tube = kit.equipment.cable("Band", bands.THICK, "band")

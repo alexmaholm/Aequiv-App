@@ -54,7 +54,7 @@ def bridge(ctx, how="both"):
             edge[0] -= lying.skin.low("foot", "ball") - 0.001
     if how == "band":
         pose(P, 0.0)
-        loop = Loop(P, lying.skin, "thigh", 0.335)
+        loop = Loop(P, lying.skin, "thigh", 0.335, kinds=("thigh",))  # not the shins, which stand in the same plane
     work, helping = ["glutes"], ["hams", "lower_back"]
     if how == "oneleg":
         work, helping = ["glutes@r"], ["hams@r", "lower_back"]
