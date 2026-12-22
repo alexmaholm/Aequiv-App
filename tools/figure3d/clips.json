@@ -92,6 +92,27 @@
     ]
   },
   {
+    "key": "cardio.sprint.none",
+    "slug": "cardio--sprint--none",
+    "pattern": "cardio",
+    "variant": "sprint",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Ben & kondition",
+    "exercises": [
+      {
+        "id": "shuttle-run",
+        "name": "Shuttle run"
+      },
+      {
+        "id": "sprintintervaller",
+        "name": "Sprintintervaller"
+      }
+    ]
+  },
+  {
     "key": "curl.base.cable",
     "slug": "curl--base--cable",
     "pattern": "curl",
@@ -948,23 +969,6 @@
     ]
   },
   {
-    "key": "cardio.shuttle.none",
-    "slug": "cardio--shuttle--none",
-    "pattern": "cardio",
-    "variant": "shuttle",
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Ben & kondition",
-    "exercises": [
-      {
-        "id": "shuttle-run",
-        "name": "Shuttle run"
-      }
-    ]
-  },
-  {
     "key": "cardio.skater.none",
     "slug": "cardio--skater--none",
     "pattern": "cardio",
@@ -995,23 +999,6 @@
       {
         "id": "skidmaskin",
         "name": "Skidmaskin"
-      }
-    ]
-  },
-  {
-    "key": "cardio.sprint.none",
-    "slug": "cardio--sprint--none",
-    "pattern": "cardio",
-    "variant": "sprint",
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Ben & kondition",
-    "exercises": [
-      {
-        "id": "sprintintervaller",
-        "name": "Sprintintervaller"
       }
     ]
   },

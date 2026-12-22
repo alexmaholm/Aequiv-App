@@ -75,7 +75,7 @@ def render_clip(entry, module, clips_dir=CLIPS, out_root=OUT, frames=None, with_
     out_dir.mkdir(parents=True)
     body, rig, clip = build(entry, module, out_dir, engine)
     report = checks.run_checks(body, rig, clip.unique(2), clip.contacts, clip.anchors, step=1,
-                               allow_touch=clip.allow_touch, solids=clip.show, soft=clip.soft)
+                               allow_touch=clip.allow_touch, solids=clip.show, soft=clip.soft, flies=clip.flies)
     (out_dir / "report.json").write_text(report.to_json())
     print("CHECKS", entry["slug"], "ok" if report.ok else report.failures)
     if with_closeups:

@@ -63,7 +63,7 @@ def sheet(entry, out, frames, step):
     body, rig, clip = render.build(entry, motion.load(entry["pattern"]), out)
     coarse()
     report = checks.run_checks(body, rig, clip.unique(step), clip.contacts, clip.anchors, step=1,
-                               allow_touch=clip.allow_touch, solids=clip.show, soft=clip.soft)
+                               allow_touch=clip.allow_touch, solids=clip.show, soft=clip.soft, flies=clip.flies)
     print("SHEET", entry["slug"], "OK" if report.ok else "FAIL " + " | ".join(report.failures),
           {k: v for k, v in report.worst.items() if k.startswith(("contact", "pierce")) and v},
           "balance", clip.balance, f"{time.time() - t:.0f}s", flush=True)

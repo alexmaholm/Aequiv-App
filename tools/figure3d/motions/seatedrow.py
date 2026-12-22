@@ -6,13 +6,17 @@ from kit import SX, Vector, mix
 
 
 def build(entry, ctx):
-    if entry["key"] != "seatedrow.base.cable":
+    if entry["key"] not in ("seatedrow.base.cable", "seatedrow.onearm.cable"):
         raise NotImplementedError(f"{entry['key']}: not made yet")
+    one = "onearm" in entry["key"]
     top = 0.38
     sit = Seated(ctx, top=top)
     P = sit.P
     line = Line((0, -1.42), 0.62, height=1.15)
-    bar = equipment.straight_bar(half=0.25)
+    bar = equipment.handle() if one else equipment.straight_bar(half=0.25)
+    if one:
+        import hands
+        hands.use(P, "loose", sides="l")
     ankle = Vector((0.12, -0.905, 0.33))
 
     def legs():
@@ -37,7 +41,20 @@ def build(entry, ctx):
 
     def pose(P, s):
         sit.pose(mix(16, -5, s), gaze=mix(6, 2, s), legs=False)
+        if one:
+            P.spine(twist=mix(9, -12, s), neck=0, head=mix(-8, 10, s))
         legs()
+        if one:
+            a = P.head("upperarm_r")
+            at = (a + Vector((0.035, -0.555, -0.235))).lerp(Vector((-0.195, P.hip_middle().y - 0.075, 0.70)), s)
+            pull = (line.exit - at).normalized()
+            thumb = (kit.UP - kit.UP.dot(pull) * pull).normalized()
+            P.hold("r", at, thumb, Vector((mix(-0.6, -0.35, s), mix(0.3, 1, s), -0.6)), blade=(0, mix(12, -13, s)))
+            hip, knee = P.head("thigh_l"), P.head("calf_l")
+            P.arm("l", hip.lerp(knee, 0.60) + Vector((0.02, 0.05, 0.100)), Vector((1, 0.6, -0.2)))
+            P.hand("l", (knee - hip).normalized() + Vector((-0.15, 0, -0.10)), kit.DOWN)
+            m = line.frame(at, thumb)
+            return {bar: m, **line.lay(m, 0.11)}
         a = P.head("upperarm_l")
         far = Vector((0, a.y, a.z)) + front(66, 0.625)
         at = far.lerp(near, s) if near else far
@@ -47,5 +64,5 @@ def build(entry, ctx):
     sit.pose(-5, legs=False)
     near = Vector((0, 0, 0.735))
     near.y = sit.chest(near.z, 0.2) - equipment.BAR_RADIUS - 0.004
-    return kit.make(ctx, pose, kit.reps(1.1, 0.3), ["back"], ["biceps", "forearms"], P=P, held=kit.bar_held(bar, 0.19),
+    return kit.make(ctx, pose, kit.reps(1.1, 0.3), ["back"], ["biceps", "forearms"], P=P, held=[kit.Held("r", equipment.parts(bar)[0], bar)] if one else kit.bar_held(bar, 0.19),
                     static=[*line.static(), rest], camera=FACING, planted=(), soft=SEAT, allow=[("upperarm", "torso"), ("leg", "torso")])

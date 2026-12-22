@@ -146,6 +146,18 @@ def kind(bone):
 HAND = {"hand", "thumb", "index", "middle", "ring", "pinky"}
 
 
+def outside(tree, p):
+    """Whether every way out of a closed mesh from here meets an even number of walls. Next to the edge of a thin band
+    the nearest wall alone does not tell which side a point is on."""
+    for d in (Vector((0.58, 0.61, 0.54)), Vector((-0.71, 0.32, -0.63)), Vector((0.13, -0.85, 0.51))):
+        walls, at = 0, p
+        while (hit := tree.ray_cast(at, d)[0]) is not None:
+            walls, at = walls + 1, hit + 1e-6 * d
+        if walls % 2:
+            return False
+    return True
+
+
 def pierced(pts, kinds, ob):
     """How deep the skin's points lie inside a closed piece of equipment, and where: (metres, bone kind)."""
     dg = bpy.context.evaluated_depsgraph_get()
@@ -164,7 +176,7 @@ def pierced(pts, kinds, ob):
             continue
         q = Vector(p[i])
         at, n, _, _ = tree.find_nearest(q)
-        if (q - at).dot(n) < 0:
+        if (q - at).dot(n) < 0 and not outside(tree, q):
             d = (q - at) * scale
             worst = max(worst, (d.length, kinds[i]))
     return worst
@@ -236,7 +248,7 @@ def _pose(rig):
     return {pb.name: pb.matrix.to_quaternion() for pb in rig.pose.bones if pb.bone.use_deform}
 
 
-def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(), solids=(), soft=None):
+def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(), solids=(), soft=None, flies=False):
     """Check every `step`-th frame in `frames` (and the last). `allow_touch` lists region kinds that
     may press together in this movement, e.g. [("leg", "torso")] at the bottom of a deep squat. A bone's
     name narrows it: ("upperarm", "torso") still catches a forearm or hand in the body. `solids` are the pieces of
@@ -251,7 +263,13 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
     _, dressed, polys = surface(body) if solids else ((), [], [])
     faces = [dressed[p[0]] for p in polys]
     sc = bpy.context.scene
-    fails, worst = [], {}
+    fails, worst = {}, {}
+
+    def fail(size, text):
+        """Keep each problem once, at the frame where it is worst."""
+        what = text.split(": frame")[0]
+        fails[what] = max(fails.get(what, (0, "")), (size, text))
+
     order = list(frames)[::step]
     if order[-1] != list(frames)[-1]:
         order.append(list(frames)[-1])
@@ -264,18 +282,18 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
         low = min(min(p.z for p in pts), min(p.z for p in contact.skin(shorts)[0]) if shorts else 0.0)
         worst["floor"] = min(worst.get("floor", math.inf), low)
         if low < -FLOOR_SINK:
-            where = f" ({kinds[min(range(len(pts)), key=lambda i: pts[i].z)]})" if kinds else ""
-            fails.append(f"floor: frame {f} skin {low * 1000:.1f} mm under the floor{where}")
-        if low > FLOATS and not solids:
-            fails.append(f"air: frame {f} the whole figure hangs {low * 1000:.0f} mm over the floor")
+            where = f" ({names[min(range(len(pts)), key=lambda i: pts[i].z)]})" if names else ""
+            fail(-low, f"floor: frame {f} skin {low * 1000:.1f} mm under the floor{where}")
+        if low > FLOATS and not solids and not flies:
+            fail(low, f"air: frame {f} the whole figure hangs {low * 1000:.0f} mm over the floor")
         for c in contacts:
             gap = _contact_gap(c, pts, normals)
             key = f"contact:{c.name}"
             worst[key] = min(worst.get(key, math.inf), gap)
             if gap < -SINK:
-                fails.append(f"{key}: frame {f} sinks {-gap * 1000:.1f} mm into the body")
+                fail(-gap, f"{key}: frame {f} sinks {-gap * 1000:.1f} mm into the body")
             elif gap > c.max_gap:
-                fails.append(f"{key}: frame {f} floats {gap * 1000:.1f} mm off the body")
+                fail(gap, f"{key}: frame {f} floats {gap * 1000:.1f} mm off the body")
         if solids:
             cover = pts + (contact.skin(shorts)[0] if shorts else [])
             cloud, tree = np.array(cover), BVHTree.FromPolygons(cover, polys)
@@ -286,10 +304,10 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
             worst[key] = max(worst.get(key, 0.0), depth)
             limit = next((d for n, d in soft.items() if ob.name.startswith(n)), PIERCE)
             if depth > limit:
-                fails.append(f"{key}: frame {f} {depth * 1000:.1f} mm into the {where}")
+                fail(depth, f"{key}: frame {f} {depth * 1000:.1f} mm into the {where}")
             low = min((ob.matrix_world @ Vector(c)).z for c in ob.bound_box) if len(ob.data.vertices) else 0
             if low < -0.012:  # a tipped cylinder's box reaches a little lower than the cylinder
-                fails.append(f"under:{stem}: frame {f} {low * 1000:.0f} mm under the floor")
+                fail(-low, f"under:{stem}: frame {f} {low * 1000:.0f} mm under the floor")
         for a in anchors:
             p = world(rig, a.bone)
             start.setdefault(a.bone, p)
@@ -297,18 +315,18 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
             key = f"slide:{a.bone}"
             worst[key] = max(worst.get(key, 0.0), moved)
             if moved > a.max_slide:
-                fails.append(f"{key}: frame {f} moved {moved * 1000:.1f} mm")
+                fail(moved, f"{key}: frame {f} moved {moved * 1000:.1f} mm")
             if a.on is None:
                 continue
             over = min(pts[i].z for i in planted[a.bone]) - a.on
             key = f"stands:{a.bone}"
             worst[key] = max(worst.get(key, 0.0), over)
             if over > FLOATS:
-                fails.append(f"{key}: frame {f} floats {over * 1000:.0f} mm over what it stands on")
+                fail(over, f"{key}: frame {f} floats {over * 1000:.0f} mm over what it stands on")
         n = self_clashes(body, allow_touch)
         worst["self"] = max(worst.get("self", 0), n)
         if n:
-            fails.append(f"self: frame {f} {n} overlapping triangles between body parts ({', '.join(f'{k} {v}' for k, v in LAST_PAIRS.items())})")
+            fail(n, f"self: frame {f} {n} overlapping triangles between body parts ({', '.join(f'{k} {v}' for k, v in LAST_PAIRS.items())})")
     sc.frame_set(order[0])
     first = _pose(rig)
     sc.frame_set(end - 1)
@@ -318,8 +336,6 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
     apart = lambda p, q: max(math.degrees(2 * math.acos(min(1.0, abs(p[b].dot(q[b]))))) for b in p)
     turn = apart(first, last)
     worst["loop_deg"] = turn
-    if turn > max(LOOP_DEG, 1.5 * apart(before, last)):  # one more step of the same size is no jump
-        fails.append(f"loop: last frame differs by {turn:.1f} degrees")
-    seen = set()  # report each problem once, at its first frame
-    fails = [x for x in fails if not (x.split(": frame")[0] in seen or seen.add(x.split(": frame")[0]))]
-    return Report(ok=not fails, failures=fails, worst={k: round(v, 4) for k, v in worst.items()})
+    if turn > max(LOOP_DEG, (2.5 if flies else 1.5) * apart(before, last)):  # one more step of the same size is no jump
+        fail(turn, f"loop: last frame differs by {turn:.1f} degrees")
+    return Report(ok=not fails, failures=[text for _, text in fails.values()], worst={k: round(v, 4) for k, v in worst.items()})

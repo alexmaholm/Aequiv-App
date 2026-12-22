@@ -287,20 +287,20 @@ ON_BACK = {"Shaft": 0.013}  # a bar on the back lies in the rear shoulders
 JERK = 6.0  # degrees a joint's speed may change from one frame to the next
 
 
-def steady(turns):
+def steady(turns, jerk=JERK):
     """Stop at a joint that flips or snaps. `turns` is {bone: rotation} per frame of a clip that loops."""
     for bone in turns[0]:
         q = [t[bone] for t in (*turns, *turns[:2])]
         step = [math.degrees(a.rotation_difference(b).angle) for a, b in zip(q, q[1:])]
         step = [min(d, 360 - d) for d in step]
         for f, (a, b) in enumerate(zip(step, step[1:]), start=2):
-            if abs(b - a) > JERK:
+            if abs(b - a) > jerk:
                 raise ValueError(f"jerk: {bone} turns {a:.1f} and then {b:.1f} degrees at frame {f}")
 
 
 def make(ctx, pose, curve, muscles, secondary=(), held=(), static=(), camera=FRONT, lens=LENS, planted=FEET,
-         allow=(), contacts=(), slack=0.004, on=0.0, soft=None, load=None, P=None):
-    """Key `pose` through `curve` and hand the renderer a Clip."""
+         allow=(), contacts=(), slack=0.004, on=0.0, soft=None, load=None, P=None, jerk=JERK, flies=False):
+    """Key `pose` through `curve` and hand the renderer a Clip. `jerk` is what steady() lets pass, `flies` says that the figure leaves the floor."""
     rig, body = ctx.rig, ctx.body
     figure.show_skin(False)
     P = P or Poser(rig)
@@ -324,7 +324,7 @@ def make(ctx, pose, curve, muscles, secondary=(), held=(), static=(), camera=FRO
         for node in ctx.effort:
             node.outputs[0].default_value = work
             node.outputs[0].keyframe_insert("default_value", frame=f)
-    steady(turns)
+    steady(turns, jerk)
     sc.frame_set(1)
     figure.show_skin(True)
     for h in held:
@@ -332,7 +332,7 @@ def make(ctx, pose, curve, muscles, secondary=(), held=(), static=(), camera=FRO
     show = [p for ob in [*done, *static] for p in equipment.parts(ob)]
     return motion.Clip(
         frames=len(curve), camera=(Vector(camera), lens), muscles=list(muscles), secondary=list(secondary),
-        curve=list(curve), show=show, allow_touch=list(allow), soft=dict(soft or {}),
+        curve=list(curve), flies=flies, show=show, allow_touch=list(allow), soft=dict(soft or {}),
         balance=tuple(round(f(v[i] for v in over), 2) for i in (0, 1) for f in (min, max)),
         contacts=[checks.Contact(f"{h.root.name}_{h.side}", "cylinder", h.root, equipment.BAR_RADIUS, 0.045,
                                  axis=(1, 0, 0), offset=h.offset) for h in held] + list(contacts),

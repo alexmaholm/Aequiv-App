@@ -24,6 +24,7 @@ class Clip:
     balance: tuple = ()  # the centre of mass over the floor through the clip: least and most x, least and most y
     curve: list = field(default_factory=list)  # (s, effort) per frame: equal pairs are the same picture
     uses: list = field(default_factory=list)
+    flies: bool = False  # the whole figure leaves the floor for a moment: running, jumping
     allow_touch: list = field(default_factory=list)
     show: list = field(default_factory=list)  # equipment objects the camera must keep in frame
 

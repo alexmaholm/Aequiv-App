@@ -7,6 +7,9 @@ from kit import SX, Vector, mix
 
 
 def build(entry, ctx):
+    if entry["key"] == "twist.rotarytorso.none-machine":
+        from motions.rotary import rotary
+        return rotary(ctx)
     if entry["key"] != "twist.base.none":
         raise NotImplementedError(f"{entry['key']}: not made yet")
     lying = Supine(ctx, finger="loose")

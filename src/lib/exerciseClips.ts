@@ -85,7 +85,7 @@ export const OWN_KEY: Readonly<Record<string, string>> = {
   "löpband-intervaller": "cardio.treadmill.none",
   "powerwalk-med-lutning": "cardio.inclinewalk.none",
   sprintintervaller: "cardio.sprint.none",
-  "shuttle-run": "cardio.shuttle.none",
+  "shuttle-run": "cardio.sprint.none",
   backintervaller: "cardio.hill.none",
   stairmaster: "cardio.stairmaster.none",
   "assault-bike": "bike.assault.none",

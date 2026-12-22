@@ -11,8 +11,9 @@ TOP, EDGE = 0.44, 0.16
 
 
 def build(entry, ctx):
-    if entry["key"] != "benchdip.base.none":
+    if entry["key"] not in ("benchdip.base.none", "benchdip.straight.none"):
         raise NotImplementedError(f"{entry['key']}: not made yet")
+    straight = "straight" in entry["key"]  # the legs long, on the heels
     P = kit.Poser(ctx.rig)
     hands.use(P, "flat")
     skin = kit.Skin(ctx, P)
@@ -33,12 +34,16 @@ def build(entry, ctx):
         P.shift("pelvis", Vector((0, 0, hand.z + mix(high, 0.30, s) - a.z)))
         for side in "lr":
             x = SX[side]
-            P.leg(side, Vector((x * 0.13, -0.70, kit.ANKLE)), Vector((x * 0.15, -0.6, 1)))
-            P.foot(side, 8)
+            if straight:
+                P.leg(side, Vector((x * 0.10, -0.895, 0.063)), Vector((x * 0.10, -0.2, 1)))
+                P.foot(side, 9, -52)
+            else:
+                P.leg(side, Vector((x * 0.13, -0.70, kit.ANKLE)), Vector((x * 0.15, -0.6, 1)))
+                P.foot(side, 8)
             kit.palm(P, side, Vector((x * hand.x, hand.y, hand.z)), Vector((x * 0.10, 1, 0.1)), 12, blade=(mix(0, 27, s), mix(0, 12, s)))
         P.gaze(4)
         return {}
 
     return kit.make(ctx, pose, kit.reps(1.1, 0.2), ["triceps"], ["chest", "delt_front"], P=P, static=[bench], camera=CAMERA,
-                    planted=("foot_l", "foot_r", "hand_l", "hand_r"), slack=0.006, on={"hand_l": TOP, "hand_r": TOP}, soft={"Seat": 0.004},
+                    planted=("hand_l", "hand_r") if straight else ("foot_l", "foot_r", "hand_l", "hand_r"), slack=0.006, on={"hand_l": TOP, "hand_r": TOP}, soft={"Seat": 0.004},
                     allow=[("upperarm", "torso"), ("leg", "torso")])

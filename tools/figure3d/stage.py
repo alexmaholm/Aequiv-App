@@ -6,6 +6,7 @@ can sit on the app's light or dark card.
 import math
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 FPS = 30
@@ -144,10 +145,18 @@ def _corners(objs):
     return out
 
 
+def _view(sc, cam, pts):
+    """bpy_extras' world_to_camera_view for a whole array of points: x and y in the picture 0..1, and the depth."""
+    m = np.array(cam.matrix_world.normalized().inverted())
+    at = pts @ m[:3, :3].T + m[:3, 3]
+    z = -at[:, 2]
+    f = [v / -v.z for v in cam.data.view_frame(scene=sc)[:3]]  # the picture's corners at depth 1
+    return np.stack([(at[:, 0] / z - f[2].x) / (f[1].x - f[2].x), (at[:, 1] / z - f[1].y) / (f[0].y - f[1].y), z], 1)
+
+
 def fit_camera(direction, lens, objs, frames, margin=0.06):
     """A camera looking along -direction at the objects, as close as it can be while everything in
     `objs` stays inside the frame (with `margin` of the frame to spare) in every one of `frames`."""
-    from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene
     keep = sc.frame_current
     pts = []
@@ -155,9 +164,8 @@ def fit_camera(direction, lens, objs, frames, margin=0.06):
         sc.frame_set(f)
         pts += _corners(objs)
     sc.frame_set(keep)
-    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
-    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
-    target = (lo + hi) / 2
+    pts = np.array(pts)
+    target = Vector((pts.min(0) + pts.max(0)) / 2)
     d = Vector(direction).normalized()
     cam = camera(target + 4 * d, target, lens)
     near, far = 0.5, 30.0
@@ -165,19 +173,18 @@ def fit_camera(direction, lens, objs, frames, margin=0.06):
         mid = (near + far) / 2
         cam.location = target + mid * d
         bpy.context.view_layer.update()
-        vs = [world_to_camera_view(sc, cam, p) for p in pts]
-        inside = all(margin <= v.x <= 1 - margin and margin <= v.y <= 1 - margin and v.z > 0 for v in vs)
-        if inside:
+        vs = _view(sc, cam, pts)
+        if vs[:, :2].min() >= margin and vs[:, :2].max() <= 1 - margin and vs[:, 2].min() > 0:
             far = mid
         else:
             near = mid
     for _ in range(3):  # the picture's middle on the middle of what it shows, then as close as that allows
         cam.location = target + far * d
         bpy.context.view_layer.update()
-        vs = [world_to_camera_view(sc, cam, p) for p in pts]
-        x = (min(v.x for v in vs) + max(v.x for v in vs)) / 2 - 0.5
-        y = (min(v.y for v in vs) + max(v.y for v in vs)) / 2 - 0.5
-        span = max(max(v.x for v in vs) - min(v.x for v in vs), max(v.y for v in vs) - min(v.y for v in vs))
+        vs = _view(sc, cam, pts)[:, :2]
+        least, most = vs.min(0), vs.max(0)
+        x, y = ((least + most) / 2 - 0.5).tolist()
+        span = float((most - least).max())
         width = far * cam.data.sensor_width / lens
         target = target + cam.matrix_world.to_3x3() @ Vector((x * width, y * width, 0))
         far *= span / (1 - 2 * margin)

@@ -13,10 +13,10 @@ HOOK = 0.05  # a straight cable bar's eye, over the bar
 class Line:
     """One cable: from the pulley of a tower at (x, y), or from the bare point `exit_`, to a bar or a handle."""
 
-    def __init__(self, at=None, pulley=2.0, exit_=None, name="Tower", height=2.1):
+    def __init__(self, at=None, pulley=2.0, exit_=None, name="Tower", height=2.1, cable=None):
         self.tower = equipment.tower(at, height=max(height, pulley + 0.08), pulley=pulley, name=name) if at else None
         self.exit = Vector(self.tower["exit"]) if at else Vector(exit_)
-        self.cable = equipment.cable()
+        self.cable = cable or equipment.cable()
 
     def static(self):
         return [self.tower] if self.tower else []
@@ -107,3 +107,29 @@ class Seated:
     def chest(self, z, half=0.15):
         """How far forward the skin of the trunk reaches at height `z` in the pose now."""
         return min(p.y for p in self.skin.points("spine", "clavicle", "pelvis") if abs(p.z - z) < 0.03 and abs(p.x) < half)
+
+
+def floor_pulley(x, y, name="Pulley"):
+    """A pulley on a plate on the floor, where a tower would hide the figure: what stands there, and where the cable leaves."""
+    return equipment.group(name, [equipment.block("Base", (0.24, 0.24, 0.02), (x, y, 0.01), "steel", 0.004), equipment.tube("Wheel", (x - 0.012, y, 0.075), (x + 0.012, y, 0.075), 0.042, "iron"),
+                                  *[equipment.block("Cheek", (0.006, 0.05, 0.10), (x + d, y, 0.06), "steel", 0.002) for d in (-0.02, 0.02)]]), Vector((x, y, 0.117))
+
+
+class Cuff:
+    """A strap round one ankle with a ring on the side that `to` points at, for a cable."""
+
+    def __init__(self, P, skin, side, to):
+        from bands import Wrap
+        self.P, self.bone = P, f"calf_{side}"
+        ankle = P.head(f"foot_{side}")
+        axis = (P.head(self.bone) - ankle).normalized()
+        self.wrap = Wrap(P, skin, self.bone, ankle + 0.060 * axis, axis, (self.bone, f"foot_{side}"), high=0.045, name="Cuff")
+        d = (to - to.dot(axis) * axis).normalized()
+        ring = max(self.wrap.line, key=lambda p: p.dot(d)) + 0.008 * d
+        self.ring = equipment.group("Ring", [equipment.ball("Ring", 0.0095, ring, "iron")])
+        self.start, self.spot = P.M[self.bone].inverted(), ring + 0.006 * d
+
+    def lay(self, line):
+        """What to place: the strap, its ring and the cable from the pulley of `line`."""
+        m = self.P.M[self.bone] @ self.start
+        return {**self.wrap.lay()[0], self.ring: m, line.cable: kit.stretch(line.exit, m @ self.spot)}

@@ -7,11 +7,17 @@ from kit import SX, Vector, mix
 HANDLE = 0.11  # from the grip to the hook
 
 
-def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, -0.75, 0.65), tilt=0, square=True):
+def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, -0.75, 0.65), tilt=0, square=True, band=False):
     """`wide` and `close` are the left hand's places, from the shoulder joint; `up` is roughly where its thumb points.
     Not `square` to the arm: as near `up` as the cable lets it, for a cable that runs on in line with the arm."""
     P = kit.Poser(ctx.rig)
-    lines = {s: Line((SX[s] * 1.12, tower), pulley, name=f"Tower_{s}") for s in "lr"}
+    if band:
+        import bands
+        still = [bands.frame(0.80, tower, pulley + 0.08)]
+        lines = {s: Line(exit_=(SX[s] * 0.80, tower, pulley), cable=equipment.cable(f"Band_{s}", bands.THICK, "band")) for s in "lr"}
+    else:
+        lines = {s: Line((SX[s] * 1.12, tower), pulley, name=f"Tower_{s}") for s in "lr"}
+        still = [t for s in "lr" for t in lines[s].static()]
     grips = {s: equipment.handle(f"Handle_{s}") for s in "lr"}
 
     def pose(P, s):
@@ -37,7 +43,7 @@ def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, 
         return out
 
     held = [kit.Held(s, equipment.parts(grips[s])[0], grips[s]) for s in "lr"]
-    return kit.make(ctx, pose, kit.reps(1.15, 0.35), muscles, helping, P=P, held=held, static=[t for s in "lr" for t in lines[s].static()],
+    return kit.make(ctx, pose, kit.reps(1.15, 0.35), muscles, helping, P=P, held=held, static=still,
                     allow=[("upperarm", "torso")])
 
 
@@ -45,6 +51,8 @@ def build(entry, ctx):
     key = entry["key"]
     if key == "crossover.base.cable":
         return sweep(ctx, 1.98, (0.598, 0.02, 0.073), (-0.134, -0.457, -0.37), 14, ["chest"], ["delt_front"])
+    if key == "crossover.base.band":
+        return sweep(ctx, 1.52, (0.585, 0.03, -0.03), (-0.125, -0.555, -0.09), 10, ["chest"], ["delt_front"], tower=0.95, band=True)
     if key == "crossover.crossoverlow.cable":
         return sweep(ctx, 0.16, (0.427, -0.052, -0.396), (-0.13, -0.59, 0.02), 6, ["chest"], ["delt_front"], tower=0.14, up=(0.8, 0, 0.6), tilt=12, square=False)  # a step in front of the towers
     raise NotImplementedError(f"{key}: not made yet")

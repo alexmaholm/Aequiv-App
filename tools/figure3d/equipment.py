@@ -63,6 +63,30 @@ def block(name, size, at, mat="pad", bevel=0.018, turn=0.0):
     return ob
 
 
+def solid(name, outline, half, mat="wall"):
+    """A slab with the side view `outline` [(y, z), ...], `half` metres either side of the middle."""
+    n = len(outline)
+    return mesh(name, [(x, y, z) for x in (-half, half) for y, z in outline],
+                [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1)), *[((i + 1) % n, i, n + i, n + (i + 1) % n) for i in range(n)]], mat, 0.008)
+
+
+def mesh(name, verts, faces, mat, bevel=0):
+    """A closed mesh of its corners and faces, whichever way they turn."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    ob.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return _finish(ob, name, mat, bevel)
+
+
 def ball(name, radius, at, mat="ball"):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=radius, location=at)
     return _finish(bpy.context.object, name, mat, 0)
@@ -106,12 +130,12 @@ def barbell(plate=0.225, half=0.6, name="Bar"):
 PLATES = ((0.085, 0.062, 0.035), (0.117, 0.052, 0.025))  # (distance from the middle, radius, thickness)
 
 
-def dumbbell(name="Dumbbell"):
-    """A round dumbbell; the handle runs along the root's X axis."""
-    meshes = [cylinder("Handle", BAR_RADIUS, 0.15, 0, "iron")]
+def dumbbell(name="Dumbbell", longer=0.0):
+    """A round dumbbell; the handle runs along the root's X axis. `longer` at each end makes room for two hands."""
+    meshes = [cylinder("Handle", BAR_RADIUS, 0.15 + 2 * longer, 0, "iron")]
     for side in (-1, 1):
         for x, radius, depth in PLATES:
-            meshes.append(cylinder("Weight", radius, depth, side * x, "rubber", 64))
+            meshes.append(cylinder("Weight", radius, depth, side * (x + longer), "rubber", 64))
     return group(name, meshes)
 
 
@@ -130,13 +154,15 @@ def weight_gap(points, root):
     return best
 
 
-def kettlebell(name="Kettlebell", horn=0.085):
-    """The handle's middle is the root, along X; the bell hangs along the root's local -Z under horns `horn` long."""
+def kettlebell(name="Kettlebell", horn=0.085, wide=0.115):
+    """The handle's middle is the root, along X; the bell hangs along the root's local -Z under horns `horn` long. `wide`
+    is the handle's length: 0.18 has room for two hands."""
     r = BAR_RADIUS
-    meshes = [cylinder("Handle", r, 0.115, 0, "iron"), ball("Bell", 0.1, (0, 0, -0.07 - horn), "rubber")]
+    half = wide / 2 - 0.0015
+    meshes = [cylinder("Handle", r, wide, 0, "iron"), ball("Bell", 0.1, (0, 0, -0.07 - horn), "rubber")]
     for side in (-1, 1):
-        meshes += [tube("Horn", (side * 0.056, 0, 0), (side * 0.07, 0, -horn), r, "iron"),
-                   ball("Knee", r * 1.02, (side * 0.056, 0, 0), "iron")]
+        meshes += [tube("Horn", (side * half, 0, 0), (side * 0.07, 0, -horn), r, "iron"),
+                   ball("Knee", r * 1.02, (side * half, 0, 0), "iron")]
     meshes.append(cylinder("Foot", 0.055, 0.02, 0, "rubber"))
     meshes[-1].matrix_world = Matrix.Translation((0, 0, -0.162 - horn))
     return group(name, meshes)
@@ -229,3 +255,35 @@ def straight_bar(half=0.24, name="CableBar", hook=0.05):
     """A cable bar along X with its eye at the middle."""
     meshes = [cylinder("Shaft", BAR_RADIUS, 2 * half, 0, "iron"), tube("Eye", (0, 0, 0), (0, 0, hook), 0.008, "iron")]
     return group(name, meshes)
+
+
+def grip_plate(name="Plate", radius=0.15, wide=0.20):
+    """A weight plate with a handle at each side, `wide` from the middle: the handles run along the root's Y, its face along Z."""
+    meshes = [tube("Shaft", (x * wide, -0.056, 0), (x * wide, 0.056, 0), BAR_RADIUS, "rubber") for x in (1, -1)]
+    meshes += [tube("Horn", (x * wide, y, 0), (x * 0.115, y * 1.45, 0), BAR_RADIUS, "rubber") for x in (1, -1) for y in (0.056, -0.056)]
+    meshes += [ball("Knee", BAR_RADIUS * 1.02, (x * wide, y, 0), "rubber") for x in (1, -1) for y in (0.056, -0.056)]
+    return group(name, meshes + [tube("Disc", (0, 0, -0.022), (0, 0, 0.022), radius, "rubber", 96), tube("Hub", (0, 0, -0.025), (0, 0, 0.025), 0.045, "iron", 48)])
+
+
+def trap_bar(name="Bar", half=0.30, deep=0.36):
+    """A hexagon to stand in, along X through the root, with a handle at each side (x = `half`) and the plates outside."""
+    corners = [(-0.60, 0), (-0.37, -deep), (0.37, -deep), (0.60, 0), (0.37, deep), (-0.37, deep)]
+    meshes = [tube("Shaft", (x * half, -0.075, 0), (x * half, 0.075, 0), BAR_RADIUS, "iron") for x in (1, -1)]
+    meshes += [tube("Frame", (*a, 0), (*b, 0), 0.0165, "iron") for a, b in zip(corners, corners[1:] + corners[:1])]
+    meshes += [ball("Corner", 0.0168, (*c, 0), "iron") for c in corners]
+    for x in (1, -1):
+        meshes += [tube("Stay", (x * half, y, 0), (x * half, 4.8 * y, 0), 0.0145, "iron") for y in (0.075, -0.075)]
+        meshes += [tube("Sleeve", (x * 0.60, 0, 0), (x * 0.86, 0, 0), 0.025, "iron"), tube("Collar", (x * 0.62, 0, 0), (x * 0.645, 0, 0), 0.04, "iron"),
+                   *[tube("Disc", (x * d, 0, 0), (x * (d + 0.05), 0, 0), 0.225, "rubber", 96) for d in (0.65, 0.705)], tube("Hub", (x * 0.64, 0, 0), (x * 0.765, 0, 0), 0.06, "iron")]
+    return group(name, meshes)
+
+
+def on_the_back(at, thumb, along, palm, deep=62.0):
+    """World matrix of a kettlebell held up: gripped at `at`, its bell resting on the back of the forearm. `along` is where
+    the knuckles point, `palm` where the palm faces; `deep` is how many degrees the bell hangs out behind."""
+    x = thumb.normalized()
+    a = (along - along.dot(x) * x).normalized()
+    p = (palm - palm.dot(x) * x - palm.dot(a) * a).normalized()
+    d = math.radians(deep)
+    z = math.cos(d) * a + math.sin(d) * p
+    return Matrix.Translation(at) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()

@@ -9,16 +9,18 @@ TOP = 0.56
 
 
 def build(entry, ctx):
-    if entry["key"] != "legext.base.none":
+    one = entry["key"] == "legext.oneleg.none"  # the other leg rests
+    if not one and entry["key"] != "legext.base.none":
         raise NotImplementedError(f"{entry['key']}: not made yet")
     sit = Seated(ctx, top=TOP, feet=-0.45)
     P = sit.P
     low, high = 2.0, 80.0
+    works = {"l": 0 if one else 1, "r": 1}
 
     def legs(s):
         for side in "lr":
             thigh = Vector((SX[side] * 0.05, -1, -0.02))
-            knee = leg_by(P, side, thigh, sagittal(mix(low, high, s)), point=mix(4, 14, s))
+            knee = leg_by(P, side, thigh, sagittal(mix(low, high, s * works[side])), point=mix(4, 14, s * works[side]))
         return Vector((0, knee.y, knee.z))
 
     sit.pose(-7, legs=False)
@@ -49,5 +51,5 @@ def build(entry, ctx):
         hold()
         return {swing: turned(at, mix(0, high - low, s))}
 
-    return kit.make(ctx, pose, kit.reps(1.05, 0.4), ["quads"], [], P=P, held=held, static=[frame], planted=(), camera=SIDE,
+    return kit.make(ctx, pose, kit.reps(1.05, 0.4), ["quads@r" if one else "quads"], [], P=P, held=held, static=[frame], planted=(), camera=SIDE,
                     soft={**SEAT, "BackPad": 0.03, "Roller": 0.008}, allow=[("upperarm", "torso"), ("leg", "torso")])

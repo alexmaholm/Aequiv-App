@@ -189,4 +189,5 @@ def build(entry, ctx):
         return stepping(ctx, forward=False)
     if key == "lunge.base.dumbbell":
         return stepping(ctx, gear={s: equipment.dumbbell(f"Dumbbell_{s}") for s in "lr"})
-    raise NotImplementedError(f"{key}: not made yet")
+    from motions.stepup import build as steps
+    return steps(entry, ctx)

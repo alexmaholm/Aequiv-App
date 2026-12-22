@@ -18,7 +18,7 @@ def build(entry, ctx):
             for side in "lr":
                 x = SX[side]
                 # along the ribs: back and a little up from the shoulder
-                upper = Vector((x * 0.36, 0.83, -0.33)).normalized()
+                upper = Vector((x * 0.42, 0.83, -0.33)).normalized()
                 down = (kit.DOWN - kit.DOWN.dot(upper) * upper).normalized()
                 bend = kit.rad(mix(104, 7, s))  # one plane all the way, so the elbow does not turn
                 fore = kit.math.cos(bend) * upper + kit.math.sin(bend) * down

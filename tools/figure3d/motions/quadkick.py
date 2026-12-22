@@ -14,7 +14,7 @@ class Fours:
     def __init__(self, ctx):
         self.P = P = kit.Poser(ctx.rig)
         hands.use(P, "flat")
-        skin = kit.Skin(ctx, P)
+        self.skin = skin = kit.Skin(ctx, P)
         kit.palm(P, "l", Vector((0.3, -0.35, 1.2)), Vector((1, 0.5, 0)))
         self.wrist = skin.under("hand_l", *kit.HAND) - 0.001
         self.knee, self.ankle, self.hand_y = 0.07, 0.05, -0.47
