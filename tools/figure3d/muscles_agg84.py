@@ -81,7 +81,8 @@ def outline(co, name):
     wide, deep, y0 = (0.075, 0.075, 0.031) if name.startswith("delt") else (0.17, 0.125, -0.03)
     x = np.abs(co[:, 0]) - (0.235 if name.startswith("delt") else 0.0)
     a, b = x / wide, (co[:, 1] - y0) / deep
-    return np.minimum(d, (facing * b / np.maximum(np.hypot(a, b), 1e-6) + 0.35) * FACING)
+    past = -0.3 if name == "upper_back" else 0.35  # how far round the side it goes: not into the armpit, where a raised arm bares it
+    return np.minimum(d, (facing * b / np.maximum(np.hypot(a, b), 1e-6) + past) * FACING)
 
 
 def spindle(co, rig, name):
