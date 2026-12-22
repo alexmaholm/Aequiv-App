@@ -51,7 +51,7 @@ class OnSide:
         fore = (P.head("hand_r") - P.head("lowerarm_r")).normalized()
         P.hand("r", fore, kit.DOWN)
         l = P.head("upperarm_l")
-        kit.palm(P, "l", Vector((l.x + 0.10, -0.33, self.wrist)), Vector((0.8, -0.4, 0.8)), 0, blade=(0, 8), forward=Vector((-1, -0.25, 0)).normalized())
+        kit.palm(P, "l", Vector((l.x + 0.06, -0.225, self.wrist)), Vector((0.8, -0.4, 0.8)), 0, blade=(0, 14), forward=Vector((-1, -0.25, 0)).normalized())
 
     low, wrist = 0.05, 0.03
 
@@ -64,7 +64,7 @@ def settle(lying, pose):
         pose(P, 0)
         lying.low += -skin.low("lowerarm", "upperarm") - 0.001
         pose(P, 0)
-        lying.wrist += -min(p.z for p in skin.points(*kit.HAND) if p.y < -0.15) - 0.001
+        lying.wrist += -min(p.z for p in skin.points(*kit.HAND) if p.y < -0.10) - 0.001
 
 
 def build(entry, ctx):

@@ -7,15 +7,16 @@ import keys
 import kit
 from gait import CAMERA, TOUCH
 from kit import SX, Vector, mix
+from motions.burpee import soles
 
 LEGS, HELP = ["quads", "glutes", "calves"], ["hams", "core"]
 
 
-def leap(ctx, table, seconds, muscles=LEGS, helping=HELP, still=(), camera=CAMERA, wide=0.125, touch=()):
+def leap(ctx, table, seconds, muscles=LEGS, helping=HELP, still=(), camera=CAMERA, wide=0.125, touch=(), ground=lambda y: 0.0):
     """A table of keys played on the figure, its weight kept over the feet by `hip`'s own keys."""
     P = kit.Poser(ctx.rig)
     hands.use(P, "loose")
-    way = keys.tracks(table)
+    way, sole = keys.tracks(table), soles(ctx, P, wide)
 
     def pose(P, t):
         v = way(t)
@@ -24,7 +25,8 @@ def leap(ctx, table, seconds, muscles=LEGS, helping=HELP, still=(), camera=CAMER
         keys.body(P, (0, y, z), v["pitch"], flex=v.get("flex", 0.0), gaze=v.get("gaze", 0.0))
         for side in "lr":
             one = lambda n: v.get(f"{n}_{side}", v.get(n, 0.0))
-            keys.step(P, side, wide, one("y"), max(0.0, one("up")), one("tip"), 9, knee=(0.16, -1, 0.05))
+            under = ground(one("y"))  # the height of what the foot is over: its toes lie flat there
+            keys.step(P, side, wide, one("y"), max(0.0, one("up")) + sole(one("tip")) - under, one("tip"), 9, knee=(0.16, -1, 0.05), ground=under)
             keys.arm(P, side, one("out"), one("ahead"), one("bend"), one("across"), lean=v["pitch"] * 0.5)
         return {}
 
@@ -61,10 +63,10 @@ def box_jump(ctx):
                 0.68: (far + 0.12, top + 0.90), 0.755: (-0.30, 1.13), 0.82: (-0.10, 1.03), 0.90: (-0.02, 1.02), 0.96: (0.0, 1.040)},
         "pitch": {0: 1, 0.10: 36, 0.125: 36, 0.185: 8, 0.25: 14, 0.33: 34, 0.40: 34, 0.50: 2, 0.60: 1, 0.70: 16, 0.80: 10, 0.92: 2}, "gaze": {0: 0, 0.10: 8, 0.20: 12, 0.36: 14, 0.50: 0, 0.60: 6, 0.70: 22, 0.80: 16, 0.92: 0},
         "y": {0: 0, 0.185: 0, 0.24: -0.22, 0.285: -0.55, 0.325: far, 0.62: far}, "up": {0: 0, 0.185: 0, 0.235: 0.38, 0.27: top + 0.14, 0.325: top, 0.62: top}, "tip": {0: 0, 0.15: 0, 0.185: 44, 0.24: 40, 0.29: 6, 0.325: 0, 0.62: 0},
-        "y_r": {0: 0, 0.185: 0, 0.24: -0.22, 0.285: -0.55, 0.325: far, 0.61: far, 0.67: -0.36, 0.73: 0.02, 0.76: 0.02}, "up_r": {0: 0, 0.185: 0, 0.235: 0.38, 0.27: top + 0.14, 0.325: top, 0.61: top, 0.66: top + 0.05, 0.705: 0.20, 0.755: 0.0}, "tip_r": {0: 0, 0.15: 0, 0.185: 44, 0.24: 40, 0.29: 6, 0.325: 0, 0.60: 0, 0.66: 30, 0.72: 36, 0.775: 24, 0.83: 0},
-        "y_l": {0: 0, 0.185: 0, 0.24: -0.22, 0.285: -0.55, 0.325: far, 0.775: far, 0.83: -0.36, 0.89: 0.0}, "up_l": {0: 0, 0.185: 0, 0.235: 0.38, 0.27: top + 0.14, 0.325: top, 0.775: top, 0.82: top + 0.05, 0.865: 0.16, 0.905: 0.0}, "tip_l": {0: 0, 0.15: 0, 0.185: 44, 0.24: 40, 0.29: 6, 0.325: 0, 0.70: 0, 0.755: 26, 0.82: 30, 0.90: 6, 0.93: 0},
+        "y_r": {0: 0, 0.185: 0, 0.24: -0.22, 0.285: -0.55, 0.325: far, 0.61: far, 0.67: -0.32, 0.73: 0.02, 0.76: 0.02}, "up_r": {0: 0, 0.185: 0, 0.235: 0.38, 0.27: top + 0.14, 0.325: top, 0.61: top, 0.66: top + 0.05, 0.705: 0.20, 0.755: 0.0}, "tip_r": {0: 0, 0.15: 0, 0.185: 44, 0.24: 40, 0.29: 6, 0.325: 0, 0.60: 0, 0.66: 30, 0.72: 36, 0.775: 24, 0.83: 0},
+        "y_l": {0: 0, 0.185: 0, 0.24: -0.22, 0.285: -0.55, 0.325: far, 0.775: far, 0.83: -0.32, 0.89: 0.0}, "up_l": {0: 0, 0.185: 0, 0.235: 0.38, 0.27: top + 0.14, 0.325: top, 0.775: top, 0.82: top + 0.05, 0.865: 0.16, 0.905: 0.0}, "tip_l": {0: 0, 0.15: 0, 0.185: 44, 0.24: 40, 0.29: 6, 0.325: 0, 0.70: 0, 0.755: 26, 0.82: 30, 0.90: 6, 0.93: 0},
         "ahead": {0: 4, 0.09: -50, 0.125: -52, 0.19: 60, 0.25: 104, 0.33: 62, 0.40: 48, 0.50: 4, 0.62: 6, 0.74: 24, 0.90: 6}, "out": {0: 12, 0.25: 14, 0.72: 18, 0.92: 12}, "bend": {0: 14, 0.12: 18, 0.19: 50, 0.26: 26, 0.36: 40, 0.50: 14, 0.72: 26, 0.92: 14}, "across": {0: 4},
-    }, 4.6, still=[box])
+    }, 4.6, still=[box], ground=lambda y: top * kit.ease((far + 0.40 - y) / 0.25))
     return clip
 
 
@@ -96,29 +98,31 @@ def skipping(ctx, turns=1):
     """Small hops on the toes, the elbows at the sides; the rope goes round `turns` times a hop."""
     P = kit.Poser(ctx.rig)
     seconds, hop = (0.60, 0.075) if turns == 1 else (0.87, 0.200)
-    axis = Vector((0, -0.105, 0.985))
-    half, tube, r = 0.430, equipment.tube, 0.0065
-    pts = rope_line(half + 0.075, axis.z - 0.016)
-    rope = equipment.group("JumpRope", [m for a, b in zip(pts, pts[1:]) for m in (tube("Rope", a, b, r, "rubber", 12),)] + [equipment.ball("Rope", r * 1.01, p, "rubber") for p in pts[1:-1]])
+    half, tube, r, high, thumb = 0.420, equipment.tube, 0.0065, 1.060, Vector((0.906, -0.423, 0))
+    end = 0.075 * thumb  # where the rope leaves the handle
     grips = {s: equipment.group(f"Handle_{s}", [equipment.cylinder("Shaft", equipment.BAR_RADIUS, 0.15, 0.02, "iron")]) for s in "lr"}
     a, b = (0.20, 0.80) if turns == 1 else (0.17, 0.83)
     low = 1.012
     way = keys.tracks({"z": {0: low, 0.10 if turns == 1 else 0.07: low - 0.012 * turns, **{t: 1.085 + z for t, z in keys.flight(a, b, hop).items()}}, "up": {0: 0, **{t: max(0, z) for t, z in keys.flight(a, b, hop).items()}},
                        "tip": {0: 17, 0.10: 14, a: 37, 0.5: 46, b: 33}})
+    under = 0.5 if turns == 1 else 0.25  # when the rope goes under the feet; twice in one hop it is as far from either end
+    pts = rope_line(half + end.x, high + way(under)["z"] - low - 0.020)
+    rope = equipment.group("JumpRope", [m for a, b in zip(pts, pts[1:]) for m in (tube("Rope", a, b, r, "rubber", 12),)] + [equipment.ball("Rope", r * 1.01, p, "rubber") for p in pts[1:-1]])
 
     def pose(P, t):
-        v = way(t)
+        v, gear = way(t), {}
         P.reset()
         keys.body(P, (0, 0.012, v["z"]), pitch=3, gaze=2)
         for side in "lr":
             x = SX[side]
             keys.step(P, side, 0.085, 0.0, max(0.0, v["up"]), v["tip"], 6, knee=(0.08, -1, 0))
-            at = Vector((x * half, axis.y, axis.z))
-            P.hold(side, at, Vector((x, 0, 0)), Vector((x * 0.10, 1, -0.45)), blade=(0, 0))
+            out = Vector((x * thumb.x, thumb.y, 0))
+            at = Vector((x * half, -0.115, high + v["z"] - low))  # the hands go up and down with the body
+            P.hold(side, at, out, Vector((x * 0.10, 1, -0.45)), blade=(0, 0))
+            gear[grips[side]] = kit.bar_matrix(at, out)
         # straight up as the feet touch the floor, under them as they are highest: forward and down ahead of the figure
-        turn = 2 * math.pi * turns * (t - 0.5)
-        root = kit.Matrix.Translation(axis) @ kit.Matrix.Rotation(turn, 4, "X")
-        return {rope: root, **{grips[s]: kit.bar_matrix(Vector((SX[s] * half, axis.y, axis.z)), Vector((SX[s], 0, 0))) for s in "lr"}}
+        gear[rope] = kit.Matrix.Translation((0, at.y + end.y, at.z)) @ kit.Matrix.Rotation(2 * math.pi * turns * (t - under), 4, "X")
+        return gear
 
     held = kit.each_held(grips)
     return kit.make(ctx, pose, kit.cycle(seconds), ["calves"], ["quads", "forearms", "shoulders"], P=P, held=held, planted=(), camera=CAMERA, allow=TOUCH, jerk=keys.FLING, flies=True)

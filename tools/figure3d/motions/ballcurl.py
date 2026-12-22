@@ -23,13 +23,14 @@ def build(entry, ctx):
     def hips(rise):
         """The hips `rise` metres over where they lie, the shoulder blades still on the floor."""
         turn = math.degrees(math.asin(min(1, rise / trunk)))
-        lying.trunk(pitch=-turn)
+        bend = 1.5 * max(0.0, turn - 26)  # any higher and the upper back stays down while the spine bends
+        lying.trunk(pitch=-turn - bend / 2)
+        P.spine(bend, neck=(turn - bend / 2) * 0.92)
         now = P.head("upperarm_l")
         P.shift("pelvis", Vector((0, ground.y - now.y, ground.z - now.z + 0.018 * min(1, rise / 0.2))))
-        P.spine(0, neck=turn * 0.92)
 
     def pose(P, s):
-        hips(mix(0.235, 0.345, s) if ball else mix(0.075, 0.205, s))
+        hips(mix(0.235, 0.290, s) if ball else mix(0.075, 0.205, s))
         far = mix(-0.905, -0.500, s) if ball else mix(-0.915, -0.440, s)  # the ankles from the hip joints
         hip = P.hip_middle()
         out = {}
@@ -38,7 +39,7 @@ def build(entry, ctx):
             if ball:  # the heel rolls a quarter as far round the ball as it goes along
                 roll = rad(mix(-9, 14, s))
                 centre = Vector((x * wide, hip.y + far - 0.02, size))
-                foot = centre + (size + 0.052) * Vector((0, math.sin(roll), math.cos(roll)))
+                foot = centre + (size + 0.055) * Vector((0, math.sin(roll), math.cos(roll)))
             else:
                 foot = Vector((x * wide, hip.y + far, 0.0))
             tip = mix(-62, -38, s) if ball else mix(-58, -20, s)

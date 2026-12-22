@@ -21,10 +21,10 @@ def build(entry, ctx):
 
     def pose(P, t):
         r, l = way(t), way((t + 0.5) % 1.0)
-        plank.pose(high - 0.004, gaze=70)
+        plank.pose(high - 0.004, gaze=70, toes=())
         shift = 0.030 * (r["sway"] - l["sway"])
         P.shift("pelvis", Vector((shift, 0, 0)))
-        ball = Vector((0, 0.98, plank.ball))
+        ball = Vector((0, 0.965, plank.ball))
         for side in "lr":
             P.on_toes(side, (SX[side] * 0.235, ball.y, ball.z), 68, 0, Vector((0, -0.3, -1)))
         out = {}

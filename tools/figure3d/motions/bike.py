@@ -55,7 +55,7 @@ def ride(ctx, fan=False):
         for side in "lr":
             x, p = SX[side], pedal(side, t)
             tip = heel((t + (0.0 if side == "r" else 0.5)) % 1.0)
-            ball = p + Vector((x * (STEP - 0.004), 0.004, 0.010 + kit.BALL))
+            ball = p + Vector((x * (STEP - 0.004), 0.004, 0.0205 + kit.BALL))
             P.leg(side, P.ankle_on_toes(side, ball, tip, 3), Vector((x * 0.04, -1, 0.2)))
             P.foot(side, 3, tip)
 

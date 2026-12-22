@@ -263,12 +263,13 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
     _, dressed, polys = surface(body) if solids else ((), [], [])
     faces = [dressed[p[0]] for p in polys]
     sc = bpy.context.scene
-    fails, worst = {}, {}
+    fails, worst, when = {}, {}, {}
 
     def fail(size, text):
         """Keep each problem once, at the frame where it is worst."""
         what = text.split(": frame")[0]
         fails[what] = max(fails.get(what, (0, "")), (size, text))
+        when.setdefault(what, []).append(f)
 
     order = list(frames)[::step]
     if order[-1] != list(frames)[-1]:
@@ -340,4 +341,4 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
     worst["loop_deg"] = turn
     if turn > max(LOOP_DEG, (2.5 if flies else 1.5) * apart(before, last)):  # one more step of the same size is no jump
         fail(turn, f"loop: last frame differs by {turn:.1f} degrees")
-    return Report(ok=not fails, failures=[text for _, text in fails.values()], worst={k: round(v, 4) for k, v in worst.items()})
+    return Report(ok=not fails, failures=[f"{text} (frames {min(when[k])}-{max(when[k])})" for k, (_, text) in fails.items()], worst={k: round(v, 4) for k, v in worst.items()})

@@ -33,7 +33,7 @@ def build(entry, ctx):
         ankle = P.head("foot_l")
         under = ankle.z - skin.low("foot", "calf") if not heels else float(np.interp(tilt, *heels))
         P.shift("pelvis", Vector((0, heel[0] - ankle.y, rest + 0.001 + under - ankle.z)))
-        P.gaze(-90 + tilt + mix(8, 2, 0.5))
+        P.spine(0, neck=5)
 
     def find(want):
         lo, hi = -12.0, 50.0

@@ -8,6 +8,7 @@ import keys
 import kit
 from equipment import block, group, tube
 from kit import SX, Matrix, Vector
+from motions.burpee import soles
 
 LEGS, HELP = ["quads", "calves", "glutes"], ["hams", "abs"]
 
@@ -139,6 +140,7 @@ def climb(ctx, machine=False):
 def skater(ctx):
     """A leap from side to side: soft down on one leg, the other sweeps in behind it and the arms swing across."""
     P = kit.Poser(ctx.rig)
+    sole = soles(ctx, P)
     mid = keys.tracks({  # the same on both sides: half a round is one leap
         "z": {0: 0.815, 0.34: 0.95, 0.5: 1.06, 0.66: 0.95}, "pitch": {0: 40, 0.4: 24, 0.6: 24}, "flex": {0: 12, 0.5: 4}}, smooth=("z",))
     over = keys.tracks({  # + is to its left, where it stands at 0
@@ -159,7 +161,7 @@ def skater(ctx):
         for side in "lr":
             u = t if side == "l" else (t + 0.5) % 1.0
             f, a = foot(u), arm(u)
-            keys.step(P, side, f["x"], f["y"], f["up"], f["tip"], 8, (0.12, -1, 0))
+            keys.step(P, side, f["x"], f["y"], f["up"] + sole(f["tip"]), f["tip"], 8, (0.12, -1, 0))
             keys.arm(P, side, a["out"], a["ahead"], a["bend"], a["across"], lean=0.8 * m["pitch"])
         return {}
 

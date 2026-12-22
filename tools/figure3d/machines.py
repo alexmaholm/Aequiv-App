@@ -14,7 +14,7 @@ def leg_by(P, side, thigh, shin, point=0.0):
     knee = a + P.length[f"thigh_{side}"] * thigh.normalized()
     ankle = knee + P.length[f"calf_{side}"] * shin.normalized()
     off = (knee - a) - (knee - a).project(ankle - a)
-    P.leg(side, ankle, off if off.length > 0.004 else Vector((0, -1, 0)))
+    P.leg(side, ankle, off if off.length > 0.004 else Vector((0, thigh.z, -thigh.y)))  # straight: the front of the knee, whichever way the leg points
     turn = P.M[f"calf_{side}"].to_3x3() @ P.base[f"calf_{side}"].to_3x3().inverted()
     P.orient(f"foot_{side}", turn @ Matrix.Rotation(rad(point), 3, "X") @ P.flat_foot(side))
     return knee

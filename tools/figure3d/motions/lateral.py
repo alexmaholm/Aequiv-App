@@ -151,9 +151,9 @@ def on_side(ctx, lean=44.0):
 
     lie(0)
     far = max((p - hip).dot(left) for p in skin.points("spine", "pelvis") if 0.02 < (p - hip).dot(up) < 0.40 and abs(p.y) < 0.12)
-    c = hip + 0.235 * up + (far + 0.026) * left
+    c = hip + 0.145 * up + (far + 0.026) * left  # the armpit over the top edge of the pad
     low = c + 0.05 * left
-    pad = equipment.group("Bench", [equipment.block("BackPad", (0.26, 0.62, 0.08), (0, c.x, c.z), turn=90 - lean), tube("Rail", (0, c.x - 0.20 * up.x + 0.055 * left.x, c.z - 0.20 * up.z + 0.055 * left.z), (0, c.x + 0.20 * up.x + 0.055 * left.x, c.z + 0.20 * up.z + 0.055 * left.z), 0.024),
+    pad = equipment.group("Bench", [equipment.block("BackPad", (0.26, 0.46, 0.08), (0, c.x, c.z), turn=90 - lean), tube("Rail", (0, c.x - 0.16 * up.x + 0.055 * left.x, c.z - 0.16 * up.z + 0.055 * left.z), (0, c.x + 0.16 * up.x + 0.055 * left.x, c.z + 0.16 * up.z + 0.055 * left.z), 0.024),
         tube("Post", (0, low.x + 0.02, low.z - 0.03), (0, c.x + 0.12, 0.03), 0.034), tube("Beam", (0, c.x - 0.22, 0.028), (0, c.x + 0.40, 0.028), 0.028), *[tube("Foot", (-0.26, y, 0.028), (0.26, y, 0.028), 0.028) for y in (c.x - 0.22, c.x + 0.40)]])
     pad.matrix_world = kit.Matrix.Rotation(kit.rad(-90), 4, "Z")
 

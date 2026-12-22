@@ -1,6 +1,8 @@
 """Dumbbell pullover: the shoulder blades across a bench, the weight goes in an arc from over the chest to behind the head."""
 import math
 
+import numpy as np
+
 import equipment
 import kit
 from floorwork import CAMERA
@@ -16,23 +18,23 @@ def build(entry, ctx):
     bench = equipment.group("Bench", [equipment.block("Seat", (1.0, 0.32, 0.09), (0, EDGE + 0.16, TOP - 0.045)), *[tube("Leg", (x, EDGE + 0.16, TOP - 0.09), (x, EDGE + 0.16, 0.03), 0.028) for x in (-0.36, 0.36)],
                                       *[tube("Foot", (x, EDGE - 0.02, 0.026), (x, EDGE + 0.34, 0.026), 0.026) for x in (-0.36, 0.36)]])
     bell, half = equipment.dumbbell(longer=0.045), 0.045
-    along, deep = 0.36, [0.12]
+    along, deep = 0.36, [0.12, 0.12, 0.12]  # how high the hips lie for the blades to rest, at s = 0, 0.5 and 1
 
     def trunk(s):
         tilt = mix(6, 3, s)
         P.reset()
         d = Vector((0, math.cos(rad(tilt)), math.sin(rad(tilt))))
         up = Vector((0, -d.z, d.y))
-        P.hips(Vector((0, EDGE + 0.05, TOP)) + deep[0] * up - along * d, pitch=-90 + tilt)
+        P.hips(Vector((0, EDGE + 0.05, TOP)) + float(np.interp(s, (0, 0.5, 1), deep)) * up - along * d, pitch=-90 + tilt)
         P.spine(mix(-5, 2, s), neck=mix(26, 30, s))
         for side in "lr":
             x = SX[side]
             P.leg(side, Vector((x * 0.17, EDGE - along - 0.47, kit.ANKLE)), Vector((x * 0.20, -0.4, 1)))
             P.foot(side, 12)
 
-    for _ in range(5):
-        trunk(1.0)
-        deep[0] += TOP - 0.012 - min(p.z for p in skin.points("spine", "clavicle") if EDGE - 0.01 < p.y < EDGE + 0.25)
+    for i in 5 * (0, 1, 2):
+        trunk(i / 2)
+        deep[i] += TOP - 0.012 - min(p.z for p in skin.points("spine", "clavicle") if EDGE - 0.01 < p.y < EDGE + 0.25)
 
     def pose(P, s):
         trunk(s)

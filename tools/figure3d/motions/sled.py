@@ -5,6 +5,7 @@ import kit
 from cables import Line
 from kit import FORWARD, SX, UP, Vector
 from machines import SIDE
+from motions.burpee import soles
 
 
 def sled(y, poles=0.0, half=0.27):
@@ -28,6 +29,7 @@ def strides(table):
 
 def push(ctx):
     P = kit.Poser(ctx.rig)
+    sole = soles(ctx, P, 0.105)
     foot = strides({"y": {0.0: 0.115, 0.145: 0.275, 0.29: 0.435, 0.435: 0.595, 0.58: 0.755, 0.66: 0.775, 0.78: 0.44, 0.90: 0.045, 0.95: 0.055}, "up": {0.0: 0.0, 0.58: 0.0, 0.68: 0.065, 0.80: 0.115, 0.92: 0.045},
                     "tip": {0.0: 24, 0.30: 24, 0.58: 50, 0.68: 60, 0.86: 20, 0.95: 22}})
     lift = keys.tracks({"z": {0.04: 0.845, 0.29: 0.862, 0.54: 0.845, 0.79: 0.862}, "x": {0.04: 0.0, 0.29: -0.016, 0.54: 0.0, 0.79: 0.016}, "yaw": {0.04: -3.5, 0.54: 3.5}}, smooth=("z", "x", "yaw"))
@@ -41,7 +43,7 @@ def push(ctx):
         keys.body(P, (v["x"], 0.0, v["z"]), pitch=52, yaw=v["yaw"], flex=2, twist=-v["yaw"], gaze=38)
         for side in "lr":
             f = foot(side, t)
-            keys.step(P, side, 0.105, f["y"], max(0.0, f["up"]), f["tip"], 5, knee=(0.10, -1, -0.1))
+            keys.step(P, side, 0.105, f["y"], max(0.0, f["up"]) + sole(f["tip"]), f["tip"], 5, knee=(0.10, -1, -0.1))
         out = {}
         for side in "lr":
             at = Vector((SX[side] * grip.x, grip.y, grip.z))

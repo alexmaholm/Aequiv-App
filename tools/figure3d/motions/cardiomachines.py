@@ -81,7 +81,7 @@ def ski(ctx):
         "hip": {0.0: (0.0, 1.036), 0.10: (0.01, 1.032), 0.42: (0.155, 0.905), 0.50: (0.150, 0.910), 0.90: (0.0, 1.036)}, "pitch": {0.0: 3, 0.10: 6, 0.42: 40, 0.50: 39, 0.90: 3}, "flex": {0.0: -3, 0.12: 2, 0.42: 18, 0.50: 17, 0.90: -3}, "gaze": {0.0: -4, 0.42: 30, 0.50: 29, 0.90: -3},
         "at": {0.0: (0.165, -0.355, 1.970), 0.12: (0.180, -0.430, 1.700), 0.22: (0.200, -0.465, 1.350), 0.32: (0.235, -0.400, 0.990), 0.42: (0.268, -0.165, 0.735), 0.50: (0.268, -0.150, 0.735), 0.62: (0.245, -0.345, 0.960), 0.76: (0.205, -0.440, 1.420), 0.90: (0.170, -0.370, 1.900)},
         "pole": {0.0: (0.75, -0.1, -0.6), 0.22: (0.8, 0.35, -0.6), 0.42: (0.6, 1.0, 0.2), 0.50: (0.6, 1.0, 0.2), 0.76: (0.8, 0.3, -0.6)}, "thumb": {0.0: (-1, 0, 0), 0.22: (-1, -0.15, 0), 0.42: (-0.75, -0.65, 0), 0.50: (-0.75, -0.65, 0), 0.80: (-1, -0.1, 0)},
-        "blade": {0.0: (25, 2), 0.22: (4, 10), 0.42: (0, 4), 0.50: (0, 4), 0.76: (6, 8)}})
+        "blade": {0.0: (25, 2), 0.22: (4, 10), 0.42: (0, 4), 0.50: (0, 4), 0.76: (6, 8)}, "back": {0.0: 0, 0.24: 0, 0.40: 26, 0.52: 26, 0.70: 0}})  # at the bottom the wrist bends clear of the strap
 
     def pose(P, t):
         v = way(t)
@@ -93,7 +93,7 @@ def ski(ctx):
             keys.step(P, side, 0.125, 0.0, 0.0, 0, 8, knee=(0.14, -1, 0))
             at, thumb = m(v["at"]), m(v["thumb"]).normalized()
             f = lines[side].frame(at, thumb)
-            P.hold(side, at, thumb, m(v["pole"]), blade=tuple(v["blade"]))
+            P.hold(side, at, thumb, m(v["pole"]), tilt=v["back"], blade=tuple(v["blade"]))
             out.update({handles[side]: f, **lines[side].lay(f, 0.11)})
         return out
 
@@ -105,32 +105,33 @@ def ladder(ctx):
     """Climbing a belt of rungs that rolls down towards the figure: right hand with left foot, then the other two."""
     P, tube, block = kit.Poser(ctx.rig), equipment.tube, equipment.block
     hands.use(P, "loose")
-    slope, gap, stance = rad(40), 0.26, 0.60  # the slope, between the rungs, and the part of a round a hand or foot rides down
+    slope, gap, stance = rad(40), 0.22, 0.60  # the slope, between the rungs, and the part of a round a hand or foot rides down
     up, out, start = Vector((0, -math.cos(slope), math.sin(slope))), Vector((0, math.sin(slope), math.cos(slope))), Vector((0, 0.10, 0.83))
     on = lambda a, b, x=0.0: start + a * up + b * out + Vector((x, 0, 0))
     low, high, half = -1.02, 1.00, 0.30
-    rungs = equipment.group("Rungs", [tube("Shaft", on(i * gap, 0, -half + 0.03), on(i * gap, 0, half - 0.03), 0.0165, "iron") for i in range(-4, 5)])
+    rungs = equipment.group("Rungs", [tube("Shaft", on(i * gap, 0, -half + 0.03), on(i * gap, 0, half - 0.03), 0.0165, "iron") for i in range(-4, 6)])
     turn = math.degrees(slope)
     end = lambda a, long: block("Cover", (2 * half + 0.09, long, 0.13), on(a, -0.01), "steel", 0.02, turn=-turn)
-    still = equipment.group("Ladder", [*[tube("Rail", on(low - 0.12, 0, x * half), on(high + 0.05, 0, x * half), 0.030) for x in (1, -1)], end(low - 0.17, 0.34), end(high + 0.06, 0.18),
+    still = equipment.group("Ladder", [*[tube("Rail", on(low - 0.12, 0, x * half), on(high + 0.05, 0, x * half), 0.030) for x in (1, -1)], end(low - 0.09, 0.20), end(high + 0.06, 0.18),
         *[m for x in (1, -1) for m in (tube("Post", on(high - 0.06, -0.02, x * half), (x * half, on(high - 0.06, 0).y - 0.10, 0.03), 0.030), tube("Foot", (x * half, on(high, 0).y - 0.30, 0.028), (x * half, on(low, 0).y + 0.28, 0.028), 0.028))],
         tube("Cross", (-half, on(high, 0).y - 0.10, 0.028), (half, on(high, 0).y - 0.10, 0.028), 0.026)])
     travel = 2 * gap
     ride = keys.tracks({"a": {**{round(stance * k / 4, 4): -travel * stance * k / 4 for k in range(5)}, 0.68: -travel * stance - 0.018, 0.80: -travel * stance * 0.42, 0.93: 0.030, 0.97: 0.0156}, "b": {0.0: 0.0, stance: 0.0, 0.70: 0.090, 0.84: 0.105, 0.97: 0.012}})
-    lean = keys.tracks({"a": {0.10: 0.020, 0.35: 0.035, 0.60: 0.020, 0.85: 0.035}, "x": {0.05: 0.014, 0.55: -0.014}, "yaw": {0.05: 4, 0.55: -4}}, smooth=("a", "x", "yaw"))
+    lean = keys.tracks({"a": {0.10: 0.080, 0.35: 0.095, 0.60: 0.080, 0.85: 0.095}, "x": {0.05: 0.014, 0.55: -0.014}, "yaw": {0.05: 4, 0.55: -4}}, smooth=("a", "x", "yaw"))
 
     def pose(P, t):
         v = lean(t)
         P.reset()
-        keys.body(P, on(v["a"], 0.485, v["x"]), pitch=50, yaw=v["yaw"], flex=5, twist=-1.6 * v["yaw"], gaze=22)
+        keys.body(P, on(v["a"], 0.62, v["x"]), pitch=65,  # far enough out for the knees to pass over the rungs
+                  yaw=v["yaw"], flex=5, twist=-1.6 * v["yaw"], gaze=22)
         for side in "lr":
             x = SX[side]
             f, h = ride((t + (0.5 if side == "r" else 0.0)) % 1.0), ride((t + (0.0 if side == "r" else 0.5)) % 1.0)
             ball = on(-2 * gap + f["a"], f["b"], x * 0.125) + Vector((0, 0.006, 0.0165 + kit.BALL))
             tip = 14 + 120 * f["b"]
-            P.leg(side, P.ankle_on_toes(side, ball, tip, 5), Vector((x * 0.25, -1, 0.35)))
+            P.leg(side, P.ankle_on_toes(side, ball, tip, 5), Vector((x * 0.38, -1, 0.35)))
             P.foot(side, 5, tip)
-            wrist = on(3 * gap + h["a"], h["b"], x * 0.215) + 0.052 * out - 0.085 * up
+            wrist = on(3 * gap + h["a"], h["b"], x * 0.196) + 0.052 * out - 0.085 * up
             P.arm(side, wrist, Vector((x * 0.85, 0.75, -0.4)), blade=(10 + 30 * h["a"], 8))
             P.hand(side, (up + 0.10 * out).normalized(), Vector((-x * 0.10, 0, 0)) - out)
         return {rungs: Matrix.Translation(-((t * travel) % gap) * up)}

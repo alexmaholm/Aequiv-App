@@ -3,6 +3,7 @@ import hands
 import keys
 import kit
 from kit import SX, Vector, mix
+from motions.burpee import soles
 from motions.pushup import CAMERA, Plank
 
 
@@ -55,7 +56,7 @@ def bear(ctx):
     skin = kit.Skin(ctx, P)
     for side in "lr":
         kit.palm(P, side, Vector((SX[side] * 0.3, -0.35, 1.2)), Vector((SX[side], 0.5, 0)))
-    wrist = skin.under("hand_l", *kit.HAND) - 0.001
+    wrist, sole = skin.under("hand_l", *kit.HAND) - 0.001, soles(ctx, P)
     hand, foot = crawl(-0.640, -0.640 + TRAVEL, 0.055), crawl(0.245, 0.245 + TRAVEL, 0.050)
     sway = keys.tracks({"x": {0.30: 0.020, 0.80: -0.020}, "z": {0.05: 0.632, 0.30: 0.642, 0.55: 0.632, 0.80: 0.642}, "roll": {0.30: 1.6, 0.80: -1.6}, "yaw": {0.02: 3.5, 0.52: -3.5}}, smooth=("x", "z", "roll", "yaw"))
 
@@ -66,10 +67,10 @@ def bear(ctx):
         for side in "lr":
             x = SX[side]
             h, f = hand((t + (0.0 if side == "r" else 0.5)) % 1.0), foot((t + (0.5 if side == "r" else 0.0)) % 1.0)
-            ball = Vector((x * 0.125, f["y"], kit.BALL + keys.ROLLED + max(0.0, f["up"])))
-            tip = mix(62, 78, (f["y"] - 0.245) / TRAVEL)
+            tip = mix(46, 60, (f["y"] - 0.245) / TRAVEL)
+            ball = Vector((x * 0.125, f["y"], kit.BALL + keys.ROLLED + sole(tip) + max(0.0, f["up"])))
             P.leg(side, P.ankle_on_toes(side, ball, tip, 2), Vector((x * 0.05, -1, -0.6)))
-            P.foot(side, 2, tip, ball=min(60, tip))
+            P.foot(side, 2, tip, ball=tip)
             kit.palm(P, side, Vector((x * 0.205, h["y"], wrist + max(0.0, h["up"]))), Vector((x * 0.6, 1, 0)), 6)
         return {}
 
