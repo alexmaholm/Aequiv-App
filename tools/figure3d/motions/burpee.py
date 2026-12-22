@@ -8,6 +8,7 @@ import hands
 import keys
 import kit
 from gait import CAMERA, TOUCH
+from keys import soles
 from kit import LEFT, SX, Vector, mix
 
 SPOT, BACK, TIP = -0.375, 1.020, 60  # where the wrists stand, the ankles in the plank (as if flat), the heels up there
@@ -24,19 +25,6 @@ def wrist_height(ctx, P):
     high = skin.under("hand_l", *kit.HAND) - 0.001
     P.reset()
     return high
-
-
-def soles(ctx, P, wide=0.12):
-    """How much higher a foot has to stand for its skin to rest on the floor, by how far it is tipped up on its toes, or
-    below zero back on its heel."""
-    skin, tips, up = kit.Skin(ctx, P), (-75, -40, 0, 15, 30, 45, 60), []
-    for tip in tips:
-        P.reset()
-        P.hips((0, 0, 0.90))
-        keys.step(P, "l", wide, 0.0, 0.0, tip, 7)
-        up.append(-0.001 - skin.low("foot_l", "ball_l") if tip else 0.0)
-    P.reset()
-    return lambda tip: float(np.interp(tip, tips, up))
 
 
 def over_floor(a, b, upper, lower, pole, least):

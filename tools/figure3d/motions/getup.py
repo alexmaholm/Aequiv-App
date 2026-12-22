@@ -8,8 +8,9 @@ import hands
 import keys
 import kit
 from gait import CAMERA, TOUCH
+from keys import soles
 from kit import SX, Matrix, Quaternion, Vector, mix, rad
-from motions.burpee import WALK, over_floor, soles, wrist_height
+from motions.burpee import WALK, over_floor, wrist_height
 from motions.lunge import KNEE as UP
 
 SPOT, FOOT = (0.560, 0.380), (0.170, -0.420)  # the right hand on the floor and the left foot, which never leaves it

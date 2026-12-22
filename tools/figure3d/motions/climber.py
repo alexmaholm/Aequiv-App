@@ -2,8 +2,8 @@
 import hands
 import keys
 import kit
+from keys import soles
 from kit import SX, Vector, mix
-from motions.burpee import soles
 from motions.pushup import CAMERA, Plank
 
 

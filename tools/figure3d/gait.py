@@ -46,7 +46,8 @@ KNEES = Style(0.8, 0.34, -0.03, 0.03, 26, 30, ((0.22, 0.10, 0.22, 52), (0.5, -0.
 class Stride:
     """The legs and the body of a Style, posed at the time t of the round."""
 
-    def __init__(self, P, style, slope=0.0, ground=0.0):
+    def __init__(self, ctx, P, style, slope=0.0, ground=0.0):
+        self.sole = keys.soles(ctx, P, style.width)
         self.P, self.style, self.slope, self.ground = P, style, slope, ground
         d, e = style.duty, style.flat
         at = lambda u: style.front + (style.back - style.front) * u  # even speed over the ground
@@ -69,7 +70,8 @@ class Stride:
         P.turn("neck_01", kit.Quaternion((0, 0, 1), kit.rad(-0.8 * st.turn * step)))  # the face stays ahead
         for side in "lr":
             u = t if side == "l" else (t + 0.5) % 1.0
-            keys.step(P, side, st.width, self.y(u), max(0.0, self.clear(u)), self.tip(u), slope=self.slope, ground=self.ground)
+            tip = self.tip(u)
+            keys.step(P, side, st.width, self.y(u), max(0.0, self.clear(u)) + self.sole(tip), tip, slope=self.slope, ground=self.ground)
 
     def swing(self, side, t):
         """(ahead, elbow) of an arm: it goes with the other leg."""
@@ -85,7 +87,7 @@ class Stride:
 
 def run(ctx, style, muscles, helping, slope=0.0, ground=0.0, static=(), camera=CAMERA, soft=None):
     P = kit.Poser(ctx.rig)
-    stride = Stride(P, style, slope, ground)
+    stride = Stride(ctx, P, style, slope, ground)
 
     def pose(P, t):
         stride.pose(t)

@@ -3,9 +3,9 @@ import equipment
 import keys
 import kit
 from cables import Line
+from keys import soles
 from kit import FORWARD, SX, UP, Vector
 from machines import SIDE
-from motions.burpee import soles
 
 
 def sled(y, poles=0.0, half=0.27):

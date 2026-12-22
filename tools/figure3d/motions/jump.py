@@ -6,8 +6,8 @@ import hands
 import keys
 import kit
 from gait import CAMERA, TOUCH
+from keys import soles
 from kit import SX, Vector, mix
-from motions.burpee import soles
 
 LEGS, HELP = ["quads", "glutes", "calves"], ["hams", "core"]
 

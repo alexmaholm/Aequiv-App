@@ -198,7 +198,7 @@ def waiter(ctx, side="r"):
     import hands
     hands.use(P, "loose", sides=other)
     style = dataclasses.replace(gait.WALK, seconds=1.13, front=-0.33, back=0.35, lean=2, turn=5, swing=((0.28, 0.25, 0.05, 48), (0.55, -0.06, 0.035, 14), (0.82, -0.35, 0.035, -12)), strike=-17, push=44)
-    stride = gait.Stride(P, style)
+    stride = gait.Stride(ctx, P, style)
 
     def pose(P, t):
         stride.pose(t, twist=0.8)

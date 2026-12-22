@@ -89,6 +89,19 @@ def step(P, side, x, y, clear=0.0, tip=0.0, toes=4.0, knee=(0.04, -1, 0), ground
     P.foot(side, toes, tip - slope, ball=bend)
 
 
+def soles(ctx, P, wide=0.12):
+    """How much higher a foot has to stand for its skin to rest on the floor, by how far it is tipped up on its toes, or
+    below zero back on its heel."""
+    skin, tips, up = kit.Skin(ctx, P), (-75, -40, 0, 15, 30, 45, 60), []
+    for tip in tips:
+        P.reset()
+        P.hips((0, 0, 0.90))
+        step(P, "l", wide, 0.0, 0.0, tip, 7)
+        up.append(-0.001 - skin.low("foot_l", "ball_l") if tip else 0.0)
+    P.reset()
+    return lambda tip: float(np.interp(tip, tips, up))
+
+
 def arm(P, side, out, ahead, bend, across=0.0, palm=None, blade=None, lean=0.0):
     """A free arm by its angles: the upper arm `out` from the side and `ahead` to the front, the elbow bent `bend`,
     the forearm `across` degrees towards the middle. `lean` turns the arm with a trunk that leans forward."""

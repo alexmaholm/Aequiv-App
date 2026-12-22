@@ -7,8 +7,8 @@ import gait
 import keys
 import kit
 from equipment import block, group, tube
+from keys import soles
 from kit import SX, Matrix, Vector
-from motions.burpee import soles
 
 LEGS, HELP = ["quads", "calves", "glutes"], ["hams", "abs"]
 
@@ -41,7 +41,7 @@ def poles(ctx):
     """Nordic walking: each pole is planted with the other side's foot and pushes back past the hip."""
     P = kit.Poser(ctx.rig)
     style = replace(gait.WALK, ahead=2, reach=30, elbow=38, give=14, lean=8)
-    stride = gait.Stride(P, style)
+    stride = gait.Stride(ctx, P, style)
     long = 1.27
     pole = {s: group(f"Pole_{s}", [equipment.cylinder("Shaft", equipment.BAR_RADIUS, 0.15, 0.02, "rubber"), equipment.cylinder("ShaftLow", 0.0065, long, 0.02 - long / 2, "iron"),
                                    equipment.cylinder("Tip", 0.016, 0.03, 0.035 - long, "rubber")]) for s in "lr"}
