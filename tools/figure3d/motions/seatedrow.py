@@ -39,7 +39,7 @@ def build(entry, ctx):
         sit.pose(mix(16, -5, s), gaze=mix(6, 2, s), legs=False)
         legs()
         a = P.head("upperarm_l")
-        far = Vector((0, a.y, a.z)) + front(66, 0.585)
+        far = Vector((0, a.y, a.z)) + front(66, 0.625)
         at = far.lerp(near, s) if near else far
         return two_hands(P, line, bar, at, 0.19, (mix(0.8, 0.45, s), mix(0.3, 1, s), -0.6), blade=(0, mix(12, -13, s)))
 

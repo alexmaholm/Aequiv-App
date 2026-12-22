@@ -107,7 +107,7 @@ def pulldown(ctx):
     def pose(P, s):
         sit.pose(mix(-3, -14, s), gaze=mix(-10, -8, s))
         a = P.head("upperarm_l")
-        far = Vector((0, a.y - 0.13, a.z + 0.60))
+        far = Vector((0, a.y - 0.13, a.z + 0.625))
         at = far.lerp(near, s) if near else far
         return two_hands(P, line, bar, at, 0.37, mixv((0.7, 0.1, -0.7), (0.7, 0.35, -1), s), blade=(mix(26, 2, s), mix(0, -9, s)))
 

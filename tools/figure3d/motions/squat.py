@@ -4,7 +4,7 @@ import hands
 import kit
 from kit import FORWARD, LEFT, SX, UP, Vector, direction, mix, mixv
 
-TOP, BOTTOM = kit.HIP, 0.50  # hip joints over the floor; the thighs are level at the bottom
+TOP, BOTTOM = kit.HIP, 0.40  # hip joints over the floor; the thighs are level at the bottom
 WORK = ["quads", "glutes"]
 HELP = ["hams"]
 
@@ -64,7 +64,7 @@ def goblet(ctx):
 
     def pose(P, s):
         def place(back):
-            down(P, s, back, 30, width=0.205, toes=28, bottom=0.46)
+            down(P, s, back, 30, width=0.205, toes=28, bottom=0.40)
             m = P.M["spine_03"] @ P.rest["spine_03"].inverted()
             turn = m.to_3x3() @ kit.Matrix.Rotation(kit.rad(-0.6 * 30 * s), 3, "X")  # the bell stays nearly upright
             root = kit.Matrix.Translation(kit.on_body(P, "spine_03", chest)) @ turn.to_4x4()
@@ -107,7 +107,7 @@ def dumbbells(ctx):
 
     def pose(P, s):
         def place(back):
-            down(P, s, back, 34, width=0.125, toes=8, bottom=0.53)
+            down(P, s, back, 34, width=0.125, toes=8, bottom=0.40)
             out = {gear[side]: kit.hang(P, side, out=mix(13, 16, s)) for side in "lr"}
             return out, [(12, m.translation) for m in out.values()]
         return kit.balanced(P, place)
