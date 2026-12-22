@@ -52,12 +52,13 @@ def over_floor(a, b, upper, lower, pole, least):
     return share * up + math.sqrt(1 - share * share) * (p - p.dot(up) * up).normalized()
 
 
-def stand(P, side, wide, y, up, tip, toes, knee, sole):
-    """The foot on its place, or on its way there with the knee kept off the floor."""
+def stand(P, side, wide, y, up, tip, toes, knee, sole, ground=0.0):
+    """The foot on its place, or on its way there with the knee kept off the floor. `ground` is the height of what is
+    under the foot, where its toes lie flat."""
     up = max(0.0, up) + sole(tip)
     a, ankle, s = P.head(f"thigh_{side}"), keys.tipped(P, side, wide, y, up, tip, toes), SX[side]
     p = over_floor(a, ankle, P.length[f"thigh_{side}"], P.length[f"calf_{side}"], Vector((s * knee[0], knee[1], knee[2])), 0.090)
-    keys.step(P, side, wide, y, up, tip, toes, knee=(s * p.x, p.y, p.z))
+    keys.step(P, side, wide, y, up - ground, tip, toes, knee=(s * p.x, p.y, p.z), ground=ground)
 
 
 def table(push=False, at=0.0):
@@ -85,8 +86,9 @@ def join(*tables):
     return {n: {k: v for t in tables for k, v in t.get(n, {}).items()} for n in names}
 
 
-def play(ctx, total, moves, work, muscles=WORK, helping=HELP, at=0.0, still=(), wide=0.120, out=0.245, P=None, wrist=None, flies=True):
-    """`moves` is a table of keys in seconds, or a function of the time 0..1 that gives the values."""
+def play(ctx, total, moves, work, muscles=WORK, helping=HELP, at=0.0, still=(), wide=0.120, out=0.245, P=None, wrist=None, flies=True, ground=lambda y: 0.0):
+    """`moves` is a table of keys in seconds, or a function of the time 0..1 that gives the values. `ground` is the
+    height of what is under a foot whose ankle is at y."""
     P = P or kit.Poser(ctx.rig)
     wrist, sole = wrist or wrist_height(ctx, P), soles(ctx, P, wide)
     way = moves if callable(moves) else keys.timed(total, moves)
@@ -99,7 +101,7 @@ def play(ctx, total, moves, work, muscles=WORK, helping=HELP, at=0.0, still=(), 
         hands.blend(P, "loose", "flat", g)
         for side in "lr":
             one = lambda n, d=0.0: v.get(f"{n}_{side}", v.get(n, d))
-            stand(P, side, wide, one("y"), one("up"), one("tip"), 7, (mix(0.18, 0.05, max(0.0, min(1.0, one("y") - at))), -1, 0), sole)
+            stand(P, side, wide, one("y"), one("up"), one("tip"), 7, (mix(0.18, 0.05, max(0.0, min(1.0, one("y") - at))), -1, 0), sole, ground(one("y")))
             keys.arm(P, side, one("out"), one("ahead"), one("bend"), 4)
             keys.plant(P, side, g, (out, at + one("spot", SPOT), wrist + max(0.0, one("lift"))), pole=(0.55, 1.0, 0.35))
         return {}
@@ -143,7 +145,7 @@ def on_box(ctx):
     for side, last in (("r", right), ("l", left)):
         for n in ("y", "up", "tip"):
             moves[f"{n}_{side}"] = {**{k: x for k, x in moves[n].items()}, **both[n], **last[n]}
-    return play(ctx, off + 1.75, moves, {0: 0.45, 0.5: 0.8, t: 1, land: 1, stand: 0.6, off + 0.5: 0.6, off + 1.6: 0.45}, ["quads", "glutes", "chest"], ["shoulders", "triceps", "calves", "core"], at=at, still=[box])
+    return play(ctx, off + 1.75, moves, {0: 0.45, 0.5: 0.8, t: 1, land: 1, stand: 0.6, off + 0.5: 0.6, off + 1.6: 0.45}, ["quads", "glutes", "chest"], ["shoulders", "triceps", "calves", "core"], at=at, still=[box], ground=lambda y: top * kit.ease((far + 0.40 - y) / 0.25))
 
 
 BELL, APART = max(p[1] for p in equipment.PLATES) + 0.0005, 0.215  # a dumbbell's middle over the floor, and how far to the side

@@ -94,7 +94,7 @@ def getup(ctx):
         pole = Vector(v["elbow"])
         for _ in range(3):  # the shoulder follows the arm, so where the elbow rests is found step by step
             keys.plant(P, "r", v["plant"], (*SPOT, wrist), out=v["palm"], pole=pole)
-            p = over_floor(P.head("upperarm_r"), P.head("hand_r"), P.length["upperarm_r"], P.length["lowerarm_r"], Vector((-pole.x, pole.y, pole.z)), 0.065)
+            p = over_floor(P.head("upperarm_r"), P.head("hand_r"), P.length["upperarm_r"], P.length["lowerarm_r"], Vector((-pole.x, pole.y, pole.z)), 0.075)
             pole = Vector((-p.x, p.y, p.z))
         a = P.head("upperarm_l")
         thumb = kit.BACK
@@ -105,7 +105,7 @@ def getup(ctx):
     for _ in range(2):  # while the figure lies and sits its skin rests on the floor, whatever way it leans
         for i, t in enumerate(when):
             pose(P, t / total)
-            floor = mix(-0.002, 0.004, kit.ease((t - ELBOW) / (HAND - ELBOW)))  # sitting on a hip folds the skin a little further down
+            floor = mix(-0.0005, 0.004, kit.ease((t - ELBOW) / (HAND - ELBOW)))  # sitting on a hip folds the skin a little further down
             rest[i] += (floor - skin.low("pelvis", "thigh", "spine", "clavicle", "neck", "head")) / max(0.2, fade(t))
     return kit.make(ctx, pose, keys.pulse(total, keys.track({0: 0.5, 0.10: 0.9, 0.3: 1, 0.42: 0.8, 0.5: 0.6, 0.6: 0.8, 0.9: 0.8})), ["core", "shoulders", "glutes"], ["quads", "triceps", "back"], P=P,
                     held=[kit.Held("l", equipment.parts(bell)[0], bell)], planted=("foot_l", "ball_l"), slack=0.006, camera=CAMERA, jerk=keys.FLING, soft={"Bell": 0.014}, allow=[*TOUCH, *WALK, ("arm", "torso"), ("leg", "torso")])
