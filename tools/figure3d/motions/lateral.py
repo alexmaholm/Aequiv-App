@@ -45,7 +45,7 @@ def one_cable(ctx, side="r"):
     def pose(P, s):
         kit.stand(P)
         arms_down(P, sides="l" if side == "r" else "r")
-        u, v = Vector((x * 0.02, -0.46, -1)).normalized(), swing(88, 16, side)
+        u, v = Vector((x * 0.02, -0.56, -1)).normalized(), swing(88, 16, side)
         d = u.slerp(v, s)
         fore = (d + 0.10 * FORWARD + Vector((0, 0, -0.02))).normalized()
         to = lambda at: (line.exit - at).normalized()

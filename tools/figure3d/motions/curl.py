@@ -46,12 +46,12 @@ def barbell(ctx, drag=False):
     def pose(P, s):
         kit.stand(P)
         shoulder = P.head("upperarm_l")
-        a = kit.rad(mix(LOW, 132, s))
+        a = kit.rad(mix(22, 132, s))  # the bar starts in front of the thighs, not between them
         if drag:  # the bar slides up the body and the elbows go back
-            at = Vector((0, mix(-0.215, -0.235, s), mix(0.93, 1.32, s)))
+            at = Vector((0, mix(-0.205, -0.235, s), mix(0.985, 1.32, s)))
             pole = (0.12, 1, -0.25)
         else:
-            elbow = shoulder + P.length["upperarm_l"] * direction(4, mix(1, 8, s))
+            elbow = shoulder + P.length["upperarm_l"] * direction(4, mix(14, 9, s))
             reach = P.length["lowerarm_l"] + 0.078
             at = Vector((0, elbow.y - reach * kit.math.sin(a), elbow.z - reach * kit.math.cos(a)))
             at += 0.036 * Vector((0, -kit.math.cos(a), kit.math.sin(a)))
@@ -72,8 +72,8 @@ def cable(ctx, rope=False):
     def pose(P, s):
         kit.stand(P)
         shoulder = P.head("upperarm_l")
-        a = kit.rad(mix(36 if rope else 32, 128, s))
-        elbow = shoulder + P.length["upperarm_l"] * direction(11, mix(3, 9, s))
+        a = kit.rad(mix(48 if rope else 32, 128, s))  # the rope's tails hang below the fists: clear of the thighs
+        elbow = shoulder + P.length["upperarm_l"] * direction(11, mix(8 if rope else 3, 9, s))
         fore = Vector((0, -kit.math.sin(a), -kit.math.cos(a)))
         square = Vector((0, -kit.math.cos(a), kit.math.sin(a)))  # up out of the fist
         at = elbow + (P.length["lowerarm_l"] + 0.078) * fore

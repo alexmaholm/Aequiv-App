@@ -7,10 +7,10 @@ from kit import SX, Vector, mix
 HANDLE = 0.11  # from the grip to the hook
 
 
-def sweep(ctx, pulley, wide, close, lean, muscles, helping):
-    """`wide` and `close` are the left hand's places, from the shoulder joint."""
+def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, -0.75, 0.65), tilt=0):
+    """`wide` and `close` are the left hand's places, from the shoulder joint; `up` is roughly where its thumb points."""
     P = kit.Poser(ctx.rig)
-    lines = {s: Line((SX[s] * 1.12, -0.15), pulley, name=f"Tower_{s}") for s in "lr"}
+    lines = {s: Line((SX[s] * 1.12, tower), pulley, name=f"Tower_{s}") for s in "lr"}
     grips = {s: equipment.handle(f"Handle_{s}") for s in "lr"}
 
     def pose(P, s):
@@ -25,9 +25,9 @@ def sweep(ctx, pulley, wide, close, lean, muscles, helping):
             at = a + Vector((x * w.x, w.y, w.z))
             c = (lines[side].exit - at).normalized()
             thumb = c.cross(at - a).normalized()  # square to the cable and the arm: the wrist runs between the straps
-            if thumb.dot(Vector((0, -0.75, 0.65))) < 0:
+            if thumb.dot(Vector((x * up[0], up[1], up[2]))) < 0:
                 thumb = -thumb
-            P.hold(side, at, thumb, Vector((x * 0.6, 0.7, -0.8)))
+            P.hold(side, at, thumb, Vector((x * 0.6, 0.7, -0.8)), tilt=tilt)
             m = lines[side].frame(at, thumb)
             out[grips[side]] = m
             out.update(lines[side].lay(m, HANDLE))
@@ -43,5 +43,5 @@ def build(entry, ctx):
     if key == "crossover.base.cable":
         return sweep(ctx, 1.98, (0.50, 0.02, 0.06), (-0.125, -0.42, -0.34), 14, ["chest"], ["delt_front"])
     if key == "crossover.crossoverlow.cable":
-        return sweep(ctx, 0.16, (0.40, 0.00, -0.40), (-0.125, -0.52, 0.02), 6, ["chest"], ["delt_front"])
+        return sweep(ctx, 0.16, (0.41, -0.05, -0.38), (-0.125, -0.52, 0.02), 6, ["chest"], ["delt_front"], tower=0.14, up=(0.8, 0, 0.6), tilt=12)  # a step in front of the towers
     raise NotImplementedError(f"{key}: not made yet")

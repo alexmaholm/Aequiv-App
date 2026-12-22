@@ -121,6 +121,8 @@ def self_clashes(body, allow=()):
 
 
 PIERCE = 0.003  # equipment may enter the skin this far where nothing else is said
+LONG = 0.02  # metres: shorter edges cannot cross the body unseen
+CLOTH = 0.006  # the shorts have an inside too: out of the cloth is not out of the body
 GRIPPED = ("Handle", "Shaft", "Horn", "Knee")  # held parts: how the hand meets them is what contacts measure
 
 
@@ -168,6 +170,55 @@ def pierced(pts, kinds, ob):
     return worst
 
 
+def surface(body):
+    """What equipment must stay out of: the skin with the shorts over it, as (points, bone kind per point, polygons)."""
+    points, kinds, polys = [], [], []
+    for ob in (body, bpy.data.objects.get("AequivAthlete.shorts")):
+        if ob:
+            base = len(points)
+            points += contact.skin(ob)[0]
+            kinds += [kind(n) for n in bone_names(ob)]
+            me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+            polys += [tuple(i + base for i in p.vertices) for p in me.polygons]
+    return points, kinds, polys
+
+
+def depth_at(tree, p):
+    """How far inside the skin a point lies; 0 outside."""
+    at, n, _, dist = tree.find_nearest(p)
+    return dist if (p - at).dot(n) < 0 else 0.0
+
+
+def through(tree, faces, ob):
+    """How deep a long edge of the equipment runs inside the body, and where: a thin bar can pass right through a leg
+    without a single point of the skin inside it. `faces` is the bone kind per polygon of the skin's `tree`."""
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    at = [ob.matrix_world @ v.co for v in me.vertices]
+    gripped = ob.name.startswith(GRIPPED)
+    worst = (0.0, "")
+    for e in me.edges:
+        a, b = (at[i] for i in e.vertices)
+        length = (b - a).length
+        if length < LONG:
+            continue
+        d, t, entry, where = (b - a) / length, 0.0, None, ""
+        while True:
+            _, n, face, dist = tree.ray_cast(a + t * d, d, length - t)
+            if face is None:
+                break
+            t += dist + 1e-5
+            if gripped and faces[face] in HAND:
+                continue
+            if n.dot(d) < 0:
+                entry, where = t if entry is None else entry, faces[face]
+            elif entry is None or t - entry > CLOTH:
+                worst = max(worst, (depth_at(tree, a + ((entry or 0.0) + t) / 2 * d), faces[face]))
+                entry = None
+        if entry is not None:
+            worst = max(worst, (depth_at(tree, b), where))
+    return worst
+
+
 def _contact_gap(c, pts, normals):
     if c.kind == "cylinder":
         mw = c.obj.matrix_world
@@ -197,6 +248,8 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
                         (HAND if kind(a.bone) in HAND else {"foot", "ball"} if kind(a.bone) in ("foot", "ball") else {kind(a.bone)})]
                for a in anchors}
     shorts = bpy.data.objects.get("AequivAthlete.shorts")
+    _, dressed, polys = surface(body) if solids else ((), [], [])
+    faces = [dressed[p[0]] for p in polys]
     sc = bpy.context.scene
     fails, worst = [], {}
     order = list(frames)[::step]
@@ -223,9 +276,11 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
                 fails.append(f"{key}: frame {f} sinks {-gap * 1000:.1f} mm into the body")
             elif gap > c.max_gap:
                 fails.append(f"{key}: frame {f} floats {gap * 1000:.1f} mm off the body")
-        cloud = np.array(pts) if solids else None
+        if solids:
+            cover = pts + (contact.skin(shorts)[0] if shorts else [])
+            cloud, tree = np.array(cover), BVHTree.FromPolygons(cover, polys)
         for ob in solids:
-            depth, where = pierced(cloud, kinds, ob)
+            depth, where = max(pierced(cloud, dressed, ob), through(tree, faces, ob))
             stem = ob.name.split(".")[0]
             key = f"pierce:{stem}"
             worst[key] = max(worst.get(key, 0.0), depth)

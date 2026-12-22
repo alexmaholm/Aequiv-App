@@ -64,6 +64,16 @@ class Checks(unittest.TestCase):
         finally:
             bpy.data.objects.remove(bar, do_unlink=True)
 
+    def test_thin_bar_through_the_thighs_fails(self):
+        """No point of the skin lies inside it: only the bar's own edges can tell."""
+        bar = bar_at(rigs.world(self.rig, "thigh_l").lerp(rigs.world(self.rig, "calf_l"), 0.4) * Vector((0, 1, 1)), 0.012)
+        bar.name = "Shaft"
+        try:
+            r = self.run_checks(solids=[bar])
+            self.assertTrue(any(f.startswith("pierce:Shaft") for f in r.failures), r.failures)
+        finally:
+            bpy.data.objects.remove(bar, do_unlink=True)
+
     def test_sliding_foot_fails(self):
         key_pelvis(self.rig, 1, (0, 0, 0))
         key_pelvis(self.rig, 10, self.world_offset("pelvis", Vector((0.01, 0, 0))))
