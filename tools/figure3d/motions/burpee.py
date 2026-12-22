@@ -1,6 +1,8 @@
 """From standing to a plank on the floor and back up: burpees, and the presses that start with one."""
 import math
 
+import numpy as np
+
 import equipment
 import hands
 import keys
@@ -8,7 +10,7 @@ import kit
 from gait import CAMERA, TOUCH
 from kit import LEFT, SX, Vector, mix
 
-SPOT, BACK, TIP = -0.375, 1.020, 68  # where the wrists stand, the ankles in the plank (as if flat), the heels up there
+SPOT, BACK, TIP = -0.375, 1.020, 60  # where the wrists stand, the ankles in the plank (as if flat), the heels up there
 PLANK, LOW = (-0.005, 0.440), (-0.050, 0.205)  # the hips in the plank with straight arms, and at the bottom of a push-up
 WORK, HELP = ["quads", "chest", "core"], ["shoulders", "triceps", "glutes", "calves"]
 WALK = [("hand", "leg"), ("arm", "leg"), ("hand", "torso")]
@@ -22,6 +24,18 @@ def wrist_height(ctx, P):
     high = skin.under("hand_l", *kit.HAND) - 0.001
     P.reset()
     return high
+
+
+def soles(ctx, P, wide=0.12):
+    """How much higher a foot has to stand for its skin to rest on the floor, by how far it is tipped up on its toes."""
+    skin, tips, up = kit.Skin(ctx, P), (0, 15, 30, 45, 60), [0.0]
+    for tip in tips[1:]:
+        P.reset()
+        P.hips((0, 0, 0.90))
+        keys.step(P, "l", wide, 0.0, 0.0, tip, 7)
+        up.append(-0.001 - skin.low("foot_l", "ball_l"))
+    P.reset()
+    return lambda tip: float(np.interp(tip, tips, up))
 
 
 def table(push=False, at=0.0):
@@ -51,18 +65,18 @@ def join(*tables):
 def play(ctx, total, moves, work, muscles=WORK, helping=HELP, at=0.0, still=(), wide=0.120, out=0.245, P=None, wrist=None, flies=True):
     """`moves` is a table of keys in seconds, or a function of the time 0..1 that gives the values."""
     P = P or kit.Poser(ctx.rig)
-    wrist = wrist or wrist_height(ctx, P)
+    wrist, sole = wrist or wrist_height(ctx, P), soles(ctx, P, wide)
     way = moves if callable(moves) else keys.timed(total, moves)
 
     def pose(P, t):
         v = way(t)
         P.reset()
-        keys.body(P, (0, *v["hip"]), v["pitch"], flex=v.get("flex", 0.0), gaze=v["gaze"])
+        keys.body(P, (0, *v["hip"]), v["pitch"], flex=v.get("flex", 0.0), side=v.get("side", 0.0), gaze=v["gaze"])
         g = kit.ease(v["plant"])
         hands.blend(P, "loose", "flat", g)
         for side in "lr":
             one = lambda n, d=0.0: v.get(f"{n}_{side}", v.get(n, d))
-            keys.step(P, side, wide, one("y"), max(0.0, one("up")), one("tip"), 7, knee=(mix(0.18, 0.05, max(0.0, min(1.0, one("y") - at))), -1, 0))
+            keys.step(P, side, wide, one("y"), max(0.0, one("up")) + sole(one("tip")), one("tip"), 7, knee=(mix(0.18, 0.05, max(0.0, min(1.0, one("y") - at))), -1, 0))
             keys.arm(P, side, one("out"), one("ahead"), one("bend"), 4)
             keys.plant(P, side, g, (out, at + one("spot", SPOT), wrist + max(0.0, one("lift"))), pole=(0.55, 1.0, 0.35))
         return {}
@@ -119,6 +133,7 @@ def with_bells(ctx, total, moves, work, muscles, helping):
     P.give = 0.018
     gear = {s: equipment.dumbbell(f"Dumbbell_{s}") for s in "lr"}
     long = P.length["upperarm_l"] + P.length["lowerarm_l"] + 0.075
+    sole = soles(ctx, P, 0.13)
     way = keys.timed(total, moves)
 
     def pose(P, t):
@@ -126,7 +141,7 @@ def with_bells(ctx, total, moves, work, muscles, helping):
         P.reset()
         keys.body(P, (v.get("sway", 0.0), *v["hip"]), v["pitch"], flex=v.get("flex", 0.0), twist=v.get("twist", 0.0), gaze=v["gaze"])
         for side in "lr":
-            keys.step(P, side, v["wide"], v["y"], max(0.0, v["up"]), v["tip"], mix(6, 24, (v["wide"] - 0.13) / 0.17), knee=(mix(0.06, 0.42, (v["wide"] - 0.13) / 0.17), -1, 0))
+            keys.step(P, side, v["wide"], v["y"], max(0.0, v["up"]) + sole(v["tip"]), v["tip"], mix(6, 24, (v["wide"] - 0.13) / 0.17), knee=(mix(0.06, 0.42, (v["wide"] - 0.13) / 0.17), -1, 0))
         middle = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
         for side in "lr":
             one = lambda n, d=0.0: v.get(f"{n}_{side}", v.get(n, d))
@@ -171,11 +186,25 @@ def man_maker(ctx):
 
 
 def inchworm(ctx):
-    """The hands to the floor in front of the feet, step by step out to a plank and the same way back; the hips are where
-    long legs and long arms meet."""
+    """The hands to the floor in front of the feet, step by step out to a plank and the same way back. The legs lean ahead
+    from the feet and the arms back from the hands; the hips are where the trunk fits in between."""
     P = kit.Poser(ctx.rig)
-    wrist, wide, reach = wrist_height(ctx, P), 0.110, 0.500
-    near, far, beat, first = -0.400, -1.430, 0.21, 1.10
+    wrist, wide, long = wrist_height(ctx, P), 0.110, 0.522
+
+    def parts(v):
+        """The ankles, the trunk from hips to shoulders, and the shoulders as seen from the hands: all as (y, z)."""
+        P.reset()
+        keys.body(P, (0, 0, 1.0), flex=v["flex"])
+        for s in "lr":
+            P.blade(s, v["blade"], 4)
+        top, foot = (P.head("upperarm_l") + P.head("upperarm_r")) / 2 - P.hip_middle(), keys.tipped(P, "l", wide, 0.0, 0.0, v["tip"], 7)
+        lean = kit.rad(v["lean"])
+        r = long - 0.08 * math.sin(lean)  # the hand in front still reaches
+        return Vector((foot.y, foot.z)), Vector((top.y, top.z)), Vector((r * math.sin(lean), wrist + r * math.cos(lean)))
+
+    plank, near, beat, first = {"flex": 0, "blade": 2, "tip": 60, "leg": 0.966, "lean": 1}, -0.440, 0.21, 1.10
+    a, top, c = parts(plank)
+    far = a.x - c.x - math.sqrt((math.sqrt(plank["leg"] ** 2 - 0.05 ** 2) + math.sqrt(top.length ** 2 - 0.05 ** 2)) ** 2 - (c.y - a.y) ** 2)  # as good as straight
     half = (far - near) / 6
     steps = [near + half * min(i + 1, 6) for i in range(7)]  # where each step of a hand ends: right, left, right ...
     there = first + 7 * beat
@@ -187,33 +216,30 @@ def inchworm(ctx):
     mean = {0: near, first: near, **{first + i * beat: near + half * (i - 0.5) for i in range(1, 7)}, there: far}
 
     def meet(v):
-        """The middle of the hips, with the ankles under the heels' tilt and the shoulders over the hands."""
-        P.reset()
-        keys.body(P, (0, 0, 1.0), v["pitch"], flex=v["flex"])
-        top = (P.head("upperarm_l") + P.head("upperarm_r")) / 2 - P.hip_middle()
-        foot = keys.tipped(P, "l", wide, 0.0, 0.0, v["tip"], 7)
-        a, c = Vector((foot.y, foot.z)), Vector((v["mean"] - top.y, wrist - top.z))
-        d, leg = (c - a).length, v["leg"]
-        u, x = (c - a) / d, (d * d + leg * leg - reach * reach) / (2 * d)
+        """`v` with the hips and the trunk's lean: the legs `leg` long, the arms `lean` degrees back from the hands."""
+        a, top, c = parts(v)
+        c, leg = c + Vector((v["mean"], 0)), v["leg"]
+        d = (c - a).length
+        u, x = (c - a) / d, (d * d + leg * leg - top.length_squared) / (2 * d)
         at = a + x * u + math.sqrt(max(0.0, leg * leg - x * x)) * Vector((u.y, -u.x))
-        return tuple(at)
+        pitch = math.degrees(math.atan2(at.x - c.x, c.y - at.y) - math.atan2(-top.x, top.y))
+        return {**v, "hip": tuple(at), "pitch": pitch, "side": 5 * (v["spot_l"] - v["spot_r"]) / half}
 
     table = {
-        "pitch": {0: 1, 0.15: 1, 0.62: 62, first: 124, first + 2 * beat: 116, first + 5 * beat: 88, there: 73}, "flex": {0: 0, 0.15: 0, 0.62: 26, first: 44, first + 2 * beat: 36, first + 5 * beat: 10, there: 0},
-        "gaze": {0: 0, 0.15: 2, 0.62: 70, first: 118, there: 68}, "leg": {0: 0.850, first: 0.850, first + 3 * beat: 0.966, there: 0.968}, "tip": {0: 0, first + 2.4 * beat: 0, there: 66}, "mean": mean,
-        "spot_l": spot["l"], "spot_r": spot["r"], "lift_l": lift["l"], "lift_r": lift["r"], "plant": {0: 0, 0.30: 0, first - 0.06: 1},
+        "flex": {0: 0, 0.15: 0, 0.62: 30, first: 70, first + 2 * beat: 50, first + 5 * beat: 12, there: plank["flex"]}, "blade": {0: 22, first: 22, first + 3 * beat: 16, there: plank["blade"]},
+        "gaze": {0: 0, 0.15: 2, 0.62: 70, first: 118, there: 68}, "leg": {0: 0.830, first: 0.830, first + 3 * beat: 0.950, there: plank["leg"]}, "lean": {0: 24, first: 24, first + 3 * beat: 17, there: plank["lean"]},
+        "tip": {0: 0, first + 2.4 * beat: 0, there: plank["tip"]}, "mean": mean, "spot_l": spot["l"], "spot_r": spot["r"], "lift_l": lift["l"], "lift_r": lift["r"], "plant": {0: 0, 0.30: 0, first - 0.06: 1},
         "out": {0: 12, first: 8}, "ahead": {0: 0, 0.60: 58, first: 42}, "bend": {0: 14, 0.6: 10},
     }
-    start = {n: table[n].get(first, 0) for n in ("pitch", "flex", "leg", "tip", "mean")}
-    table = {**table, "hip": {0: (0.0, 1.042), 0.15: (0.0, 1.042), 0.62: (0.115, 0.985), first: meet(start)}}
+    fold = meet({n: k.get(first, 0) for n, k in table.items()})
+    table = {**table, "hip": {0: (0.0, 1.042), 0.15: (0.0, 1.042), 0.62: (0.115, 0.985), first: fold["hip"]}, "pitch": {0: 1, 0.15: 1, 0.62: 62, first: fold["pitch"]}}
     middle = there + 0.22  # the clip runs back the same way from here
     total = 2 * middle
     out_and = keys.timed(total, {n: {**k, middle: k[max(k)]} if len(k) > 1 else k for n, k in table.items()})
 
     def moves(t):
         t = min(t, 1 - t)
-        v = out_and(t)
-        return {**v, "hip": meet(v)} if t * total > first else v
+        return meet(out_and(t)) if t * total > first else out_and(t)
 
     return play(ctx, total, moves, {0: 0.45, first: 0.7, there: 1, middle + 0.3: 1, total - first: 0.7}, ["core", "shoulders"], ["hams", "chest", "triceps"], wide=wide, P=P, wrist=wrist, flies=False)
 

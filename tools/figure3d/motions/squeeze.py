@@ -33,7 +33,7 @@ def grippers(ctx):
         for side in "lr":
             x = SX[side]
             thumb = Vector((x * 0.10, 0.30, 1)).normalized()
-            at = P.hold(side, Vector((x * 0.225, -0.335, 1.190)), thumb, Vector((x * 0.45, 0.5, -1)), blade=(0, 4)).translation
+            at = P.hold(side, Vector((x * 0.250, -0.335, 1.190)), thumb, Vector((x * 0.80, 0.5, -1)), blade=(0, 4)).translation
             inward = Vector((-x, 0, 0))
             y = (inward - inward.dot(thumb) * thumb).normalized()
             m = Matrix((thumb, y, thumb.cross(y))).transposed().to_4x4()
@@ -43,4 +43,4 @@ def grippers(ctx):
             out[lever] = m @ spring @ Matrix.Rotation(rad(-OPEN * (1 - s)), 4, "Z") @ spring.inverted()
         return out
 
-    return kit.make(ctx, pose, kit.reps(0.55, 0.9, 0.35), ["forearms"], ["biceps"], P=P)
+    return kit.make(ctx, pose, kit.reps(0.55, 0.9, 0.35), ["forearms"], ["biceps"], P=P, soft={"Wire": 0.006, "Spring": 0.004})

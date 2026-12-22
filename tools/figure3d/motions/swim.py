@@ -13,7 +13,7 @@ from machines import leg_by, sagittal
 from motions.getup import look, place
 
 ROUND, KICKS, ROLL = 2.0, 3, 30.0  # seconds for both arms, kicks per leg in that time, degrees the shoulders roll
-HIP, SURFACE = (0, 0.12, 0.60), 0.655
+HIP, SURFACE = (0, 0.12, 0.72), 0.775
 # Over the round of one arm: the wrist ahead of, outside and over its shoulder, the elbow's side, and where the fingers and
 # the palm point, all as (out, ahead, up). 0 is the hand going in, 0.4 the pull, 0.78 the high elbow over the water.
 STROKE = {
