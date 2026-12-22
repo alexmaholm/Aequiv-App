@@ -47,7 +47,7 @@ def tap(ctx):
     def pose(P, t):
         side = "l" if t < 0.5 else "r"
         u = math.sin(math.pi * (t % 0.5) * 2) ** 1.0
-        u = kit.ease(min(1, 1.35 * u))
+        u = kit.ease(kit.ease(min(1, 1.35 * u)))
         plank.pose(top)
         x = SX[side]
         plank.hands_down((0.6, 0.8, 0.2))
@@ -56,14 +56,14 @@ def tap(ctx):
             other = "r" if side == "l" else "l"
             goal = P.head(f"upperarm_{other}") + Vector((x * 0.105, -0.135, -0.085))
             at = home.lerp(goal, u) + Vector((0, -0.05, 0)) * math.sin(math.pi * u)
-            P.M.update({n: P.M[f"clavicle_{side}"] @ (P.rest[f"clavicle_{side}"].inverted() @ P.rest[n]) for n in P.below[f"upperarm_{side}"]})
+            P.M.update({n: P.M[f"clavicle_{side}"] @ (P.base[f"clavicle_{side}"].inverted() @ P.base[n]) for n in P.below[f"upperarm_{side}"]})
             P.limb("arm", side, at, kit.mixv((x * 0.6, 0.8, 0.2), (x * 0.55, 0.15, -1), u))
             along = kit.mixv(FORWARD, Vector((-x, 0.12, 0.2)), u).normalized()
             down = kit.mixv(kit.DOWN, Vector((x * 0.25, 1, 0.55)), u).normalized()
             P.hand(side, along, down)
         return {}
 
-    return kit.make(ctx, pose, kit.cycle(2.6), WORK, HELP, P=plank.P, camera=CAMERA, planted=("ball_l", "ball_r"), slack=0.006,
+    return kit.make(ctx, pose, kit.cycle(3.6), WORK, HELP, P=plank.P, camera=CAMERA, planted=("ball_l", "ball_r"), slack=0.006,
                     allow=[("upperarm", "torso")])
 
 

@@ -39,7 +39,7 @@ def bar_press(ctx, angle=0.0, half=0.36, touch=0.17, plate=0.19, muscles=("chest
     P = bench.P
     bar = equipment.barbell(plate=plate, half=0.58)
     low = bench.at(0, touch, bench.chest[touch] + equipment.BAR_RADIUS + 0.003)
-    high = bench.at(0, 0.02, 0.595 if half > 0.25 else 0.60) if not angle else Vector((0, bench.shoulder.y - 0.02, bench.shoulder.z + 0.595))
+    high = bench.at(0, 0.02, 0.577 if half > 0.25 else 0.582) if not angle else Vector((0, bench.shoulder.y - 0.02, bench.shoulder.z + 0.575))
 
     def pose(P, s):
         bench.pose()

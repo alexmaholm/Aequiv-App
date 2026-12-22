@@ -229,9 +229,9 @@ class Poser:
         self.hand(side, along, palm)
         return self.M[f"hand_{side}"] @ self.bar_in_hand[side]
 
-    def carry(self, side, upper, fore, thumb, tilt=0.0, blade=(0.0, 0.0), pole=BACK):
+    def carry(self, side, upper, fore, thumb, tilt=0.0, blade=(0.0, 0.0), pole=BACK, square=True):
         """Set the arm by its two directions, upper arm and forearm, and close the hand on a bar whose thumb end
-        points along `thumb`. Returns the bar's world matrix."""
+        points along `thumb`, turned square to the forearm unless `square` is off. Returns the bar's world matrix."""
         self.blade(side, *blade)
         u, f = upper.normalized(), fore.normalized()
         a = self.head(f"upperarm_{side}")
@@ -240,7 +240,7 @@ class Poser:
         line = (wrist - a).normalized()
         off = (elbow - a) - (elbow - a).dot(line) * line
         self.limb("arm", side, wrist, off if off.length > 0.004 else pole)
-        thumb = (thumb - thumb.dot(f) * f).normalized() if abs(thumb.normalized().dot(f)) < 0.35 else thumb.normalized()
+        thumb = (thumb - thumb.dot(f) * f if square else thumb).normalized()
         along = Quaternion(thumb, rad(SX[side] * tilt)) @ (f - f.dot(thumb) * thumb).normalized()
         self.hand(side, along, along.cross(thumb) if side == "l" else thumb.cross(along))
         return self.M[f"hand_{side}"] @ self.bar_in_hand[side]

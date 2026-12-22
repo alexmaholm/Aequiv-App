@@ -45,9 +45,9 @@ def dumbbells(ctx, arnold=False, seated=False):
             x = SX[side]
             thumb = -x * LEFT
             start, pole = Vector((x * 0.365, -0.10, 1.635)), Vector((x * 0.7, -0.45, -1))
-            if arnold:  # palms start facing the body, elbows in front, and open out on the way up
-                turn = ease(s / 0.6)
-                thumb = Vector((x * kit.math.cos(kit.math.pi * turn), -kit.math.sin(kit.math.pi * turn), 0))
+            if arnold:  # palms start facing the body, elbows in front; the thumbs pass the face as the arms open out
+                turn = ease(s / 0.8)
+                thumb = Vector((x * kit.math.cos(kit.math.pi * turn), kit.math.sin(kit.math.pi * turn), 0))
                 start = mixv((x * 0.235, -0.27, 1.53), (x * 0.365, -0.10, 1.635), turn)
                 pole = mixv((x * 0.15, -0.5, -1), pole, turn)
             at = mixv(start, (x * 0.215, -0.02, 2.17), s)
@@ -57,7 +57,7 @@ def dumbbells(ctx, arnold=False, seated=False):
             out[gear[side]] = kit.bar_matrix(at, thumb)
         return out
 
-    return kit.make(ctx, pose, kit.reps(), ["shoulders"], ["triceps"], P=P, held=kit.each_held(gear),
+    return kit.make(ctx, pose, kit.reps(1.7 if arnold else 1.2), ["shoulders"], ["triceps"], P=P, held=kit.each_held(gear),
                     allow=[("upperarm", "torso")], **how)
 
 

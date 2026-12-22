@@ -75,15 +75,26 @@ def swing(out, plane, side):
     return Vector((SX[side] * math.sin(o) * math.cos(p), -math.sin(o) * math.sin(p), -math.cos(o)))
 
 
-def leg_height(P, *aside):
-    """The hips' greatest height over the ankles, legs all but straight, when they are offset `aside`."""
-    full = 0.9965 * (P.length["thigh_l"] + P.length["calf_l"])
-    return math.sqrt(full * full - sum(d * d for d in aside))
+def leg_height(P, *aside, knee=9.7):
+    """The hips' height over the ankles, offset `aside`, with the knees bent `knee` degrees: all but straight."""
+    l1, l2 = P.length["thigh_l"], P.length["calf_l"]
+    full = l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(rad(knee))
+    return math.sqrt(max(0.01, full - sum(d * d for d in aside)))
+
+
+def soft_min(a, b, k=0.012):
+    """The smaller of two heights, rounded where they cross: a knee does not start to bend from one frame to the next."""
+    return min(a, b) - k * math.log1p(math.exp(-abs(a - b) / k))
+
+
+def highest(P, back, width, knee=9.7):
+    """The hips' greatest height, `back` behind the ankles with the feet `width` from the middle."""
+    return ANKLE + leg_height(P, back, width - 0.105, knee=knee)
 
 
 def lower(P, z, back, pitch, width, toes, gaze=None, spine=0.0):
     """Hips at height z and `back` behind the ankles, the trunk leaning `pitch`, both feet flat."""
-    P.hips((0, back, min(z, ANKLE + leg_height(P, back, width - 0.105))), pitch=pitch)
+    P.hips((0, back, soft_min(z, highest(P, back, width))), pitch=pitch)
     if spine:
         P.spine(spine)
     P.gaze(0.5 * pitch if gaze is None else gaze)
@@ -92,10 +103,7 @@ def lower(P, z, back, pitch, width, toes, gaze=None, spine=0.0):
 
 def knee_bend(P, back, pitch, knee, width, toes, gaze=None):
     """As lower(), but the knees' bend is given (degrees) and the height follows from it."""
-    l1, l2 = P.length["thigh_l"], P.length["calf_l"]
-    leg2 = l1 * l1 + l2 * l2 + 2 * l1 * l2 * math.cos(rad(knee))
-    out = width - 0.105
-    lower(P, ANKLE + math.sqrt(max(0.01, leg2 - back * back - out * out)), back, pitch, width, toes, gaze)
+    lower(P, highest(P, back, width, knee), back, pitch, width, toes, gaze)
 
 
 def hang(P, side, fore=None, thumb=None, out=5.0, blade=(0.0, 0.0)):
@@ -263,6 +271,20 @@ class Held:
 ON_BACK = {"Shaft": 0.013}  # a bar on the back lies in the rear shoulders
 
 
+JERK = 6.0  # degrees a joint's speed may change from one frame to the next
+
+
+def steady(turns):
+    """Stop at a joint that flips or snaps. `turns` is {bone: rotation} per frame of a clip that loops."""
+    for bone in turns[0]:
+        q = [t[bone] for t in (*turns, *turns[:2])]
+        step = [math.degrees(a.rotation_difference(b).angle) for a, b in zip(q, q[1:])]
+        step = [min(d, 360 - d) for d in step]
+        for f, (a, b) in enumerate(zip(step, step[1:]), start=2):
+            if abs(b - a) > JERK:
+                raise ValueError(f"jerk: {bone} turns {a:.1f} and then {b:.1f} degrees at frame {f}")
+
+
 def make(ctx, pose, curve, muscles, secondary=(), held=(), static=(), camera=FRONT, lens=LENS, planted=FEET,
          allow=(), contacts=(), slack=0.004, on=0.0, soft=None, load=None, P=None):
     """Key `pose` through `curve` and hand the renderer a Clip."""
@@ -270,11 +292,12 @@ def make(ctx, pose, curve, muscles, secondary=(), held=(), static=(), camera=FRO
     figure.show_skin(False)
     P = P or Poser(rig)
     sc = bpy.context.scene
-    done, over = {}, []
+    done, over, turns = {}, [], []
     for f, (s, work) in enumerate(curve, start=1):
         P.reset()
         placed = pose(P, s) or {}
         P.key(f)
+        turns.append({n: P.M[n].to_quaternion() for n in P.order if not n.startswith(grip.FINGERS + ("thumb",))})
         over.append(P.mass(load(placed) if load else ()))
         for ob, m in placed.items():
             ob.rotation_mode = "QUATERNION"
@@ -288,6 +311,7 @@ def make(ctx, pose, curve, muscles, secondary=(), held=(), static=(), camera=FRO
         for node in ctx.effort:
             node.outputs[0].default_value = work
             node.outputs[0].keyframe_insert("default_value", frame=f)
+    steady(turns)
     sc.frame_set(1)
     figure.show_skin(True)
     for h in held:

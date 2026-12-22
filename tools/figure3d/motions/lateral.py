@@ -52,7 +52,7 @@ def one_cable(ctx, side="r"):
         a = P.head(f"upperarm_{side}")
         c = to(a + 0.58 * d)
         thumb = (FORWARD - FORWARD.dot(c) * c).normalized()
-        m = P.carry(side, d, fore, thumb, blade=(kit.follow_blade(mix(12, 88, s)), mix(3, 0, s)))
+        m = P.carry(side, d, fore, thumb, blade=(kit.follow_blade(mix(12, 88, s)), mix(3, 0, s)), square=False)
         g = line.frame(m.translation, thumb)
         return {grip: g, **line.lay(g, 0.11)}
 

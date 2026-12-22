@@ -19,7 +19,7 @@ def build(entry, ctx):
         bench.pose()
         out = {}
         lean = kit.rad(mix(6, 16, s))  # the upper arms lean a little towards the head: the triceps stays stretched
-        bend = lean + kit.rad(mix(2, 90 if both else 94, s))
+        bend = lean + kit.rad(mix(9 if both else 2, 90 if both else 94, s))
         for side in "lr":
             x = SX[side]
             P.blade(side, 0, 6)
@@ -34,10 +34,8 @@ def build(entry, ctx):
             fore = Vector((0, kit.math.sin(bend), kit.math.cos(bend)))
             a = P.head("upperarm_l")
             at = Vector((0, a.y, a.z)) + 0.262 * Vector((0, kit.math.sin(lean), kit.math.cos(lean))) + (0.253 + 0.078) * fore
-            pole = Vector((0.25, kit.math.sin(lean) - kit.math.sin(bend), kit.math.cos(lean) - kit.math.cos(bend) + 0.02))
-            if s < 0.05:
-                pole = Vector((0.25, -1, 0.1))
-            m = kit.on_bar(P, at, half, pole, blade=(0, 6))
+            mid = (lean + bend) / 2  # the elbows point square to the arm, towards the feet, all the way
+            m = kit.on_bar(P, at, half, Vector((0.2, -kit.math.cos(mid), kit.math.sin(mid))), blade=(0, 6))
             out[gear] = m
         return out
 

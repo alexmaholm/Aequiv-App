@@ -24,12 +24,12 @@ def build(entry, ctx):
             # the arm: forward past the head, the thumb up at the end
             x = SX[arm]
             home = P.head(f"hand_{arm}")
-            P.M.update({n: P.M["spine_03"] @ P.rest["spine_03"].inverted() @ P.rest[n] for n in P.below[f"clavicle_{arm}"]})
+            P.M.update({n: P.M["spine_03"] @ P.base["spine_03"].inverted() @ P.base[n] for n in P.below[f"clavicle_{arm}"]})
             far = P.head(f"upperarm_{arm}") + 0.517 * Vector((x * 0.10, -1, 0.10)).normalized()
-            way = home.lerp(far, u) + Vector((0, -0.05, 0)) * kit.math.sin(kit.math.pi * u)
+            way = home.lerp(far, ease(u)) + Vector((0, -0.05, 0)) * kit.math.sin(kit.math.pi * u)
             P.arm(arm, way, Vector((x * mix(0.5, 0.7, u), mix(1, 0.2, u), mix(0, -0.8, u))))
             fore = (P.head(f"hand_{arm}") - P.head(f"lowerarm_{arm}")).normalized()
-            P.hand(arm, kit.mixv((x * 0.1, -1, 0), fore, u), kit.mixv(kit.DOWN, (-x, 0, -0.35), u))
+            P.hand(arm, kit.mixv(kit.Quaternion(kit.DOWN, kit.rad(x * 6)) @ FORWARD, fore, u), kit.mixv(kit.DOWN, (-x, 0, -0.35), u))
         return {}
 
     return kit.make(ctx, pose, kit.cycle(5.0), ["core", "lower_back", "glutes"], ["shoulders", "hams"], P=fours.P, camera=CAMERA,

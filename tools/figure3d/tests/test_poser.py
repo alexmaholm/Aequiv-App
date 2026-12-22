@@ -61,3 +61,11 @@ class Posing(unittest.TestCase):
         self.assertAlmostEqual(curve[0][0], 0.0)
         self.assertLess(abs(curve[-1][0] - curve[0][0]), 0.02)
         self.assertAlmostEqual(max(s for s, _ in curve), 1.0, places=3)
+
+    def test_a_joint_that_flips_stops_the_clip(self):
+        from mathutils import Quaternion
+        still = [{"lowerarm_l": Quaternion((0, 0, 1), math.radians(2 * abs(i - 5)))} for i in range(10)]
+        kit.steady(still)
+        flipped = [*still[:4], {"lowerarm_l": Quaternion((0, 0, 1), math.radians(100))}, *still[5:]]
+        with self.assertRaisesRegex(ValueError, "jerk: lowerarm_l"):
+            kit.steady(flipped)

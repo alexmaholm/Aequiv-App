@@ -13,7 +13,7 @@ def build(entry, ctx):
     P = kit.Poser(ctx.rig)
     skin = kit.Skin(ctx, P)
     fit = [TOP + 0.12, 90.0]
-    low, high = -88.0, -196.0  # the shins: straight behind, then up past upright
+    low, high = -97.0, -196.0  # the shins: all but straight behind, then up past upright
 
     def trunk():
         P.reset()

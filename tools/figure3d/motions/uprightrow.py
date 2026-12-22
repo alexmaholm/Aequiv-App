@@ -12,7 +12,7 @@ def dumbbells(ctx):
         out = {}
         for side in "lr":
             x = SX[side]
-            at = Vector((x * mix(0.20, 0.20, s), mix(-0.265, -0.262, s), mix(0.955, 1.40, s)))
+            at = Vector((x * 0.20, mix(-0.205, -0.262, min(1, 1.6 * s)), mix(0.985, 1.40, s)))
             P.hold(side, at, -x * LEFT, mixv((x, 0.3, 0.1), (x, 0.05, 0.75), s))
             out[gear[side]] = kit.bar_matrix(at, -x * LEFT)
         return out

@@ -36,7 +36,7 @@ def palms_up(side, s, fore):
 
 
 def palms_in(side, s, fore):  # a hammer grip: the thumb side leads the lift
-    return fore.cross(LEFT).normalized() * -1 if fore.cross(LEFT).dot(FORWARD + UP) < 0 else fore.cross(LEFT).normalized()
+    return fore.cross(LEFT).normalized()
 
 
 def barbell(ctx, drag=False):

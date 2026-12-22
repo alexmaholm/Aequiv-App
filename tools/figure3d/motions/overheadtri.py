@@ -16,9 +16,9 @@ def dumbbells(ctx):
         for side in "lr":
             x = SX[side]
             lean = rad(mix(12, 4, s))  # the upper arm, a little in front of straight up
-            fold = rad(mix(112, 0, s))
+            fold = rad(mix(112, 9, s))  # never quite straight: the elbow keeps pointing forward
             upper = Vector((x * mix(0.10, 0.02, s), -math.sin(lean), math.cos(lean)))
-            fore = Vector((x * mix(-0.02, 0.0, s), math.sin(fold - lean), math.cos(fold - lean)))
+            fore = Vector((x * mix(-0.02, 0.02, s), math.sin(fold - lean), math.cos(fold - lean)))
             thumb = Vector((0, math.cos(fold - lean), -math.sin(fold - lean)))
             out[gear[side]] = P.carry(side, upper, fore, thumb, blade=(kit.BLADE_MAX, 0), pole=FORWARD)
         return out
