@@ -11,11 +11,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import bpy  # noqa: E402
-from mathutils import Matrix  # noqa: E402
+from mathutils import Matrix, Quaternion  # noqa: E402
 
 STORE = Path(__file__).with_name("hands.json")
 DIGITS = ("thumb", "index", "middle", "ring", "pinky")
 LOOSE = {1: 14, 2: 18, 3: 12}  # degrees each finger joint curls in an empty hand
+THUMB = {1: 20, 2: 6, 3: 4}  # and how far the thumb is held out from a flat hand, which then rests on all of its palm
 
 
 def load(poser, name="grip"):
@@ -37,6 +38,21 @@ def blend(poser, a, b, w, sides="lr"):
     data = json.loads(STORE.read_text()) if not hasattr(poser, "poses") else poser.poses
     poser.poses = data
     poser.fingers.update({n: Matrix(data[a][n]).lerp(Matrix(data[b][n]), w) for n in data[a] if n[-1] in sides})
+
+
+def on_ball(poser):
+    """Palms on a ball the size of a head or larger: the fingers follow it, the thumbs are held out as on a floor."""
+    blend(poser, "loose", "flat", 0.35)
+    poser.fingers.update({n: Matrix(m) for n, m in poser.poses["flat"].items() if n.startswith("thumb")})
+
+
+def thumbs_out(loose):
+    """The thumbs turned the other way than they curl."""
+    out = {}
+    for n, i in ((f"thumb_0{i}_{s}", i) for i in THUMB for s in "lr"):
+        axis = Matrix(loose[n]).to_quaternion().to_axis_angle()[0]
+        out[n] = [list(r) for r in Quaternion(axis, -math.radians(THUMB[i])).to_matrix().to_4x4()]
+    return out
 
 
 def build():
@@ -70,7 +86,7 @@ def build():
         m = (rig.matrix_world @ rig.pose.bones[f"hand_{side}"].matrix).inverted() @ bell.matrix_world
         bar[side] = [list(r) for r in m]
     closed = {n: [list(r) for r in rig.pose.bones[n].matrix_basis] for n in names}
-    STORE.write_text(json.dumps({"bar": bar, "grip": closed, "flat": flat, "loose": loose}))
+    STORE.write_text(json.dumps({"bar": bar, "grip": closed, "flat": {**flat, **thumbs_out(loose)}, "loose": loose}))
     print("HANDS stored", equipment.BAR_RADIUS, world(rig, "hand_l"))
 
 

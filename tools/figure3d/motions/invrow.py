@@ -9,6 +9,8 @@ from floorwork import CAMERA
 from kit import SX, Vector, mix, rad
 from machines import leg_by
 
+LONG = (4, 10)  # the shoulder blades, up and forward, while the body hangs from straight arms
+
 
 def build(entry, ctx):
     raised = entry["key"] == "invrow.invrowfeetup.none"
@@ -47,6 +49,8 @@ def build(entry, ctx):
     heel[0] = -bar_y  # the bar over the middle of the picture
 
     def hang():
+        for side in "lr":
+            P.blade(side, *LONG)
         a = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
         return a.z + math.sqrt(reach ** 2 - a.y ** 2 - (half - 0.215) ** 2)
 
@@ -71,7 +75,7 @@ def build(entry, ctx):
         for side in "lr":
             x = SX[side]
             pole = mix(0.55, 0.80, s) * x * (r @ kit.LEFT) - mix(0.7, 0.45, s) * (r @ kit.UP) - 0.8 * (r @ kit.FORWARD)
-            P.hold(side, at + x * half * kit.LEFT, -x * kit.LEFT, pole, blade=(mix(4, 0, s), mix(10, -10, s)))
+            P.hold(side, at + x * half * kit.LEFT, -x * kit.LEFT, pole, blade=(mix(LONG[0], 0, s), mix(LONG[1], -10, s)))
         return {}
 
     shaft = equipment.parts(bar)[0]

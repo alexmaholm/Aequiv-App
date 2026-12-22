@@ -9,7 +9,7 @@ import keys
 import kit
 from gait import CAMERA, TOUCH
 from kit import SX, Matrix, Quaternion, Vector, rad
-from motions.burpee import WALK, soles, wrist_height
+from motions.burpee import WALK, over_floor, soles, wrist_height
 from motions.lunge import KNEE as UP
 
 SPOT, FOOT = (0.560, 0.380), (0.170, -0.420)  # the right hand on the floor and the left foot, which never leaves it
@@ -46,19 +46,6 @@ def look(P, way, most=48.0):
         P.turn(bone, Quaternion(axis, min(turn, rad(most)) / 2))
 
 
-def over_floor(a, b, upper, lower, pole, least):
-    """`pole`, turned just enough that the elbow between shoulder `a` and wrist `b` stays `least` over the floor."""
-    d, u = (b - a).length, (b - a).normalized()
-    x = (upper ** 2 + d * d - lower ** 2) / (2 * d)
-    middle, r = a + x * u, math.sqrt(max(1e-9, upper ** 2 - x * x))
-    p, up = (pole - pole.dot(u) * u).normalized(), kit.UP - kit.UP.dot(u) * u
-    if middle.z + r * p.z >= least:
-        return p
-    share = min(1.0, (least - middle.z) / (r * up.length))
-    up.normalize()
-    return share * up + math.sqrt(1 - share * share) * (p - p.dot(up) * up).normalized()
-
-
 def getup(ctx):
     P = kit.Poser(ctx.rig)
     wrist = wrist_height(ctx, P)
@@ -81,19 +68,15 @@ def getup(ctx):
         "up": {0: 0, BRIDGE: 0, 2.20: 0.10, 2.42: 0.12, KNEE: 0, 3.42: 0, 3.80: 0.075, STOOD - 0.12: 0}, "tip": {0: -75, BRIDGE: -70, 2.34: 14, KNEE: 60, 3.36: 60, 3.62: 58, STOOD - 0.12: 0}, "toes": {0: 28, BRIDGE: 26, KNEE: 4, STOOD: 9},
         "knee": {0: (0, 0, 1), 1.6: (0, -0.1, 1), BRIDGE: (0.3, -0.3, 0.9), 2.34: (0.8, -0.6, 0.1), KNEE: (0.03, -0.76, -0.65), 3.36: (0.03, -0.80, -0.60), 3.75: (0.05, -1, -0.2), STOOD: (0.12, -1, 0)},
         "plant": {0: 1, KNEE + 0.08: 1, KNEE + 0.42: 0}, "elbow": {0: (0.62, 0.78, 0.05), FLAT: (0.62, 0.78, 0.0), ELBOW: (0.35, 0.62, -0.70), HAND: (0.35, 1, -0.3), BRIDGE: (0.4, 1, 0.0), KNEE: (0.3, 1, 0.1)},
-        "kneel": {0: 0, 2.36: 0, KNEE - 0.04: 1, 3.32: 1, 3.60: 0}, "free": {0: (20, 0), KNEE: (34, -6), TALL: (28, 0), STOOD: (17, 0)},
+        "kneel": {0: 0, 2.36: 0, KNEE - 0.04: 1, 3.32: 1, 3.60: 0}, "palm": {0: 32, FLAT: 32, ELBOW: 64, HAND: 98}, "free": {0: (20, 0), KNEE: (34, -6), TALL: (28, 0), STOOD: (17, 0)},
     }
     def trunk(v, lift=0.0):
         place(P, Vector(v["hip"]) + Vector((0, 0, lift)), (v["pelvis_up"], v["pelvis_left"]), (v["chest_up"], v["chest_left"]))
 
     total = 2 * TURN
     up = keys.timed(total, {n: {**k, TURN: k[max(k)]} for n, k in body.items()})
-    # while the figure lies and sits its skin rests on the floor, whatever way it leans
-    when = [HAND * i / 8 for i in range(9)] + [HAND + 0.12]
-    rest = []
-    for t in when:
-        trunk(up(t / total))
-        rest.append(-0.002 - skin.low("pelvis", "spine", "clavicle", "neck", "head"))
+    when = [HAND * i / 14 for i in range(15)] + [HAND + 0.12]
+    rest = [0.0] * len(when)
     fade = lambda t: 1 - kit.ease((t - HAND) / 0.30)
 
     def pose(P, t):
@@ -110,8 +93,8 @@ def getup(ctx):
         keys.arm(P, "r", *v["free"], 14)
         pole = Vector(v["elbow"])
         for _ in range(3):  # the shoulder follows the arm, so where the elbow rests is found step by step
-            keys.plant(P, "r", v["plant"], (*SPOT, wrist), out=96, pole=pole)
-            p = over_floor(P.head("upperarm_r"), P.head("hand_r"), P.length["upperarm_r"], P.length["lowerarm_r"], Vector((-pole.x, pole.y, pole.z)), 0.054)
+            keys.plant(P, "r", v["plant"], (*SPOT, wrist), out=v["palm"], pole=pole)
+            p = over_floor(P.head("upperarm_r"), P.head("hand_r"), P.length["upperarm_r"], P.length["lowerarm_r"], Vector((-pole.x, pole.y, pole.z)), 0.065)
             pole = Vector((-p.x, p.y, p.z))
         a = P.head("upperarm_l")
         thumb = kit.BACK
@@ -119,6 +102,10 @@ def getup(ctx):
         along = (P.head("hand_l") - P.head("lowerarm_l")).normalized()
         return {bell: equipment.on_the_back(at, thumb, along, along.cross(thumb))}
 
+    for _ in range(2):  # while the figure lies and sits its skin rests on the floor, whatever way it leans
+        for i, t in enumerate(when):
+            pose(P, t / total)
+            rest[i] += (-0.002 - skin.low("pelvis", "thigh", "spine", "clavicle", "neck", "head")) / max(0.2, fade(t))
     return kit.make(ctx, pose, keys.pulse(total, keys.track({0: 0.5, 0.10: 0.9, 0.3: 1, 0.42: 0.8, 0.5: 0.6, 0.6: 0.8, 0.9: 0.8})), ["core", "shoulders", "glutes"], ["quads", "triceps", "back"], P=P,
                     held=[kit.Held("l", equipment.parts(bell)[0], bell)], planted=("foot_l", "ball_l"), slack=0.006, camera=CAMERA, jerk=keys.FLING, soft={"Bell": 0.014}, allow=[*TOUCH, *WALK, ("arm", "torso"), ("leg", "torso")])
 

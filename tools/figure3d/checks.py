@@ -306,7 +306,9 @@ def run_checks(body, rig, frames, contacts=(), anchors=(), step=2, allow_touch=(
             if depth > limit:
                 fail(depth, f"{key}: frame {f} {depth * 1000:.1f} mm into the {where}")
             low = min((ob.matrix_world @ Vector(c)).z for c in ob.bound_box) if len(ob.data.vertices) else 0
-            if low < -0.012:  # a tipped cylinder's box reaches a little lower than the cylinder
+            if low < -0.012:  # the box of a turned ball or cylinder reaches lower than the thing itself
+                low = min((ob.matrix_world @ v.co).z for v in ob.data.vertices)
+            if low < -0.012:
                 fail(-low, f"under:{stem}: frame {f} {low * 1000:.0f} mm under the floor")
         for a in anchors:
             p = world(rig, a.bone)
