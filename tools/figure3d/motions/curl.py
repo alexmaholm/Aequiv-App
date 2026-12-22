@@ -268,7 +268,7 @@ def preacher(ctx, gear):
 
     side = "@r" if gear == "dumbbell" else ""
     return kit.make(ctx, pose, kit.reps(), ["biceps" + side], ["forearms" + side], P=P, held=holds, static=[frame], camera=Vector((-3.0, -2.8, 0.95)), planted=(),
-                    soft={**SEAT, "ArmPad": 0.016}, allow=[("upperarm", "torso"), ("leg", "torso")])
+                    soft={**SEAT, "ArmPad": 0.016, "Arm": 0.006}, allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
 def wrists(ctx, over):
