@@ -12,7 +12,7 @@ def build(entry, ctx):
     P = kit.Poser(ctx.rig)
     skin = kit.Skin(ctx, P)
     top = 0.36  # the seat
-    catch, finish = -0.27, 0.13  # where the hips are; the feet stay
+    catch, finish = -0.18, 0.13  # where the hips are; the feet stay
     ankle = Vector((0.115, -0.80, 0.30))
     wheel = Vector((0, -1.36, 0.42))
     seat = group("Slide", [block("Seat", (0.29, 0.25, 0.05), (0, 0, top - 0.025), "pad", 0.02), block("Truck", (0.10, 0.16, 0.05), (0, 0, top - 0.075), "steel", 0.008)])
@@ -23,7 +23,7 @@ def build(entry, ctx):
     def legs(y):
         for side in "lr":
             x = SX[side]
-            P.leg(side, Vector((x * ankle.x, ankle.y, ankle.z)), Vector((x * 0.06, -0.25, 1)))
+            P.leg(side, Vector((x * ankle.x, ankle.y, ankle.z)), Vector((x * 0.16, -0.25, 1)))
             P.foot(side, 5, -47)
 
     def sit(y, pitch, flex=0.0):
@@ -53,7 +53,7 @@ def build(entry, ctx):
     def pose(P, s):
         drive, swing, arms = ease(s / 0.62), ease((s - 0.30) / 0.52), ease((s - 0.52) / 0.48)
         y = mix(catch, finish, drive)
-        sit(y, mix(26, -16, swing), mix(16, 4, swing))
+        sit(y, mix(8, -16, swing), mix(16, 4, swing))
         sh = P.head("upperarm_l")
         reach = 0.985 * (P.length["upperarm_l"] + P.length["lowerarm_l"]) + 0.06
         z = mix(0.76, 0.80, ease(s))
