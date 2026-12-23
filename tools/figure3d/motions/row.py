@@ -47,8 +47,8 @@ def pendlay(ctx):
 
     def place(back, s):
         stance(P, back, 95, 54, width=0.13, toes=8)
-        low = Vector((0, shape.leg_front(P, 0.5, 0.08) - equipment.BAR_RADIUS - 0.010, 0.226))
-        top = P.head("spine_03") + Vector((0, -0.051, -0.243))  # against the chest, where the thighs leave room for it
+        low = Vector((0, shape.leg_front(P, 0.5, 0.08) - equipment.BAR_RADIUS - 0.012, 0.226))
+        top = P.head("spine_03") + Vector((0, -0.055, -0.243))  # against the chest, where the thighs leave room for it
         at = Vector((0, mix(low.y, top.y, kit.ease((s - past) / (1 - past))), mix(low.z, top.z, s)))
         m = kit.on_bar(P, at, half, mixv((0.8, 0.9, 0.1), (0.42, 0.5, 1), s), thumbs_in=True, blade=(mix(-2, 0, s), mix(12, -13, s)))
         return {bar: m}, [(kilos, at)]

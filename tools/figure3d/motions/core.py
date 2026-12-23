@@ -124,7 +124,7 @@ def wiper(ctx):
         lay(w, float(np.interp(abs(w), steps, lifts)))
         for side in "lr":
             x = SX[side]
-            kit.palm(P, side, Vector((x * 0.68, hand_y, lying.wrist)), Vector((x * 0.1, -0.6, 0.35)), 62, blade=(0, 0))
+            kit.palm(P, side, Vector((x * 0.68, hand_y, lying.wrist)), Vector((x * 0.1, -0.6, 0.35)), -85, blade=(0, 0))
         return {}
 
     return kit.make(ctx, pose, kit.cycle(3.8), ["obliques", "abs"], ["quads"], P=P, camera=CAMERA, planted=("hand_l", "hand_r"), slack=0.012,

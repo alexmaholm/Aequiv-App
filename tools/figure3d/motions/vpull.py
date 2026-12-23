@@ -162,15 +162,15 @@ def pulldown(ctx, how="wide"):
     else:
         bar = equipment.straight_bar(half=0.47 if how == "wide" else 0.30)
     sit.pose()
-    knee = max(p.z for p in sit.skin.points("thigh") if abs(p.y + 0.30) < 0.05)
+    knee = equipment.rests_on(sit.skin.points("thigh"), -0.30, 0.055)
     frame = equipment.group("Machine", [
         equipment.block("Seat", (0.34, 0.36, 0.08), (0, 0.02, top - 0.04)), equipment.tube("Leg", (0, 0.02, top - 0.08), (0, 0.02, 0.05), 0.03),
         equipment.tube("Beam", (0, 0.16, 0.035), (0, -1.05, 0.035), 0.03), equipment.tube("Foot", (-0.26, 0.10, 0.026), (0.26, 0.10, 0.026), 0.026),
         equipment.tube("Foot", (-0.26, -1.0, 0.026), (0.26, -1.0, 0.026), 0.026), equipment.tube("Post", (0, -1.0, 0.03), (0, -1.0, 2.17), 0.032),
         equipment.tube("Arm", (0, -1.0, 2.15), (0, -0.25, 2.15), 0.03), equipment.tube("Pulley", (-0.012, -0.25, 2.115), (0.012, -0.25, 2.115), 0.036, "iron"),
         equipment.block("Stack", (0.13, 0.14, 0.5), (0, -1.13, 0.32), "rubber", 0.008),
-        equipment.tube("Roller", (-0.27, -0.30, knee + 0.056), (0.27, -0.30, knee + 0.056), 0.055, "pad"),
-        equipment.tube("Arm", (0, -1.0, knee + 0.056), (0, -0.30, knee + 0.056), 0.022)])
+        equipment.tube("Roller", (-0.27, -0.30, knee), (0.27, -0.30, knee), 0.055, "pad"),
+        equipment.tube("Arm", (0, -1.0, knee), (0, -0.30, knee), 0.022)])
 
     def pose(P, s):
         sit.pose(mix(-3, -14, s), gaze=mix(-10, -8, s))

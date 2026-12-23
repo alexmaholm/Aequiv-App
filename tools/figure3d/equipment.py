@@ -154,6 +154,11 @@ def weight_gap(points, root):
     return best
 
 
+def rests_on(points, y, radius):
+    """How high the middle of a roller that lies across the body at `y` comes when it rests on `points`."""
+    return max(p.z + math.sqrt(radius ** 2 - (p.y - y) ** 2) for p in points if abs(p.y - y) < radius)
+
+
 def kettlebell(name="Kettlebell", horn=0.085, wide=0.115):
     """The handle's middle is the root, along X; the bell hangs along the root's local -Z under horns `horn` long. `wide`
     is the handle's length: 0.18 has room for two hands."""

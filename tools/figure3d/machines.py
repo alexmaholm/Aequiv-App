@@ -193,7 +193,7 @@ class Platform:
     def __init__(self, P, skin, y, post, height):
         self.P, self.y = P, y
         self.level()
-        low = skin.low("calf", "thigh") + 0.004
+        low = min(p.z for p in skin.points("calf", "thigh") if abs(p.y - y - 0.115) < 0.14) + 0.004
         self.start = P.head("calf_l").z
         tube = equipment.tube
         self.root = equipment.group("Platform", [

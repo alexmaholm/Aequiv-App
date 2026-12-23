@@ -167,7 +167,7 @@ HAND = ("hand", "thumb", "index", "middle", "ring", "pinky")
 
 
 def palm(P, side, wrist, pole, out=0.0, blade=None, down=DOWN, forward=FORWARD):
-    """Reach the wrist to a point and lay the hand flat, fingers forward and turned `out` degrees outward."""
+    """Reach the wrist to a point and lay the hand flat, fingers forward and turned `out` degrees inward, outward when negative."""
     P.arm(side, wrist, pole, blade)
     s = SX[side]
     P.hand(side, Quaternion(down, rad(s * out)) @ forward, down)

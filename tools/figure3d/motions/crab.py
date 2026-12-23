@@ -27,7 +27,7 @@ def build(entry, ctx):
             x = SX[side]
             h, f = hand((t + (0.0 if side == "r" else 0.5)) % 1.0), foot((t + (0.5 if side == "r" else 0.0)) % 1.0)
             keys.step(P, side, 0.150, f["y"], max(0.0, f["up"]), 0, 8, knee=(0.10, -0.35, 1))
-            kit.palm(P, side, Vector((x * 0.265, h["y"], wrist + max(0.0, h["up"]))), Vector((x * 0.5, 1, 0.1)), 62, blade=(-2, -10))
+            kit.palm(P, side, Vector((x * 0.265, h["y"], wrist + max(0.0, h["up"]))), Vector((x * 0.5, 1, 0.1)), -20, blade=(-2, -10))
         return {}
 
     return kit.make(ctx, pose, kit.cycle(1.35), ["triceps", "glutes"], ["shoulders", "abs", "hams"], P=P, planted=(), camera=Vector((-3.0, -2.6, 1.1)), allow=[("upperarm", "torso"), ("leg", "torso"), ("leg", "leg")], jerk=keys.FLING, flies=True)
