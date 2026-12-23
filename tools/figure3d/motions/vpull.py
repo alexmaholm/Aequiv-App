@@ -187,7 +187,7 @@ def pulldown(ctx, how="wide"):
             at = mixv(a + Vector((0.03, -0.13, 0.620)), a + Vector((-0.055, -0.150, -0.015)), s)
             along = kit.BACK + 0.5 * LEFT
             P.hold("r", at, (along - along.dot(pull) * pull).normalized(), mixv((-0.6, -0.3, -0.7), (-0.6, 0.1, -1), s), blade=blade)
-            P.arm("l", (0.205, -0.215, knee + 0.111 + 0.040), Vector((1, 0.6, -0.3)))  # the free hand rests on the roller
+            P.arm("l", (0.205, -0.215, knee + 0.055 + 0.040), Vector((1, 0.6, -0.3)))  # the free hand rests on the roller
             P.hand("l", kit.FORWARD, kit.DOWN)
             m = line.frame(at, along)
             return {bar: m, **line.lay(m, 0.11)}
