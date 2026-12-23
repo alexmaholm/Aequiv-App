@@ -183,11 +183,10 @@ def thruster(ctx, one=False):
             out, spot = {}, Vector()
             for side in sides:
                 x = SX[side]
-                rack = kit.on_body(P, "spine_03", (x * 0.225, -0.220, 1.530))
+                rack = kit.on_body(P, "spine_03", (x * 0.225, 0.027, 1.515)) + Vector((0, -0.21, 0.12))  # as high beside the chin however much the trunk leans
                 at = rack.lerp(Vector((x * 0.215, -0.02, 2.200)), p) + Vector((0, -0.05 * math.sin(math.pi * p), 0))
                 pole = (r @ Vector((x * 0.30, -0.35, -1))).lerp(Vector((x * 0.35, -1, -0.2)), p)
-                thumb = (r @ kit.BACK).lerp(kit.BACK, max(p, 0.5)).normalized()  # palms towards each other
-                out[gear[side]] = kit.bar_matrix(P.hold(side, at, thumb, pole, blade=(mix(0, 27, p), mix(6, 0, p))).translation, thumb)
+                out[gear[side]] = kit.bar_matrix(P.hold(side, at, kit.BACK, pole, blade=(mix(0, 27, p), mix(6, 0, p))).translation, kit.BACK)  # palms towards each other
                 spot += at / len(sides)
             if one:
                 keys.arm(P, "l", mix(14, 24, s), mix(2, 62, s), mix(16, 24, s))
