@@ -94,11 +94,11 @@ def thrust(ctx, load, one=False):
 
     lay, wrap, pad, still = 0.14, None, None, [bench]
     grid, rests = (0.0, 1.0), (0.14, 0.14)
+    steps, found = [k / 6 for k in range(7)], []
     trunk(1.0)
     belly = max(p.z for p in skin.points("pelvis", "thigh", "spine") if abs(p.y - (P.hip_middle().y + 0.045)) < 0.03 and abs(p.x) < 0.2)
     lay = belly - P.hip_middle().z + equipment.BAR_RADIUS + 0.003
     if load == "dumbbell":  # its weights sink until they touch the lap, which folds round them on the way down
-        steps, found = [k / 6 for k in range(7)], []
         for s in steps:
             d, up = trunk(s)
             pose(P, s)
@@ -109,7 +109,6 @@ def thrust(ctx, load, one=False):
             found.append(rise)
         grid, rests = steps, found
     if load in ("barbell", "smith"):  # and the bar lies in it
-        steps, found = [k / 6 for k in range(7)], []
         for s in steps:
             d, up = trunk(s)
             pose(P, s)
@@ -139,15 +138,15 @@ def thrust(ctx, load, one=False):
         at = P.hip_middle() + 0.055 * d + (lay - equipment.BAR_RADIUS + 0.046) * up
         axle = Vector((0, at.y - 0.92, 0.17))
         x, far = 0.36, (at - axle).length
-        grid, rests = [k / 6 for k in range(7)], []
-        for s in grid:  # how high the arms stand for the roller to lie in the lap, which folds round it on the way down
+        for s in steps:  # how high the arms stand for the roller to lie in the lap, which folds round it on the way down
             pose(P, s)
             lap = [(p.y - axle.y, p.z - axle.z) for p in skin.points("pelvis", "thigh", "spine") if abs(p.x) < 0.24]
             lo, hi = 0.0, rad(70)
             for _ in range(24):
                 a = (lo + hi) / 2
                 lo, hi = (lo, a) if min(math.hypot(y - far * math.cos(a), z - far * math.sin(a)) for y, z in lap) > 0.043 else (a, hi)
-            rests.append(hi)
+            found.append(hi)
+        grid, rests = steps, found
         pad = equipment.group("Lever", [equipment.tube("Roller", (-0.23, far, 0), (0.23, far, 0), 0.05, "pad"), equipment.tube("Axle", (-x - 0.02, far, 0), (x + 0.02, far, 0), 0.015, "iron"),
                                         *[equipment.tube("Arm", (s * x, 0, 0), (s * x, far, 0), 0.02) for s in (-1, 1)]])
         still.append(equipment.group("Machine", [
