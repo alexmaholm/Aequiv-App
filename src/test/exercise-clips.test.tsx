@@ -39,4 +39,8 @@ describe("3D-klippen", () => {
     }
     expect(clipKey(byId.get("chins")!)).not.toBe(clipKey(byId.get("chins-med-underhandsgrepp")!));
   });
+
+  it("every built-in exercise has its clip and poster", () => {
+    expect(EXERCISES.filter((e) => !clipFor(e)).map((e) => e.name)).toEqual([]);
+  });
 });
