@@ -39,13 +39,13 @@ def build(entry, ctx):
     sit(finish, -14)
     sole = min(p.y + 0.93 * (p.z - 0.25) for p in skin.points("foot", "ball"))  # the plates under the feet, square to the shins' push
     plates = [block("FootPlate", (0.115, 0.03, 0.33), (x * 0.12, sole - 0.026, 0.25), "steel", 0.008, turn=43) for x in (-1, 1)]
-    frame = group("Rower", [*plates, tube("Rail", (0, -1.0, top - 0.115), (0, 0.62, top - 0.125), 0.03), tube("Leg", (0, 0.55, top - 0.13), (0, 0.55, 0.03), 0.024),
+    frame = group("Rower", [*plates, tube("Axle", (-0.12, sole - 0.026, 0.25), (0.12, sole - 0.026, 0.25), 0.012), tube("Rail", (0, -1.0, top - 0.115), (0, 0.62, top - 0.125), 0.03), tube("Leg", (0, 0.55, top - 0.13), (0, 0.55, 0.03), 0.024),
                             tube("Foot", (-0.24, 0.55, 0.026), (0.24, 0.55, 0.026), 0.026), tube("Foot", (-0.27, -1.32, 0.026), (0.27, -1.32, 0.026), 0.026),
                             tube("Stem", (0, -0.98, top - 0.115), (0, -1.32, 0.05), 0.03), tube("Fan", (-0.075, *wheel.yz), (0.075, *wheel.yz), 0.27, "rubber", 64),
                             tube("Hub", (-0.09, *wheel.yz), (0.09, *wheel.yz), 0.06, "steel"), tube("Stem", (0, -1.32, 0.05), (0.10, -1.32, 0.42), 0.02),
                             tube("Stem", (0, -1.32, 0.05), (-0.10, -1.32, 0.42), 0.02),
                             tube("Mast", (0, -1.32, 0.66), (0, -1.20, 1.0), 0.016), block("Console", (0.17, 0.03, 0.13), (0, -1.19, 1.04), "steel", 0.01, turn=-20)])
-    pull = Vector((0, wheel.y + 0.20, 0.64))
+    pull = Vector((0, wheel.y + 0.18, 0.61))  # just inside the rim of the fan
 
     sit(finish, -16, 4)
     belly = min(p.y for p in skin.points("spine", "clavicle", "pelvis") if abs(p.z - 0.80) < 0.03 and abs(p.x) < 0.2) - equipment.BAR_RADIUS - 0.006
