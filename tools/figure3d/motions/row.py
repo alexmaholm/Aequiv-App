@@ -41,12 +41,12 @@ def pendlay(ctx):
     P = kit.Poser(ctx.rig)
     P.give = 0.030
     shape = kit.Shape(ctx, P)
-    half, kilos, past = 0.32, 90, 0.50
+    half, kilos, past = 0.35, 90, 0.50
     bar = equipment.barbell(plate=0.225)
     still = []
 
     def place(back, s):
-        stance(P, back, 95, 54, width=0.13, toes=8)
+        stance(P, back, 95, 50, width=0.16, toes=18)  # the thighs beside the belly, not into it
         low = Vector((0, shape.leg_front(P, 0.5, 0.08) - equipment.BAR_RADIUS - 0.012, 0.226))
         top = P.head("spine_03") + Vector((0, -0.055, -0.243))  # against the chest, where the thighs leave room for it
         at = Vector((0, mix(low.y, top.y, kit.ease((s - past) / (1 - past))), mix(low.z, top.z, s)))

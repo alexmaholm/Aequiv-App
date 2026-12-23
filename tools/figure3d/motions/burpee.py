@@ -59,10 +59,11 @@ def table(push=False, at=0.0):
         down = {1.01: a(*PLANK), 1.08: a(*PLANK), 1.40: a(*LOW), 1.48: a(*LOW), 1.80: a(*PLANK), 1.85: a(*PLANK)}
         pitch = {1.01: 73, 1.08: 73, 1.40: 88, 1.48: 88, 1.80: 73, 1.85: 73}
     return {
-        "hip": {0: a(0.0, 1.042), 0.10: a(0.0, 1.042), 0.46: a(0.165, 0.440), 0.56: a(0.125, 0.455), 0.72: a(0.045, 0.585), land: a(0.0, 0.430), **down, off + 0.15: a(0.045, 0.600), back: a(0.165, 0.500), back + 0.13: a(0.165, 0.470)},
-        "pitch": {0: 1, 0.10: 1, 0.46: 76, 0.56: 82, 0.72: 96, land: 74, **pitch, off + 0.15: 97, back: 80, back + 0.13: 66}, "gaze": {0: 0, 0.46: 44, land: 66, off: 66, back + 0.13: 30},
+        "hip": {0: a(0.0, 1.042), 0.10: a(0.0, 1.042), 0.46: a(0.100, 0.500), 0.56: a(0.090, 0.505), 0.72: a(0.045, 0.585), land: a(0.0, 0.430), **down, off + 0.15: a(0.045, 0.600), back: a(0.110, 0.520), back + 0.13: a(0.110, 0.505)},
+        "pitch": {0: 1, 0.10: 1, 0.46: 72, 0.56: 76, 0.72: 96, land: 74, **pitch, off + 0.15: 97, back: 74, back + 0.13: 64},
+        "flex": {0: 0, 0.10: 0, 0.46: 20, 0.56: 15, 0.72: 0, land: 0, off: 0, off + 0.15: 2, back: 18, back + 0.13: 20, back + 0.45: 0}, "gaze": {0: 0, 0.46: 44, land: 66, off: 66, back + 0.13: 30},
         "y": {0: at, out: at, land: at + BACK, off: at + BACK, back: at}, "up": {0: 0, out: 0, 0.71: 0.10, land: 0, off: 0, off + 0.15: 0.12, back: 0},
-        "tip": {0: 0, 0.42: 14, out: 42, land: TIP, off: TIP, off + 0.15: 58, back: 26, back + 0.11: 12},
+        "tip": {0: 0, 0.42: 22, out: 42, land: TIP, off: TIP, off + 0.15: 58, back: 26, back + 0.11: 12},
         "ahead": {0: 0, 0.30: 34, back + 0.15: 30}, "out": {0: 12, back + 0.15: 10}, "bend": {0: 14, 0.30: 24, back + 0.15: 24}, "plant": {0: 0, 0.16: 0, 0.44: 1, back + 0.05: 1, back + 0.23: 0},
     }, back + 0.13
 
@@ -72,9 +73,10 @@ def join(*tables):
     return {n: {k: v for t in tables for k, v in t.get(n, {}).items()} for n in names}
 
 
-def play(ctx, total, moves, work, muscles=WORK, helping=HELP, at=0.0, still=(), wide=0.120, out=0.245, P=None, wrist=None, flies=True, ground=lambda y: 0.0):
+def play(ctx, total, moves, work, muscles=WORK, helping=HELP, at=0.0, still=(), wide=0.150, out=0.180, toes=20, knees=(0.25, 0.85), P=None, wrist=None, flies=True, ground=lambda y: 0.0):
     """`moves` is a table of keys in seconds, or a function of the time 0..1 that gives the values. `ground` is the
-    height of what is under a foot whose ankle is at y."""
+    height of what is under a foot whose ankle is at y. `knees`: how far they point out standing and in the squat, where
+    they pass outside the arms."""
     P = P or kit.Poser(ctx.rig)
     wrist, sole = wrist or wrist_height(ctx, P), soles(ctx, P, wide)
     way = moves if callable(moves) else keys.timed(total, moves)
@@ -87,7 +89,9 @@ def play(ctx, total, moves, work, muscles=WORK, helping=HELP, at=0.0, still=(), 
         hands.blend(P, "loose", "flat", g)
         for side in "lr":
             one = lambda n, d=0.0: v.get(f"{n}_{side}", v.get(n, d))
-            stand(P, side, wide, one("y"), one("up"), one("tip"), 7, (mix(0.18, 0.05, max(0.0, min(1.0, one("y") - at))), -1, 0), sole, ground(one("y")))
+            under, behind = ground(one("y")), max(0.0, min(1.0, one("y") - at))
+            deep = kit.ease(max(0.0, min(1.0, (0.78 - v["hip"][1] + under) / 0.26)))
+            stand(P, side, wide, one("y"), one("up"), one("tip"), mix(toes, 7, behind), (mix(mix(*knees, deep), 0.05, behind), -1, 0), sole, under)
             keys.arm(P, side, one("out"), one("ahead"), one("bend"), 4)
             keys.plant(P, side, g, (out, at + one("spot", SPOT), wrist + max(0.0, one("lift"))), pole=(0.55, 1.0, 0.35))
         return {}
@@ -112,7 +116,7 @@ def on_box(ctx):
     """A burpee, and the jump ends on a box; one foot after the other steps down again."""
     at, far, top = 0.240, -0.640, 0.42
     first, t = table(False, at)
-    first = {**first, "ahead": {0: 0, 0.30: 34}}  # the arms leave the floor straight down, clear of the box
+    first = {**first, "ahead": {0: 0, 0.30: 34, t - 0.08: 10}}  # the hands leave the floor close to the body, clear of the box
     box = equipment.group("Box", [equipment.block("BoxBody", (0.74, 0.52, top), (0, far - 0.045, top / 2), "wood", 0.012)])
     up, land = t + 0.28, t + 0.80
     stand, off = land + 0.50, land + 0.85
@@ -120,7 +124,7 @@ def on_box(ctx):
         "hip": {t + 0.14: (at + 0.075, 0.76), up: (at - 0.06, 1.095), up + 0.18: (at - 0.42, 1.36), up + 0.36: (far + 0.21, 1.37), land: (far + 0.085, 1.16), land + 0.14: (far + 0.075, 1.07), stand: (far, top + 1.040), off: (far, top + 1.040),
                 off + 0.34: (far + 0.13, top + 0.89), off + 0.66: (far + 0.40, 1.10), off + 0.98: (at - 0.22, 1.03), off + 1.30: (at - 0.05, 1.03), off + 1.55: (at, 1.042)},
         "pitch": {t + 0.14: 36, up: 9, up + 0.24: 15, land: 34, land + 0.14: 36, stand: 2, off: 1, off + 0.36: 17, off + 0.70: 10, off + 1.3: 1}, "gaze": {t + 0.14: 8, up: 10, land: 16, stand: 0, off: 6, off + 0.40: 24, off + 0.8: 16, off + 1.3: 0},
-        "ahead": {t + 0.12: -10, up: 62, up + 0.20: 104, land: 62, stand: 4, off: 6, off + 0.5: 22, off + 1.2: 2}, "out": {up: 14, off + 0.5: 18, off + 1.2: 12}, "bend": {t + 0.12: 24, up: 48, up + 0.20: 26, land: 40, stand: 14, off + 0.5: 26, off + 1.2: 14},
+        "ahead": {t + 0.04: 10, t + 0.12: 16, up: 62, up + 0.20: 104, land: 62, stand: 4, off: 6, off + 0.5: 22, off + 1.2: 2}, "out": {up: 14, off + 0.5: 18, off + 1.2: 12}, "bend": {t + 0.12: 24, up: 48, up + 0.20: 26, land: 40, stand: 14, off + 0.5: 26, off + 1.2: 14},
         "y": {up: at}, "up": {up: 0}, "tip": {t + 0.17: 0, up: 44},
     }
     both = {"y": {up + 0.18: at - 0.32, up + 0.36: far + 0.20, land: far}, "up": {up + 0.18: 0.34, up + 0.36: top + 0.14, land: top}, "tip": {up + 0.18: 40, up + 0.38: 8, land: 0}}
@@ -153,7 +157,8 @@ def with_bells(ctx, total, moves, work, muscles, helping):
         P.reset()
         keys.body(P, (v.get("sway", 0.0), *v["hip"]), v["pitch"], flex=v.get("flex", 0.0), twist=v.get("twist", 0.0), gaze=v["gaze"])
         for side in "lr":
-            stand(P, side, v["wide"], v["y"], v["up"], v["tip"], mix(6, 24, (v["wide"] - 0.13) / 0.17), (mix(0.06, 0.42, (v["wide"] - 0.13) / 0.17), -1, 0), sole)
+            apart, deep = (v["wide"] - 0.13) / 0.17, kit.ease(max(0.0, min(1.0, (1.0 - v["hip"][1]) / 0.44))) * (1 - max(0.0, min(1.0, v["y"])))
+            stand(P, side, v["wide"], v["y"], v["up"], v["tip"], mix(6, 24 + 3 * deep, apart), (mix(0.06, mix(0.42, 0.80, deep), apart), -1, 0), sole)
         middle = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
         for side in "lr":
             one = lambda n, d=0.0: v.get(f"{n}_{side}", v.get(n, d))
@@ -172,11 +177,11 @@ def with_bells(ctx, total, moves, work, muscles, helping):
 def devil(ctx):
     """A push-up on two dumbbells, the feet jump in outside them, and the weights swing between the legs and on over the head."""
     return with_bells(ctx, 5.2, {
-        "hip": {0: (0.0, 1.030), 0.25: (0.0, 1.030), 0.62: (0.025, 1.00), 0.95: (0.14, 0.86), 1.40: (0.190, 0.480), 1.50: (0.170, 0.480), 1.62: (0.060, 0.570), 1.74: (0.0, 0.435), 1.90: PLANK, 2.24: LOW, 2.32: LOW, 2.66: PLANK, 2.72: PLANK, 2.90: (0.070, 0.600), 3.08: (0.190, 0.500),
+        "hip": {0: (0.0, 1.030), 0.25: (0.0, 1.030), 0.62: (0.025, 1.00), 0.95: (0.14, 0.86), 1.40: (0.140, 0.540), 1.50: (0.130, 0.540), 1.62: (0.060, 0.580), 1.74: (0.0, 0.435), 1.90: PLANK, 2.24: LOW, 2.32: LOW, 2.66: PLANK, 2.72: PLANK, 2.90: (0.070, 0.600), 3.08: (0.150, 0.550),
                 3.36: (0.235, 0.820), 3.46: (0.225, 0.850), 3.74: (0.050, 1.00), 3.95: (-0.010, 1.045), 4.25: (0.0, 1.030)},
-        "pitch": {0: 0, 0.25: 0, 0.62: 8, 0.95: 38, 1.40: 76, 1.50: 80, 1.62: 95, 1.74: 74, 1.90: 73, 2.24: 88, 2.32: 88, 2.66: 73, 2.72: 73, 2.90: 92, 3.08: 80, 3.36: 74, 3.46: 72, 3.74: 22, 3.95: -5, 4.25: 0}, "gaze": {0: 0, 0.25: 0, 1.40: 46, 1.9: 66, 2.72: 66, 3.1: 50, 3.46: 40, 3.95: -4, 4.3: 0},
+        "pitch": {0: 0, 0.25: 0, 0.62: 8, 0.95: 38, 1.40: 70, 1.50: 74, 1.62: 93, 1.74: 74, 1.90: 73, 2.24: 88, 2.32: 88, 2.66: 73, 2.72: 73, 2.90: 92, 3.08: 74, 3.36: 74, 3.46: 72, 3.74: 22, 3.95: -5, 4.25: 0}, "flex": {0: 0, 0.62: 0, 1.40: 15, 1.50: 12, 1.74: 0, 2.76: 0, 3.08: 12, 3.46: 0}, "gaze": {0: 0, 0.25: 0, 1.40: 46, 1.9: 66, 2.72: 66, 3.1: 50, 3.46: 40, 3.95: -4, 4.3: 0},
         "wide": {0: 0.30, 1.50: 0.30, 1.74: 0.13, 2.76: 0.13, 3.02: 0.30}, "y": {0: 0, 1.50: 0, 1.74: BACK, 2.76: BACK, 3.02: 0}, "up": {0: 0, 1.50: 0, 1.62: 0.09, 1.74: 0, 2.76: 0, 2.89: 0.12, 3.02: 0}, "tip": {0: 0, 1.32: 0, 1.50: 36, 1.74: TIP, 2.76: TIP, 2.89: 60, 3.02: 22, 3.14: 0},
-        "plant": {0: 0, 1.10: 0, 1.42: 1, 3.06: 1, 3.26: 0}, "aside": {0: 0.215, 0.7: 0.235, 1.10: 0.200, 3.10: 0.150, 3.40: 0.105, 3.64: 0.106, 4.05: 0.215},
+        "plant": {0: 0, 1.10: 0, 1.42: 1, 3.06: 1, 3.26: 0}, "aside": {0: 0.215, 0.7: 0.235, 1.10: 0.200, 3.10: 0.150, 3.34: 0.076, 3.50: 0.076, 3.70: 0.106, 4.05: 0.215},
         "turn": {0: 179, 0.25: 179, 0.62: 88, 0.86: 38, 1.10: 26, 1.42: 4, 3.10: 0, 3.36: -26, 3.44: -27, 3.72: 42, 3.92: 112, 4.12: 176, 4.35: 179}, "reach": {0: 1.0, 0.25: 1.0, 0.62: 0.62, 0.92: 0.94, 1.12: 1.0, 3.44: 1.0, 3.70: 0.92, 3.92: 0.86, 4.14: 1.0},
         "roll": {0: 180, 0.25: 180, 0.65: 100, 1.05: 14, 1.42: 0, 3.10: 0, 3.40: -20, 3.72: 45, 3.92: 118, 4.14: 180}, "pole": {0: (0.4, -1, 0.0), 0.30: (0.4, -1, -0.1), 0.62: (0.8, 0.1, -1), 1.0: (0.8, 0.8, 0.0), 3.44: (0.8, 0.8, 0.0), 3.76: (1, 0.3, 0.1), 3.96: (0.8, -0.5, -0.5), 4.14: (0.4, -1, 0.0)},
     }, {0: 0.6, 0.3: 0.5, 1.5: 0.6, 2.2: 0.8, 2.6: 1, 3.1: 0.7, 3.5: 1, 4.0: 1, 4.6: 0.6}, ["shoulders", "glutes", "chest"], ["hams", "quads", "triceps", "core", "back"])
@@ -185,9 +190,9 @@ def devil(ctx):
 def man_maker(ctx):
     """A push-up on two dumbbells, a row with each arm, the feet jump in, and the weights go to the shoulders and over the head."""
     return with_bells(ctx, 8.4, {
-        "hip": {0: (0.0, 1.040), 0.35: (0.0, 1.040), 0.75: (0.13, 0.88), 1.20: (0.190, 0.480), 1.30: (0.170, 0.480), 1.42: (0.060, 0.570), 1.54: (0.0, 0.435), 1.70: PLANK, 2.06: LOW, 2.14: LOW, 2.50: PLANK, 4.70: PLANK, 4.88: (0.070, 0.600), 5.06: (0.190, 0.500),
+        "hip": {0: (0.0, 1.040), 0.35: (0.0, 1.040), 0.75: (0.13, 0.88), 1.20: (0.140, 0.540), 1.30: (0.130, 0.540), 1.42: (0.060, 0.580), 1.54: (0.0, 0.435), 1.70: PLANK, 2.06: LOW, 2.14: LOW, 2.50: PLANK, 4.70: PLANK, 4.88: (0.070, 0.600), 5.06: (0.150, 0.550),
                 5.50: (0.120, 0.88), 5.74: (0.010, 1.030), 5.96: (0.060, 0.93), 6.06: (0.060, 0.93), 6.40: (0.0, 1.040)},
-        "pitch": {0: 0, 0.35: 0, 0.75: 40, 1.20: 76, 1.30: 80, 1.42: 95, 1.54: 74, 1.70: 73, 2.06: 88, 2.14: 88, 2.50: 73, 4.70: 73, 4.88: 92, 5.06: 80, 5.50: 40, 5.74: 2, 5.96: 10, 6.06: 10, 6.40: 0}, "gaze": {0: 0, 0.35: 0, 1.20: 46, 1.7: 66, 4.70: 66, 5.1: 50, 5.8: 4, 6.4: 0},
+        "pitch": {0: 0, 0.35: 0, 0.75: 40, 1.20: 70, 1.30: 74, 1.42: 93, 1.54: 74, 1.70: 73, 2.06: 88, 2.14: 88, 2.50: 73, 4.70: 73, 4.88: 92, 5.06: 74, 5.50: 40, 5.74: 2, 5.96: 10, 6.06: 10, 6.40: 0}, "flex": {0: 0, 0.50: 0, 1.20: 15, 1.30: 12, 1.54: 0, 4.72: 0, 5.06: 12, 5.50: 0}, "gaze": {0: 0, 0.35: 0, 1.20: 46, 1.7: 66, 4.70: 66, 5.1: 50, 5.8: 4, 6.4: 0},
         "sway": {0: 0, 2.52: 0, 2.72: 0.035, 3.20: 0.035, 3.52: -0.035, 4.26: -0.035, 4.56: 0},
         "wide": {0: 0.30, 1.30: 0.30, 1.54: 0.22, 4.72: 0.22, 4.98: 0.30}, "y": {0: 0, 1.30: 0, 1.54: BACK, 4.72: BACK, 4.98: 0}, "up": {0: 0, 1.30: 0, 1.42: 0.09, 1.54: 0, 4.72: 0, 4.85: 0.12, 4.98: 0}, "tip": {0: 0, 1.12: 0, 1.30: 36, 1.54: TIP, 4.72: TIP, 4.85: 60, 4.98: 22, 5.10: 0},
         "plant": {0: 0, 0.86: 0, 1.22: 1, 5.06: 1, 5.36: 0}, "row_r": {0: 0, 2.62: 0, 2.98: 1, 3.06: 1, 3.42: 0}, "row_l": {0: 0, 3.62: 0, 3.98: 1, 4.06: 1, 4.42: 0},
@@ -253,7 +258,7 @@ def inchworm(ctx):
         t = min(t, 1 - t)
         return meet(out_and(t)) if t * total > first else out_and(t)
 
-    return play(ctx, total, moves, {0: 0.45, first: 0.7, there: 1, middle + 0.3: 1, total - first: 0.7}, ["core", "shoulders"], ["hams", "chest", "triceps"], wide=wide, P=P, wrist=wrist, flies=False)
+    return play(ctx, total, moves, {0: 0.45, first: 0.7, there: 1, middle + 0.3: 1, total - first: 0.7}, ["core", "shoulders"], ["hams", "chest", "triceps"], wide=wide, out=0.245, toes=7, knees=(0.18, 0.18), P=P, wrist=wrist, flies=False)
 
 
 def build(entry, ctx):
