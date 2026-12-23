@@ -84,7 +84,7 @@ def build(entry, ctx):
             h.pose(mix(0.588, 0.584, s), pitch=mix(0, 1, s), gaze=4, **grip)
             h.legs(bend=12, back=0)
             return {}
-        return clip(ctx, h, pose, kit.hold(3.0), ["forearms"], ["back"])
+        return clip(ctx, h, pose, kit.hold(3.0), ["back", "forearms"], [])
     if key == "hang.base.none":
         def pose(P, s):
             h.pose(0.586, back=mix(0, 0.05, s), pitch=mix(0, -14, s), spine=mix(0, 26, s), gaze=mix(2, 18, s), **grip)
