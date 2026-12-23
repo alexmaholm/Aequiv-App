@@ -149,11 +149,12 @@ def sumo_kettlebell(ctx):
         def place(back):
             kit.lower(P, mix(kit.HIP, bottom[0], s), back, 44 * s, 0.36, 38, gaze=18 * s)
             a = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
-            y = mix(-0.213, -0.100, kit.ease(min(1.0, 1.7 * s)))
-            at = Vector((0, y, a.z - math.sqrt(drop ** 2 - (a.y - y) ** 2)))
+            # the arms go round the belly, and hang as the trunk leans
+            away, long = math.radians(mix(36, 9, s)), drop * (1 - 0.055 * (1 - s))
+            at = Vector((0, a.y - long * math.sin(away), a.z - long * math.cos(away)))
             for side in "lr":
                 x = SX[side]
-                P.hold(side, at + x * half * LEFT, -x * LEFT, Vector((x, 0.8, -0.1)), blade=(0, 4 * s))
+                P.hold(side, at + x * half * LEFT, -x * LEFT, Vector((x, mix(0.2, 1.2, s), -0.1)), blade=(0, 14))
             bottom.append(at.z)
             return {bell: kit.Matrix.Translation(at)}, [(20, at)]
         return kit.balanced(P, place)
