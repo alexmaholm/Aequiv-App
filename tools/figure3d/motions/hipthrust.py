@@ -57,7 +57,7 @@ def thrust(ctx, load, one=False):
                 continue
             P.leg(side, Vector((x * (0.105 if one else 0.17), EDGE - along - 0.50, kit.ANKLE)), Vector((x * (0.05 if one else 0.25), -0.4, 1)))
             P.foot(side, 6 if one else 14)
-        rise = float(np.interp(s, grid, rests)) if load == "dumbbell" else lay + 0.012 * (1 - s)
+        rise = float(np.interp(s, grid, rests))
         crease = P.hip_middle() + mix(0.085, 0.045, s) * d + rise * up  # folded, the thighs push it up the belly
         out = {}
         if load == "dumbbell":
@@ -107,6 +107,15 @@ def thrust(ctx, load, one=False):
                 bar.matrix_world = kit.bar_matrix(P.hip_middle() + mix(0.085, 0.045, s) * d + rise * up)
                 rise -= equipment.weight_gap(lap, bar) - 0.001
             found.append(rise)
+        grid, rests = steps, found
+    if load in ("barbell", "smith"):  # and the bar lies in it
+        steps, found = [k / 6 for k in range(7)], []
+        for s in steps:
+            d, up = trunk(s)
+            pose(P, s)
+            m = P.hip_middle()
+            lap = [Vector((0, (p - m).dot(d), (p - m).dot(up))) for p in skin.points("pelvis", "thigh", "spine") if abs(p.x) < 0.24]
+            found.append(equipment.rests_on(lap, mix(0.085, 0.045, s), equipment.BAR_RADIUS) - 0.001)
         grid, rests = steps, found
     if load == "band":  # over the hips, held down by a dumbbell on each side
         import bands

@@ -82,7 +82,7 @@ def machine(ctx):
     a = P.head("upperarm_l")
     meshes, held, hold = grips(P, (0.262, a.y - 0.235, 0.545), (0, -1, 0), (0.25, 1, 0.1))
     q = x + 0.03
-    frame = equipment.group("Machine", [block("Seat", (0.36, 0.42, 0.09), (0, -0.10, 0.455)), tube("Post", (0, post, 0.03), (0, post, 0.60), 0.034), tube("Beam", (0, post, 0.40), (0, -0.28, 0.40), 0.030),
+    frame = equipment.group("Machine", [block("Seat", (0.36, 0.42, 0.09), (0, -0.10, 0.455)), tube("Post", (0, post, 0.03), (0, post, axle.z), 0.034), tube("Beam", (0, post, 0.40), (0, -0.28, 0.40), 0.030),
         tube("Leg", (0, -0.26, 0.40), (0, -0.26, 0.03), 0.030), tube("Foot", (-0.28, -0.26, 0.026), (0.28, -0.26, 0.026), 0.026), tube("Foot", (-0.30, post, 0.026), (0.30, post, 0.026), 0.026), tube("Beam", (0, -0.26, 0.026), (0, post, 0.026), 0.024),
         *[m for k in (q, -q) for m in (tube("Bracket", (k, axle.y, axle.z), (k, post, axle.z), 0.020), equipment.ball("Corner", 0.0202, (k, post, axle.z), "steel"),
                                      tube("Side", (math.copysign(0.262, k), a.y - 0.165, 0.545), (math.copysign(0.262, k), a.y - 0.165, 0.42), 0.012), tube("Side", (math.copysign(0.262, k), a.y - 0.165, 0.42), (0, a.y - 0.165, 0.42), 0.012))],
