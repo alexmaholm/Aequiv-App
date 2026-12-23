@@ -17,9 +17,6 @@ import muscles_agg84  # noqa: E402
 import anatomy  # noqa: E402
 import look_agg84  # noqa: E402
 
-from bl_ext.blender_org.mpfb.services.humanservice import HumanService  # noqa: E402
-from bl_ext.blender_org.mpfb.services.targetservice import TargetService  # noqa: E402
-
 CORAL = (0.62, 0.012, 0.006)  # renders as the owner's red coral: AgX washes (0.80, 0.11, 0.07) out to salmon
 CLAY = (0.27, 0.27, 0.28)  # the owner's reference: a mid grey figure
 
@@ -59,6 +56,8 @@ ATHLETE = (  # a trained build with a natural, not exaggerated, V-shape (the own
 
 
 def build_human():
+    from bl_ext.blender_org.mpfb.services.humanservice import HumanService  # only this earlier figure needs the add-on
+    from bl_ext.blender_org.mpfb.services.targetservice import TargetService
     macros = {
         "gender": 1.0,
         "age": 0.5,

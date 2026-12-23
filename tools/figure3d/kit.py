@@ -34,12 +34,15 @@ def mix(a, b, s):
 
 
 def reps(move=1.2, top=0.3, rest=0.3, low=0.3, power=1.0):
-    """(s, effort) per frame of one repetition: rest, out, hold, back. Effort follows the lift."""
+    """(s, effort) per frame of one repetition: rest, out, hold, back. Effort follows the lift. A hold of a second or
+    more takes a small breath, or it would look like a film that has stopped."""
     n = round(move * FPS)
     way = [ease(i / n) for i in range(n + 1)]
     work = [low + (1 - low) * min(1.0, ease(1.4 * s ** power)) for s in way]
     out = list(zip(way, work))
-    return [out[0]] * round(rest * FPS) + out[1:] + [out[-1]] * round(top * FPS) + out[-2:0:-1]
+    held = round(top * FPS)
+    still = [(1 - (0.02 * math.sin(math.pi * i / held) ** 2 if top >= 1 else 0), 1.0) for i in range(1, held + 1)]
+    return [out[0]] * round(rest * FPS) + out[1:] + still + out[-2:0:-1]
 
 
 def hold(seconds=2.4, low=0.75):

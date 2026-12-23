@@ -1,19 +1,26 @@
 """Bird dog: on all fours, the opposite arm and leg stretch out level with the back; then the other pair."""
+import math
+
 import kit
 from kit import FORWARD, SX, Vector, ease, mix
 from motions.quadkick import CAMERA, Fours
 
 
 def build(entry, ctx):
-    if entry["key"] != "birddog.base.none":
+    if entry["key"] not in ("birddog.base.none", "birddog.hold.none"):
         raise NotImplementedError(f"{entry['key']}: not made yet")
+    # each side's share of its half: out by `there`, held until `back`
+    held = entry["key"] == "birddog.hold.none"
+    seconds, there, back = (8.0, 0.21, 0.76) if held else (5.0, 0.32, 0.62)
     fours = Fours(ctx)
 
     def pose(P, t):
         arm = "r" if t < 0.5 else "l"
         leg = "l" if arm == "r" else "r"
         t = (t % 0.5) * 2
-        u = ease(t / 0.32) if t < 0.32 else 1 - ease((t - 0.62) / 0.32) if t > 0.62 else 1.0
+        u = ease(t / there) if t < there else 1 - ease((t - back) / there) if t > back else 1.0
+        if held and there < t < back:  # a breath
+            u -= 0.008 * math.sin(math.pi * (t - there) / (back - there)) ** 2
         fours.pose(lean=-SX[leg] * 0.015 * u)
         # the leg: the knee leaves the floor and the whole leg straightens behind
         if u > 0:
@@ -35,5 +42,5 @@ def build(entry, ctx):
             P.hand(arm, kit.mixv(kit.Quaternion(kit.DOWN, kit.rad(x * 6)) @ FORWARD, fore, u), kit.mixv(kit.DOWN, (-x, 0, -0.35), u))
         return {}
 
-    return kit.make(ctx, pose, kit.cycle(5.0), ["core", "lower_back", "glutes"], ["shoulders", "hams"], P=fours.P, camera=CAMERA,
+    return kit.make(ctx, pose, kit.cycle(seconds), ["core", "lower_back", "glutes"], ["shoulders", "hams"], P=fours.P, camera=CAMERA,
                     planted=(), allow=[("upperarm", "torso"), ("leg", "torso")])

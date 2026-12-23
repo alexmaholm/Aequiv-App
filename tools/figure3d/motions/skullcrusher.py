@@ -28,8 +28,9 @@ def build(entry, ctx):
     bench = OnBench(ctx)
     P = bench.P
     both = key.endswith("barbell")
-    gear = equipment.barbell(plate=0.12, half=0.36) if both else {s: equipment.dumbbell(f"Dumbbell_{s}") for s in "lr"}
-    half = 0.15
+    gear = {s: equipment.dumbbell(f"Dumbbell_{s}") for s in "lr"} if not both else None
+    if both:
+        bar, shafts, grips, spot = equipment.ez_bar()
 
     def pose(P, s):
         bench.pose()
@@ -46,15 +47,19 @@ def build(entry, ctx):
                 m = P.carry(side, elbow - a, wrist - elbow, Vector((0, kit.math.cos(bend), -kit.math.sin(bend))), blade=(0, 0), pole=-kit.FORWARD)
                 out[gear[side]] = m
         if both:
-            # the middle of the bar lies where the straight wrists carry it
+            # the bar lies where the straight wrists carry it, its middle bent away from the elbows: the thumbs a little further out
             fore = Vector((0, kit.math.sin(bend), kit.math.cos(bend)))
             a = P.head("upperarm_l")
-            at = Vector((0, a.y, a.z)) + 0.262 * Vector((0, kit.math.sin(lean), kit.math.cos(lean))) + (0.253 + 0.078 + mix(0.016, 0, s)) * fore
+            at = Vector((0, a.y, a.z)) + 0.262 * Vector((0, kit.math.sin(lean), kit.math.cos(lean))) + (0.253 + 0.078 + spot["l"][0].z + mix(0.016, 0, s)) * fore
             mid = (lean + bend) / 2  # the elbows point square to the arm, towards the feet, all the way
-            m = kit.on_bar(P, at, half, Vector((0.2, -kit.math.cos(mid), kit.math.sin(mid))), blade=(0, 6))
-            out[gear] = m
+            m = kit.Matrix.Translation(at) @ kit.Matrix((LEFT, LEFT.cross(fore), -fore)).transposed().to_4x4()
+            out[bar] = m
+            for side in "lr":
+                here, thumb = m @ spot[side][0], -(m.to_3x3() @ spot[side][1])
+                P.hold(side, here, thumb, Vector((SX[side] * 0.2, -kit.math.cos(mid), kit.math.sin(mid))), blade=(0, 6))
+                out[grips[side]] = kit.bar_matrix(here, thumb)
         return out
 
-    held = kit.bar_held(gear, half) if both else kit.each_held(gear)
+    held = [kit.Held(s, shafts[s], grips[s]) for s in "lr"] if both else kit.each_held(gear)
     return kit.make(ctx, pose, kit.reps(1.15, 0.15), ["triceps"], ["forearms"] if both else [], P=P, held=held, static=[bench.gear],
                     camera=CAMERA, soft=PADS, allow=[("upperarm", "torso"), ("leg", "torso")])

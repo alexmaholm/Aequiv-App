@@ -38,6 +38,6 @@ native-dist
 # Blender renders for the 3D exercise clips (scratch, not shipped)
 .figure3d-out/
 
-# the approved figure (agg84): 70 MB of binaries, kept out of git until the owner says where they live
+# the approved figure (agg84): 69 MB of binaries, kept in the owner's private archive; see tools/figure3d/README.md
 tools/figure3d/agg84/
 __pycache__/

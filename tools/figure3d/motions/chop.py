@@ -46,7 +46,7 @@ def hold_out(ctx, band=False):
         at = Vector((0, mix(-0.297, -0.555, s), mix(1.29, 1.345, s)))
         return two_on_one(P, line, grip, at, UP, (0.8, 0.4, -0.85))
 
-    return kit.make(ctx, pose, kit.reps(1.0, 0.6), ["obliques", "abs"], ["delt_front", "chest"], P=P, held=held(grip), static=still,
+    return kit.make(ctx, pose, kit.reps(1.0, 0.6 if band else 2.0), ["obliques", "abs"], ["delt_front", "chest"], P=P, held=held(grip), static=still,
                     allow=[("upperarm", "torso"), ("hand", "hand"), ("arm", "arm")])
 
 

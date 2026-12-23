@@ -1,7 +1,8 @@
-"""Quick look at clips before rendering them: per clip a row of frames in flat shading with the muscles
-painted, plus the automatic checks. Writes .figure3d-out/sheets/<slug>.png and prints one line per clip.
+"""Quick look at clips before rendering them: per clip a row of frames in flat shading with the muscles painted.
+Writes .figure3d-out/sheets/<slug>.png and prints two lines per clip: SHEET, the render's own checks, and NATURAL,
+body parts that sink into each other or hover over the floor.
 
-    blender -b --python tools/figure3d/sheet.py -- <slug,slug|pattern> [--frames 5] [--zoom hands]"""
+    blender -b --python tools/figure3d/sheet.py -- <slug,slug|pattern> [--frames 5]"""
 import argparse
 import sys
 import time
@@ -15,6 +16,7 @@ import numpy as np  # noqa: E402
 
 import checks  # noqa: E402
 import motion  # noqa: E402
+import natural  # noqa: E402
 import render  # noqa: E402
 
 SIZE = 400
@@ -67,6 +69,7 @@ def sheet(entry, out, frames, step):
     print("SHEET", entry["slug"], "OK" if report.ok else "FAIL " + " | ".join(report.failures),
           {k: v for k, v in report.worst.items() if k.startswith(("contact", "pierce")) and v},
           "balance", clip.balance, f"{time.time() - t:.0f}s", flush=True)
+    print("NATURAL", entry["slug"], natural.describe(body, clip.unique()), flush=True)
     for ob in (body, bpy.data.objects["AequivAthlete.shorts"]):
         paint(ob)
     sc = bpy.context.scene

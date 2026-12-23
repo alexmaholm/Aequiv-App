@@ -30,6 +30,28 @@ def raise_(ctx, low=13, high=88, plane=PLANE, muscles=("shoulders",), secondary=
                     allow=[("upperarm", "torso")], **how)
 
 
+def y_raise(ctx, lean=62):
+    """Bent over: long arms go from hanging to a Y in line with the back, the thumbs leading."""
+    gear = {s: equipment.dumbbell(f"Dumbbell_{s}") for s in "lr"}
+    P = kit.Poser(ctx.rig)
+
+    def pose(P, s):
+        def place(back):
+            kit.knee_bend(P, back, lean, 26, 0.14, 10, gaze=0.55 * lean)
+            out = {}
+            for side in "lr":
+                x = SX[side]
+                low, high = Vector((x * 0.07, -0.10, -1)).normalized(), Vector((x * 0.62, -0.76, 0.24)).normalized()
+                d = low.slerp(high, s)
+                thumb = low.cross(high).cross(d).normalized()
+                out[gear[side]] = P.carry(side, d, d + 0.16 * thumb, thumb, blade=(mix(7, 30, s), mix(12, 2, s)))
+            return out, [(8, m.translation) for m in out.values()]
+        return kit.balanced(P, place)
+
+    return kit.make(ctx, pose, kit.reps(1.3), ["shoulders"], ["traps", "upper_back"], P=P, held=kit.each_held(gear), camera=Vector((-1.5, -3.8, 1.8)),
+                    allow=[("upperarm", "torso"), ("leg", "torso")])
+
+
 def one_cable(ctx, side="r", behind=False):
     """One arm lifts the handle out to the side; the cable comes from a low pulley on the other side, across the front or `behind` the back."""
     import hands
@@ -183,5 +205,5 @@ def build(entry, ctx):
     if entry["key"] == "lateral.base.dumbbell":
         return raise_(ctx)
     if entry["key"] == "lateral.ylift.dumbbell":
-        return raise_(ctx, high=138, plane=38)
+        return y_raise(ctx)
     raise NotImplementedError(f"{entry['key']}: not made yet")

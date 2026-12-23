@@ -77,7 +77,7 @@ class Render(unittest.TestCase):
         self.assertEqual({e["pattern"] for e in picked}, {"squat", "lunge"})
 
     def test_review_label_lists_exercises(self):
-        entry = next(e for e in MANIFEST if e["pattern"] == "squat" and len(e["exercises"]) > 1)
+        entry = next(e for e in MANIFEST if len(e["exercises"]) > 1)
         text = review.label(entry)
         self.assertIn(entry["slug"], text)
         for ex in entry["exercises"]:

@@ -6,8 +6,8 @@ from floorwork import CAMERA, Supine
 from kit import SX, Matrix, Vector, mix, rad
 
 
-def bridge(ctx, how="both"):
-    """`how`: both feet, "band" round the knees, "frog" with the soles together, or "oneleg"."""
+def bridge(ctx, how="both", top=0.45):
+    """`how`: both feet, "band" round the knees, "frog" with the soles together, or "oneleg". `top`: seconds held up."""
     from bands import Loop
     lying = Supine(ctx)
     P = lying.P
@@ -60,7 +60,7 @@ def bridge(ctx, how="both"):
         work, helping = ["glutes@r"], ["hams@r", "lower_back"]
     if how == "band":
         work = ["glutes", "glute_side"]
-    return kit.make(ctx, pose, kit.reps(0.7, 0.2) if how == "frog" else kit.reps(1.0, 0.45), work, helping, P=P, camera=CAMERA,
+    return kit.make(ctx, pose, kit.reps(0.7, 0.2) if how == "frog" else kit.reps(1.0, top), work, helping, P=P, camera=CAMERA,
                     planted=kit.FEET if how != "oneleg" else ("foot_r", "ball_r"), slack=0.006, soft={"Wrap": 0.008, "Band": 0.008},
                     allow=[("upperarm", "torso"), ("leg", "torso")] + ([("foot", "foot"), ("ball", "ball"), ("foot", "ball")] if how == "frog" else []))
 
@@ -98,6 +98,8 @@ def raised(ctx):
 
 
 def build(entry, ctx):
+    if entry["key"] == "bridge.hold.none":
+        return bridge(ctx, top=2.5)
     how = {"bridge.base.none": "both", "bridge.base.band": "band", "bridge.frog.none": "frog", "bridge.oneleg.none": "oneleg"}.get(entry["key"])
     if not how:
         raise NotImplementedError(f"{entry['key']}: not made yet")

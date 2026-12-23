@@ -40,21 +40,26 @@ def dumbbells(ctx, arnold=False, seated=False, kneeling=False, sides="lr"):
         bench = equipment.bench(angle=83, height=0.46, seat=0.40, back=0.70, hinge=behind - 0.006, width=0.30)
         how = dict(static=[bench], soft={**SEAT, "BackPad": 0.03}, camera=Vector((-2.3, -3.4, 0.75)))
 
-    if kneeling:
+    if kneeling:  # the right knee down, the left foot flat in front
         from floorwork import Kneeling
         kit.stand(P)
         up = -P.head("upperarm_l")
-        sit = Kneeling(ctx, width=0.13)
+        sit = Kneeling(ctx, width=0.11)
         P = sit.P
         up += P.head("upperarm_l")
-        how = dict(planted=())
+        how = dict(planted=("foot_l", "ball_l"), camera=Vector((-2.8, -3.2, 0.6)))
+
+    def kneel():
+        sit.pose()
+        P.leg("l", Vector((0.12, -0.53, kit.ANKLE)), Vector((0.05, -1, 0.3)))
+        P.foot("l", 4)
     if sides == "r":
         import hands
         from motions.lunge import arms_down
         hands.use(P, "loose", sides="l")
 
     def pose(P, s, blade):
-        sit.pose(-7) if seated else sit.pose() if kneeling else kit.stand(P)
+        sit.pose(-7) if seated else kneel() if kneeling else kit.stand(P)
         if sides == "r":
             arms_down(P, sides="l")
         out = {}
@@ -75,7 +80,7 @@ def dumbbells(ctx, arnold=False, seated=False, kneeling=False, sides="lr"):
         return out
 
     return kit.make(ctx, kit.gliding(P, pose), kit.reps(1.7 if arnold else 1.2), ["shoulders"] if sides == "lr" else ["shoulders@r"], ["triceps"] if sides == "lr" else ["triceps@r"], P=P, held=kit.each_held(gear),
-                    allow=[("upperarm", "torso")], **how)
+                    allow=[("upperarm", "torso"), ("leg", "torso")], **how)
 
 
 def band(ctx):

@@ -162,32 +162,14 @@ def zottman(ctx):
 
 def ez(ctx):
     """The cranked bar: the hands turn a little in."""
-    from equipment import BAR_RADIUS, ball, cylinder, group, tube
-    turn = 17.0
-    c, n = kit.math.cos(kit.rad(turn)), kit.math.sin(kit.rad(turn))
-    inner, grip = 0.095, 0.165  # the straight middle, and each slanted part that a hand holds
-    corner = [(0.0, 0.0), (inner, 0.0), (inner + grip * c, grip * n), (inner + (grip + 0.10) * c, (grip - 0.10) * n), (0.43, (grip - 0.10) * n)]  # along the bar, across it
-    shafts, meshes = {}, []
-    for side in "lr":
-        x = SX[side]
-        p = [Vector((x * a, 0, b)) for a, b in corner]
-        for i, (a, b) in enumerate(zip(p, p[1:])):
-            piece = tube("Shaft", a, b, BAR_RADIUS, "iron")
-            meshes += [piece, ball("Bend", BAR_RADIUS + 0.0002, b, "iron")]
-            if i == 1:
-                shafts[side] = piece
-        meshes += [tube("Collar", (x * 0.43, 0, p[-1].z), (x * 0.455, 0, p[-1].z), 0.034, "iron"), tube("PlateA", (x * 0.46, 0, p[-1].z), (x * 0.50, 0, p[-1].z), 0.125, "rubber", 96),
-                   tube("Sleeve", (x * 0.43, 0, p[-1].z), (x * 0.57, 0, p[-1].z), 0.022, "iron"), tube("Hub", (x * 0.45, 0, p[-1].z), (x * 0.512, 0, p[-1].z), 0.045, "iron")]
-    bar = group("Bar", meshes)
-    grips = {s: group(f"Grip_{s}", []) for s in "lr"}
-    spot = {s: (Vector((SX[s] * (inner + grip / 2 * c), 0, grip / 2 * n)), Vector((SX[s] * c, 0, n))) for s in "lr"}
+    bar, shafts, grips, spot = equipment.ez_bar()
 
     def pose(P, s):
         kit.stand(P)
         a = kit.rad(mix(31, 134, s))
         shoulder = P.head("upperarm_l")
         elbow = shoulder + P.length["upperarm_l"] * direction(4, mix(12, 9, s))
-        reach = P.length["lowerarm_l"] + 0.078 - grip / 2 * n
+        reach = P.length["lowerarm_l"] + 0.078 - spot["l"][0].z
         at = Vector((0, elbow.y - reach * kit.math.sin(a), elbow.z - reach * kit.math.cos(a))) + 0.036 * Vector((0, -kit.math.cos(a), kit.math.sin(a)))
         out = Vector((0, -kit.math.sin(a), -kit.math.cos(a)))  # the way the forearms point: the hands' corners bend that way
         m = kit.Matrix.Translation(at) @ kit.Matrix((LEFT, out.cross(LEFT), out)).transposed().to_4x4()

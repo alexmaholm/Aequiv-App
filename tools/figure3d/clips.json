@@ -50,48 +50,6 @@
     ]
   },
   {
-    "key": "birddog.base.none",
-    "slug": "birddog--base--none",
-    "pattern": "birddog",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Djupa bålen & ländrygg",
-    "exercises": [
-      {
-        "id": "bird-dog",
-        "name": "Bird dog"
-      },
-      {
-        "id": "bird-dog-med-hållning",
-        "name": "Bird dog med hållning"
-      }
-    ]
-  },
-  {
-    "key": "bridge.base.none",
-    "slug": "bridge--base--none",
-    "pattern": "bridge",
-    "variant": null,
-    "gear": "none",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Rumpa",
-    "exercises": [
-      {
-        "id": "glute-bridge",
-        "name": "Glute bridge"
-      },
-      {
-        "id": "glute-bridge-med-paus",
-        "name": "Glute bridge med paus"
-      }
-    ]
-  },
-  {
     "key": "cardio.sprint.none",
     "slug": "cardio--sprint--none",
     "pattern": "cardio",
@@ -277,27 +235,6 @@
       {
         "id": "t-bar-rodd",
         "name": "T-bar rodd"
-      }
-    ]
-  },
-  {
-    "key": "squat.base.barbell",
-    "slug": "squat--base--barbell",
-    "pattern": "squat",
-    "variant": null,
-    "gear": "barbell",
-    "incline": false,
-    "decline": false,
-    "machine": false,
-    "primary": "Framsida lår & rumpa",
-    "exercises": [
-      {
-        "id": "knäböj-med-skivstång",
-        "name": "Knäböj med skivstång"
-      },
-      {
-        "id": "pausknäböj",
-        "name": "Pausknäböj"
       }
     ]
   },
@@ -629,6 +566,40 @@
     ]
   },
   {
+    "key": "birddog.base.none",
+    "slug": "birddog--base--none",
+    "pattern": "birddog",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Djupa bålen & ländrygg",
+    "exercises": [
+      {
+        "id": "bird-dog",
+        "name": "Bird dog"
+      }
+    ]
+  },
+  {
+    "key": "birddog.hold.none",
+    "slug": "birddog--hold--none",
+    "pattern": "birddog",
+    "variant": "hold",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Djupa bålen & ländrygg",
+    "exercises": [
+      {
+        "id": "bird-dog-med-hållning",
+        "name": "Bird dog med hållning"
+      }
+    ]
+  },
+  {
     "key": "bridge.base.band",
     "slug": "bridge--base--band",
     "pattern": "bridge",
@@ -646,6 +617,23 @@
     ]
   },
   {
+    "key": "bridge.base.none",
+    "slug": "bridge--base--none",
+    "pattern": "bridge",
+    "variant": null,
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "glute-bridge",
+        "name": "Glute bridge"
+      }
+    ]
+  },
+  {
     "key": "bridge.frog.none",
     "slug": "bridge--frog--none",
     "pattern": "bridge",
@@ -659,6 +647,23 @@
       {
         "id": "frog-pumps",
         "name": "Frog pumps"
+      }
+    ]
+  },
+  {
+    "key": "bridge.hold.none",
+    "slug": "bridge--hold--none",
+    "pattern": "bridge",
+    "variant": "hold",
+    "gear": "none",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Rumpa",
+    "exercises": [
+      {
+        "id": "glute-bridge-med-paus",
+        "name": "Glute bridge med paus"
       }
     ]
   },
@@ -5066,6 +5071,23 @@
     ]
   },
   {
+    "key": "squat.base.barbell",
+    "slug": "squat--base--barbell",
+    "pattern": "squat",
+    "variant": null,
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "knäböj-med-skivstång",
+        "name": "Knäböj med skivstång"
+      }
+    ]
+  },
+  {
     "key": "squat.base.barbell-machine",
     "slug": "squat--base--barbell-machine",
     "pattern": "squat",
@@ -5215,6 +5237,23 @@
       {
         "id": "hälhöjd-goblet-squat",
         "name": "Hälhöjd goblet squat"
+      }
+    ]
+  },
+  {
+    "key": "squat.pause.barbell",
+    "slug": "squat--pause--barbell",
+    "pattern": "squat",
+    "variant": "pause",
+    "gear": "barbell",
+    "incline": false,
+    "decline": false,
+    "machine": false,
+    "primary": "Framsida lår & rumpa",
+    "exercises": [
+      {
+        "id": "pausknäböj",
+        "name": "Pausknäböj"
       }
     ]
   },

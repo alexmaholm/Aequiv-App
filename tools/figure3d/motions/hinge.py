@@ -239,6 +239,7 @@ def one_leg(ctx, side="r"):
 
 def windmill(ctx):
     """The kettlebell locked out over the right shoulder, the eyes on it: the hips go out to that side and the left hand slides down to the foot."""
+    from motions.getup import look
     P = kit.Poser(ctx.rig)
     hands.use(P, "loose", sides="l")
     bell = equipment.kettlebell(horn=0.12)
@@ -274,9 +275,7 @@ def windmill(ctx):
         P.arm("l", a + min(d.length, 0.520) * d.normalized(), Vector((0.8, 0.8, 0)), blade=(0, 6))
         fore = (P.head("hand_l") - P.head("lowerarm_l")).normalized()
         P.hand("l", fore, Vector((-0.8, 0.5, 0.1)))
-        # the eyes follow the bell
-        P.turn("neck_01", kit.Quaternion((0, 0, 1), kit.rad(-22 * s)))
-        P.turn("head", kit.Quaternion((0, 0, 1), kit.rad(-26 * s)))
+        look(P, m @ Vector((0, 0, -0.19)) - P.head("head"), mix(24, 45, s))
         return {bell: m}
 
     return kit.make(ctx, pose, kit.reps(1.9, 0.2), ["obliques", "glutes"], ["shoulders@r", "hams"], P=P, held=[kit.Held("r", equipment.parts(bell)[0], bell)], camera=Vector((-1.9, -3.7, 0.7)),

@@ -36,8 +36,8 @@ def bodyweight(ctx):
     return kit.make(ctx, pose, kit.reps(1.3), WORK, HELP, P=P, allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
-def on_back(ctx, plate=0.225, width=0.185, toes=22, lean=42, bottom=BOTTOM, box=False):
-    """`box`: sit back on to a box and up again."""
+def on_back(ctx, plate=0.225, width=0.185, toes=22, lean=42, bottom=BOTTOM, box=False, pause=0.0):
+    """`box`: sit back on to a box and up again. `pause`: seconds held at the bottom."""
     P = kit.Poser(ctx.rig)
     shape = kit.Shape(ctx, P)
     bar = equipment.barbell(plate=plate)
@@ -59,7 +59,7 @@ def on_back(ctx, plate=0.225, width=0.185, toes=22, lean=42, bottom=BOTTOM, box=
         skin, y = kit.Skin(ctx, P), P.hip_middle().y
         top = min(p.z for p in skin.points("pelvis", "thigh") if p.y > y - 0.02)
         still = [equipment.box((0.50, 0.42, top + 0.004), (0, y + 0.13))]
-    return kit.make(ctx, pose, kit.reps(1.3, 0.35 if box else 0.0), WORK, HELP, P=P, held=kit.bar_held(bar, half), static=still,
+    return kit.make(ctx, pose, kit.reps(1.3, 0.35 if box else pause), WORK, HELP, P=P, held=kit.bar_held(bar, half), static=still,
                     allow=[("upperarm", "torso"), ("leg", "torso")], load=lambda d: [(60, d[bar].translation)], soft={**kit.ON_BACK, "BoxBody": 0.012})
 
 
@@ -468,7 +468,8 @@ def build(entry, ctx):
     if entry["key"] == "squat.wallball.medball":
         from motions.lifts import wall_ball
         return wall_ball(ctx)
-    more = {"squat.boxsquat.barbell": lambda c: on_back(c, width=0.23, toes=26, lean=46, bottom=0.47, box=True), "squat.base.barbell-machine": in_rails, "squat.frontsquat.barbell": front_rack,
+    more = {"squat.boxsquat.barbell": lambda c: on_back(c, width=0.23, toes=26, lean=46, bottom=0.47, box=True), "squat.pause.barbell": lambda c: on_back(c, pause=2.0),
+            "squat.base.barbell-machine": in_rails, "squat.frontsquat.barbell": front_rack,
             "squat.zercher.barbell": zercher, "squat.sissy.none": sissy, "squat.hack.none-machine": on_carriage, "squat.belt.none": belt,
             "squat.heelgoblet.kettlebell": lambda c: goblet(c, heels=True)}.get(entry["key"])
     if more:

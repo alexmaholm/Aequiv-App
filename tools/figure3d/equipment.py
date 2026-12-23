@@ -130,6 +130,26 @@ def barbell(plate=0.225, half=0.6, name="Bar"):
 PLATES = ((0.085, 0.062, 0.035), (0.117, 0.052, 0.025))  # (distance from the middle, radius, thickness)
 
 
+def ez_bar(slant=17.0, inner=0.095, grip=0.165):
+    """The cranked bar along X, bent in its own XZ plane: a straight middle, then the part each hand holds, `slant` degrees off.
+    Returns the bar, and by side the held piece, an empty for the hand's grip, and where that grip lies: (middle, way outwards)."""
+    c, n = math.cos(math.radians(slant)), math.sin(math.radians(slant))
+    corner = [(0.0, 0.0), (inner, 0.0), (inner + grip * c, grip * n), (inner + (grip + 0.10) * c, (grip - 0.10) * n), (0.43, (grip - 0.10) * n)]  # along the bar, across it
+    shafts, spot, meshes = {}, {}, []
+    for side, x in (("l", 1), ("r", -1)):
+        p = [Vector((x * a, 0, b)) for a, b in corner]
+        for i, (a, b) in enumerate(zip(p, p[1:])):
+            piece = tube("Shaft", a, b, BAR_RADIUS, "iron")
+            meshes += [piece, ball("Bend", BAR_RADIUS + 0.0002, b, "iron")]
+            if i == 1:
+                shafts[side] = piece
+        z = p[-1].z
+        meshes += [tube("Collar", (x * 0.43, 0, z), (x * 0.455, 0, z), 0.034, "iron"), tube("PlateA", (x * 0.46, 0, z), (x * 0.50, 0, z), 0.125, "rubber", 96),
+                   tube("Sleeve", (x * 0.43, 0, z), (x * 0.57, 0, z), 0.022, "iron"), tube("Hub", (x * 0.45, 0, z), (x * 0.512, 0, z), 0.045, "iron")]
+        spot[side] = Vector((x * (inner + grip / 2 * c), 0, grip / 2 * n)), Vector((x * c, 0, n))
+    return group("Bar", meshes), shafts, {s: group(f"Grip_{s}", []) for s in "lr"}, spot
+
+
 def dumbbell(name="Dumbbell", longer=0.0):
     """A round dumbbell; the handle runs along the root's X axis. `longer` at each end makes room for two hands."""
     meshes = [cylinder("Handle", BAR_RADIUS, 0.15 + 2 * longer, 0, "iron")]
