@@ -51,7 +51,7 @@ class OnSide:
         fore = (P.head("hand_r") - P.head("lowerarm_r")).normalized()
         P.hand("r", fore, kit.DOWN)
         l = P.head("upperarm_l")
-        kit.palm(P, "l", Vector((l.x + 0.06, -0.225, self.wrist)), Vector((0.8, -0.4, 0.8)), 0, blade=(0, 14), forward=Vector((-1, -0.25, 0)).normalized())
+        kit.palm(P, "l", Vector((l.x - 0.02, -0.360, self.wrist)), Vector((0, -1, 0.3)), 0, blade=(0, 34), forward=Vector((-1, -0.25, 0)).normalized())
 
     low, wrist = 0.05, 0.03
 
