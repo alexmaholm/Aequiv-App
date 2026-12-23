@@ -137,16 +137,16 @@ def curtsy(ctx):
     """The right foot goes back behind the other, the hips sink straight down over the left one."""
     P = kit.Poser(ctx.rig)
     hands.use(P, "loose")
-    path = keys.tracks({"x": {0: 0.12, 0.14: 0.03, 0.28: -0.21, 0.5: -0.235}, "y": {0: 0.0, 0.14: 0.20, 0.28: 0.46, 0.5: 0.47}, "z": {0: 0.0, 0.05: 0.012, 0.15: 0.075, 0.27: 0.0, 0.5: 0.0}, "tip": {0: 0, 0.06: 22, 0.16: 42, 0.28: 42, 0.5: 58}})
+    path = keys.tracks({"x": {0: 0.12, 0.14: 0.03, 0.28: -0.275, 0.5: -0.300}, "y": {0: 0.0, 0.14: 0.23, 0.28: 0.550, 0.5: 0.560}, "z": {0: 0.0, 0.05: 0.012, 0.15: 0.075, 0.27: 0.0, 0.5: 0.0}, "tip": {0: 0, 0.06: 22, 0.16: 42, 0.28: 42, 0.5: 58}})
 
     def pose(P, s):
         f, sink = path(s / 2), ease((s - 0.22) / 0.78)
-        P.hips((mix(0, 0.055, ease(s * 2)), mix(0, 0.13, ease(s * 1.2)), mix(kit.HIP - 0.012, 0.60, sink)), pitch=mix(0, 17, ease(s * 1.3)), yaw=mix(0, -8, sink))
+        P.hips((mix(0, 0.055, ease(s * 2)), mix(0, 0.17, ease(s * 1.2)), mix(kit.HIP - 0.012, 0.62, sink)), pitch=mix(0, 17, ease(s * 1.3)), yaw=mix(0, -8, sink))
         P.spine(0, twist=mix(0, 7, sink))
         P.gaze(8 * sink)
         P.leg("l", Vector((0.12, 0, kit.ANKLE)), Vector((0.10, -1, 0)))
         P.foot("l", 7)
-        keys.step(P, "r", f["x"], f["y"], f["z"], f["tip"], -12, knee=(0.32, -1, -0.3))
+        keys.step(P, "r", f["x"], f["y"], f["z"], f["tip"], -12, knee=(0.10, -1, -0.3))
         for side in "lr":
             keys.arm(P, side, 15, mix(0, 46, sink), mix(16, 86, sink), mix(6, 34, sink), lean=12 * sink)
         return {}

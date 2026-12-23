@@ -124,7 +124,7 @@ def on_box(ctx):
         "hip": {t + 0.14: (at + 0.075, 0.76), up: (at - 0.06, 1.095), up + 0.18: (at - 0.42, 1.36), up + 0.36: (far + 0.21, 1.37), land: (far + 0.085, 1.16), land + 0.14: (far + 0.075, 1.07), stand: (far, top + 1.040), off: (far, top + 1.040),
                 off + 0.34: (far + 0.13, top + 0.89), off + 0.66: (far + 0.40, 1.10), off + 0.98: (at - 0.22, 1.03), off + 1.30: (at - 0.05, 1.03), off + 1.55: (at, 1.042)},
         "pitch": {t + 0.14: 36, up: 9, up + 0.24: 15, land: 34, land + 0.14: 36, stand: 2, off: 1, off + 0.36: 17, off + 0.70: 10, off + 1.3: 1}, "gaze": {t + 0.14: 8, up: 10, land: 16, stand: 0, off: 6, off + 0.40: 24, off + 0.8: 16, off + 1.3: 0},
-        "ahead": {t + 0.04: 10, t + 0.12: 16, up: 62, up + 0.20: 104, land: 62, stand: 4, off: 6, off + 0.5: 22, off + 1.2: 2}, "out": {up: 14, off + 0.5: 18, off + 1.2: 12}, "bend": {t + 0.12: 24, up: 48, up + 0.20: 26, land: 40, stand: 14, off + 0.5: 26, off + 1.2: 14},
+        "ahead": {t + 0.04: 10, t + 0.12: 16, up: 62, up + 0.20: 104, land: 62, stand: 4, off: 6, off + 0.5: 22, off + 1.2: 2}, "out": {up: 14, off + 0.5: 26, off + 0.9: 26, off + 1.3: 12}, "bend": {t + 0.12: 24, up: 48, up + 0.20: 26, land: 40, stand: 14, off + 0.5: 26, off + 1.2: 14},
         "y": {up: at}, "up": {up: 0}, "tip": {t + 0.17: 0, up: 44},
     }
     both = {"y": {up + 0.18: at - 0.32, up + 0.36: far + 0.20, land: far}, "up": {up + 0.18: 0.34, up + 0.36: top + 0.14, land: top}, "tip": {up + 0.18: 40, up + 0.38: 8, land: 0}}
