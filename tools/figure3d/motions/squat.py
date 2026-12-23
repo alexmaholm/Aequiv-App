@@ -223,7 +223,8 @@ def on_carriage(ctx, pendulum=False):
     else:
         still = [*[tube("Rail", (s * 0.20, *low[1:]), (s * 0.20, *high[1:]), 0.022) for s in (-1, 1)], *[tube("Post", (s * 0.20, *high[1:]), (s * 0.20, high.y, 0.03), 0.028) for s in (-1, 1)],
                  *[tube("Beam", (s * 0.20, high.y + 0.05, 0.026), (s * 0.20, ankle.y - 0.22, 0.026), 0.026) for s in (-1, 1)], tube("Cross", (-0.20, *high[1:]), (0.20, *high[1:]), 0.022),
-                 *[tube("Post", (s * 0.20, *low[1:]), (s * 0.20, low.y, 0.03), 0.022) for s in (-1, 1)], tube("Foot", (-0.34, high.y, 0.026), (0.34, high.y, 0.026), 0.026)]
+                 *[tube("Post", (s * 0.20, *low[1:]), (s * 0.20, low.y, 0.03), 0.022) for s in (-1, 1)], *[equipment.ball("Joint", 0.022, (s * 0.20, *low[1:]), "steel") for s in (-1, 1)],
+                 tube("Foot", (-0.34, high.y, 0.026), (0.34, high.y, 0.026), 0.026)]
     face = Vector((0, -kit.math.sin(kit.rad(plate)), kit.math.cos(kit.rad(plate))))  # square off the foot plate
     face = Vector((0, kit.math.sin(kit.rad(plate)), kit.math.cos(kit.rad(plate))))
     middle = Vector((0, ankle.y, ankle.z)) - (kit.ANKLE + 0.0135) * face + 0.06 * Vector((0, -face.z, face.y))
