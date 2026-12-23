@@ -57,10 +57,10 @@ def triceps(ctx):
     """The handles are pressed down beside the hips; the elbows point straight back."""
     chair = Chair(ctx, lean=3, tall=0.62)
     a = chair.shoulder
-    at = Vector((a.x + 0.095, a.y - 0.105, a.z - 0.285))
-    pivot = (a.y + 0.80, a.z - 0.42)
-    arms = Arms(pivot, at, (0, -1, 0), aside=0.0, end=-1)
-    return push(ctx, chair, arms, swing(pivot, at, -0.275), ((0.2, 1, 0.25), (0.2, 1, 0.1)), kit.reps(1.0, 0.35), ["triceps"], ["chest", "delt_front"],
+    at = Vector((a.x + 0.100, a.y - 0.060, a.z - 0.330))
+    pivot = (a.y + 0.80, a.z - 0.44)
+    arms = Arms(pivot, at, (0, -1, 0.5), aside=0.0, end=-1)  # the front end up, so the wrists stay straight
+    return push(ctx, chair, arms, swing(pivot, at, -0.240), ((0.2, 1, 0.25), (0.2, 1, 0.1)), kit.reps(1.0, 0.35), ["triceps"], ["chest", "delt_front"],
                 tilt=0, blades=((8, 0), (-4, 0)), still=arms.stand(0.25, pivot[0] + 0.25))
 
 

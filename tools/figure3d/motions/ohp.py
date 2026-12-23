@@ -179,8 +179,8 @@ def kettlebell(ctx, side="r"):
         arms_down(P, sides=other)
         turn = kit.rad(mix(96, 4, ease(s / 0.85)))  # the thumb from behind to inward
         thumb = Vector((-x * kit.math.cos(turn), kit.math.sin(turn), 0))
-        at = mixv((x * 0.262, -0.155, 1.500), (x * 0.222, -0.015, 2.200), s)
-        at.x += x * 0.045 * kit.math.sin(kit.math.pi * s)
+        at = mixv((x * 0.240, -0.175, 1.600), (x * 0.222, -0.015, 2.200), s)
+        at.x += x * 0.120 * kit.math.sin(kit.math.pi * s)
         P.hold(side, at, thumb, mixv((x * 0.10, -0.15, -1), (x * 0.6, -0.9, -0.1), s), blade=blade)
         along = (P.head(f"hand_{side}") - P.head(f"lowerarm_{side}")).normalized()
         palm = along.cross(thumb) if side == "l" else thumb.cross(along)
