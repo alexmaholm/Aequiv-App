@@ -63,7 +63,7 @@ def machine(ctx):
 
 
 def dumbbells(ctx):
-    """On a bench with a dumbbell lying along each thigh by the knee."""
+    """On a bench with a dumbbell standing on each thigh by the knee."""
     top = 0.44
     sit = Seated(ctx, top=top)
     P = sit.P
@@ -75,9 +75,13 @@ def dumbbells(ctx):
     m = P.M["thigh_l"]
     along = (P.head("calf_l") - P.head("thigh_l")).normalized()
     up = (kit.UP - kit.UP.dot(along) * along).normalized()
-    at = P.head("thigh_l") + 0.375 * along
-    high = max((p - at).dot(up) for p in sit.skin.points("thigh_l", "calf_l") if abs((p - at).dot(along)) < 0.13)
-    at = m.inverted() @ (at + (high + 0.0625) * up)
+    at, lap = P.head("thigh_l") + 0.43 * along, sit.skin.points("thigh_l", "calf_l")
+    back, front = (max((p - at).dot(up) for p in lap if abs((p - at).dot(along) - a) < 0.012 and abs(p.x - at.x) < 0.03) for a in (-0.045, 0.045))
+    aim, rise = (up + (back - front) / 0.09 * along).normalized(), 0.30  # square to the thigh, which tapers towards the knee
+    for _ in range(12):  # it sinks until it stands on the skin
+        gear["l"].matrix_world = kit.bar_matrix(at + rise * aim, aim)
+        rise -= equipment.weight_gap(lap, gear["l"]) - 0.001
+    at, aim = m.inverted() @ (at + rise * aim), m.to_3x3().inverted() @ aim
 
     def pose(P, s):
         sit.pose(8, legs=False, gaze=14)
@@ -85,10 +89,9 @@ def dumbbells(ctx):
         out = {}
         for side in "lr":
             x = SX[side]
-            on = P.M["thigh_l"] @ at
-            on.x *= x
-            d = (P.head(f"calf_{side}") - P.head(f"thigh_{side}")).normalized()
-            P.hold(side, on, d, Vector((x * 0.9, 0.6, -0.3)))
+            on, d = P.M["thigh_l"] @ at, P.M["thigh_l"].to_3x3() @ aim
+            on.x, d.x = on.x * x, d.x * x
+            P.hold(side, on, d, Vector((x * 0.8, 0.6, -0.4)))
             out[gear[side]] = kit.bar_matrix(on, d)
         return out
 

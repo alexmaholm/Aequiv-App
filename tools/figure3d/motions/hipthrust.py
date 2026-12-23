@@ -57,7 +57,8 @@ def thrust(ctx, load, one=False):
                 continue
             P.leg(side, Vector((x * (0.105 if one else 0.17), EDGE - along - 0.50, kit.ANKLE)), Vector((x * (0.05 if one else 0.25), -0.4, 1)))
             P.foot(side, 6 if one else 14)
-        crease = P.hip_middle() + mix(0.085, 0.045, s) * d + (lay + 0.012 * (1 - s)) * up  # folded, the thighs push it up the belly
+        rise = float(np.interp(s, grid, rests)) if load == "dumbbell" else lay + 0.012 * (1 - s)
+        crease = P.hip_middle() + mix(0.085, 0.045, s) * d + rise * up  # folded, the thighs push it up the belly
         out = {}
         if load == "dumbbell":
             for side in "lr":
@@ -92,9 +93,21 @@ def thrust(ctx, load, one=False):
         return out
 
     lay, wrap, pad, still = 0.14, None, None, [bench]
+    grid, rests = (0.0, 1.0), (0.14, 0.14)
     trunk(1.0)
     belly = max(p.z for p in skin.points("pelvis", "thigh", "spine") if abs(p.y - (P.hip_middle().y + 0.045)) < 0.03 and abs(p.x) < 0.2)
-    lay = belly - P.hip_middle().z + (thick if load == "dumbbell" else equipment.BAR_RADIUS) + 0.003
+    lay = belly - P.hip_middle().z + equipment.BAR_RADIUS + 0.003
+    if load == "dumbbell":  # its weights sink until they touch the lap, which folds round them on the way down
+        steps, found = [k / 6 for k in range(7)], []
+        for s in steps:
+            d, up = trunk(s)
+            pose(P, s)
+            lap, rise = [p for p in skin.points("pelvis", "thigh", "spine") if abs(p.x) < 0.14], 0.26
+            for _ in range(12):
+                bar.matrix_world = kit.bar_matrix(P.hip_middle() + mix(0.085, 0.045, s) * d + rise * up)
+                rise -= equipment.weight_gap(lap, bar) - 0.001
+            found.append(rise)
+        grid, rests = steps, found
     if load == "band":  # over the hips, held down by a dumbbell on each side
         import bands
         ends = {}
