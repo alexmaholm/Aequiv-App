@@ -58,7 +58,7 @@ def on_step(ctx, one):
             m = lambda x, y, z: (SX[side] * x, a.y + y, top + z)
             shaft[side] = tube("Handle", m(0.215, -0.235, -0.155), m(0.215, -0.205, -0.015), equipment.BAR_RADIUS, "iron")
             pads[side] = Ride(P, "spine_03", [block("Pad", (0.10, 0.21, 0.055), m(0.145, 0.0, 0.024)), tube("Bracket", m(0.145, 0.06, 0.055), m(0.145, 0.20, 0.055), 0.018),
-                                              tube("Bracket", m(0.145, -0.08, 0.055), m(0.215, -0.20, 0.0), 0.013), shaft[side]], [((SX[side] * 0.145, *axle), m(0.145, 0.19, 0.055), 0.022)], name=f"Pad_{side}")
+                                              tube("Bracket", m(0.145, -0.08, 0.055), m(0.215, -0.202, 0.0), 0.013), equipment.ball("Joint", 0.0165, m(0.215, -0.203, -0.006), "iron"), shaft[side]], [((SX[side] * 0.145, *axle), m(0.145, 0.19, 0.055), 0.022)], name=f"Pad_{side}")
         grip = Vector((0.215, a.y - 0.222, top - 0.092))
         thumb = Vector((0, 0.03, 0.14)).normalized()
         frame = [block("Step", (0.52, 0.30, high), (0, edge - 0.15, high / 2), "steel", 0.008), tube("Post", (0, axle[0] + 0.06, 0.03), (0, axle[0] + 0.06, axle[1] + 0.10), 0.036),
