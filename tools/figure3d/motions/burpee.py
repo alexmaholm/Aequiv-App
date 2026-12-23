@@ -219,7 +219,7 @@ def inchworm(ctx):
         r = long - 0.08 * math.sin(lean)  # the hand in front still reaches
         return Vector((foot.y, foot.z)), Vector((top.y, top.z)), Vector((r * math.sin(lean), wrist + r * math.cos(lean)))
 
-    plank, near, beat, first = {"flex": 0, "blade": 2, "tip": 60, "leg": 0.966, "lean": 1}, -0.440, 0.21, 1.10
+    plank, near, beat, first = {"flex": 0, "blade": 2, "tip": 60, "leg": 0.966, "lean": 1}, -0.6, 0.21, 1.10
     a, top, c = parts(plank)
     far = a.x - c.x - math.sqrt((math.sqrt(plank["leg"] ** 2 - 0.05 ** 2) + math.sqrt(top.length ** 2 - 0.05 ** 2)) ** 2 - (c.y - a.y) ** 2)  # as good as straight
     half = (far - near) / 6
@@ -243,8 +243,8 @@ def inchworm(ctx):
         return {**v, "hip": tuple(at), "pitch": pitch, "side": 5 * (v["spot_l"] - v["spot_r"]) / half}
 
     table = {
-        "flex": {0: 0, 0.15: 0, 0.62: 30, first: 70, first + 2 * beat: 50, first + 5 * beat: 12, there: plank["flex"]}, "blade": {0: 22, first: 22, first + 3 * beat: 16, there: plank["blade"]},
-        "gaze": {0: 0, 0.15: 2, 0.62: 70, first: 118, there: 68}, "leg": {0: 0.830, first: 0.830, first + 3 * beat: 0.950, there: plank["leg"]}, "lean": {0: 24, first: 24, first + 3 * beat: 17, there: plank["lean"]},
+        "flex": {0: 0, 0.15: 0, 0.62: 30, first: 35, first + 2 * beat: 29, first + 5 * beat: 12, there: plank["flex"]}, "blade": {0: 22, first: 22, first + 3 * beat: 16, there: plank["blade"]},
+        "gaze": {0: 0, 0.15: 2, 0.62: 70, first: 118, there: 68}, "leg": {0: 0.86, first: 0.86, first + 3 * beat: 0.950, there: plank["leg"]}, "lean": {0: 8, first: 8, first + 3 * beat: 8, there: plank["lean"]},
         "tip": {0: 0, first + 2.4 * beat: 0, there: plank["tip"]}, "mean": mean, "spot_l": spot["l"], "spot_r": spot["r"], "lift_l": lift["l"], "lift_r": lift["r"], "plant": {0: 0, 0.30: 0, first - 0.06: 1},
         "out": {0: 12, first: 8}, "ahead": {0: 0, 0.60: 58, first: 42}, "bend": {0: 14, 0.6: 10},
     }
