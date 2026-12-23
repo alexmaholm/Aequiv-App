@@ -36,5 +36,5 @@ def build(entry, ctx):
         root = line.frame(m.translation, UP)
         return {grip: root, **line.lay(root, HANDLE)}
 
-    return kit.make(ctx, pose, kit.reps(1.0, 0.4), ["delt_rear@r"], ["upper_back@r"], P=P, held=[kit.Held("r", equipment.parts(grip)[0], grip)],
+    return kit.make(ctx, pose, kit.reps(1.0, 0.4), ["delt_rear@r", "delt_side@r"], ["upper_back@r"], P=P, held=[kit.Held("r", equipment.parts(grip)[0], grip)],
                     static=still, allow=[("upperarm", "torso"), ("arm", "torso")])

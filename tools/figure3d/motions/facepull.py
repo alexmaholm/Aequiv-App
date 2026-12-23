@@ -18,5 +18,5 @@ def build(entry, ctx):
         at = far.lerp(near, s)
         return rope.lay(P, at, mixv((0.1, 0.35, 1), (0.35, 0.9, 0.55), s), mixv((1, 0.1, -0.5), (1, 0.5, -0.3), s))
 
-    return kit.make(ctx, pose, kit.reps(1.05, 0.4), ["delt_rear", "upper_back"], ["traps", "biceps"], P=P, held=rope.held(), static=line.static(),
+    return kit.make(ctx, pose, kit.reps(1.05, 0.4), ["delt_rear", "upper_back"], ["traps", "biceps", "delt_side"], P=P, held=rope.held(), static=line.static(),
                     camera=FACING, allow=[("upperarm", "torso")])

@@ -93,7 +93,7 @@ def machine(ctx):
         hold(blade=(0, 0))
         return {arm: turned(axle, first - angle(where()))}
 
-    return kit.make(ctx, pose, kit.reps(1.3, 0.3), ["lower_back"], ["glutes", "hams"], P=P, held=held, static=[frame], camera=SIDE,
+    return kit.make(ctx, pose, kit.reps(1.3, 0.3), ["lower_back"], ["glutes", "hams", "lats"], P=P, held=held, static=[frame], camera=SIDE,
                     soft={**SOFT, "Roller": 0.014}, allow=[("upperarm", "torso"), ("leg", "torso"), ("arm", "leg"), ("hand", "leg")])
 
 

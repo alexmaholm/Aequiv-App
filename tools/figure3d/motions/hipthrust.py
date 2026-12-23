@@ -24,7 +24,10 @@ def thrust(ctx, load, one=False):
     bar = equipment.barbell(plate=0.18, half=0.58) if load == "barbell" else equipment.dumbbell() if load == "dumbbell" else None
     rails = Smith(0.0, height=1.5) if load == "smith" else None
     bar = rails.bar if rails else bar
-    if load in (None, "band", "machine"):
+    over = one or load in ("band", "machine")  # the hands lie across the belly, clear of what presses on the hips and of the thigh in the air
+    if over:
+        hands.blend(P, "loose", "flat", 0.6)
+    elif load is None:
         hands.use(P, "loose")
     if load == "dumbbell":  # the hands lie on its two ends
         hands.on_ball(P)
@@ -82,8 +85,7 @@ def thrust(ctx, load, one=False):
         else:
             for side in "lr":
                 x = SX[side]
-                over = load in ("band", "machine")  # the hands lie across the belly, above what presses on the hips
-                P.arm(side, kit.on_body(P, "pelvis", (x * 0.200, -0.135, 1.265) if over else (x * 0.150, -0.155, 1.12)), Vector((x, 0.4, -0.4)))
+                P.arm(side, kit.on_body(P, "pelvis", (x * 0.190, -0.230, 1.42 if load == "machine" else 1.32) if over else (x * 0.150, -0.155, 1.12)), Vector((x, 0.4, -0.4)))
                 P.hand(side, -0.35 * d + Vector((-x * 0.9, 0, 0)) if over else -d + Vector((-x * 0.5, 0, 0)), -up)
         if pad:
             out[pad] = kit.Matrix.Translation(axle) @ kit.Matrix.Rotation(float(np.interp(s, grid, rests)), 4, "X")

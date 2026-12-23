@@ -54,7 +54,7 @@ def pull_apart(ctx):
         out[band] = kit.stretch(inner, Vector((-inner.x, inner.y, inner.z)))
         return out
 
-    return kit.make(ctx, pose, kit.reps(1.0, 0.4), ["delt_rear", "upper_back"], ["traps"], P=P, held=kit.each_held(grips), camera=Vector((-2.5, -3.3, 0.7)),
+    return kit.make(ctx, pose, kit.reps(1.0, 0.4), ["delt_rear", "upper_back"], ["traps", "delt_side"], P=P, held=kit.each_held(grips), camera=Vector((-2.5, -3.3, 0.7)),
                     allow=[("upperarm", "torso")])
 
 
@@ -121,7 +121,7 @@ def crossed(ctx, cuff=False):
         return out
 
     held = [] if cuff else [kit.Held(s, equipment.parts(grips[s])[0], grips[s]) for s in "lr"]
-    return kit.make(ctx, pose, kit.reps(1.05, 0.35), ["delt_rear", "upper_back"], ["traps"], P=P, held=held, static=[t for s in "lr" for t in lines[s].static()],
+    return kit.make(ctx, pose, kit.reps(1.05, 0.35), ["delt_rear", "upper_back"], ["traps", "delt_side"], P=P, held=held, static=[t for s in "lr" for t in lines[s].static()],
                     camera=Vector((-2.0, -3.6, 0.6)), soft={"Cuff": 0.008}, allow=[("upperarm", "torso")])
 
 

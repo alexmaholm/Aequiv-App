@@ -68,7 +68,7 @@ def swing(ctx, rear=False):
         return out
 
     held = [kit.Held(s, arms[s][1], grips[s]) for s in "lr"]
-    work, helping = (["delt_rear", "upper_back"], ["traps"]) if rear else (["chest"], ["delt_front"])
+    work, helping = (["delt_rear", "upper_back"], ["traps", "delt_side"]) if rear else (["chest"], ["delt_front"])
     return kit.make(ctx, pose, kit.reps(1.15, 0.35), work, helping, P=P, held=held, static=[frame], soft=SOFT, camera=Vector((-2.8, -3.0, 0.9)),
                     allow=[("upperarm", "torso"), ("leg", "torso")])
 
