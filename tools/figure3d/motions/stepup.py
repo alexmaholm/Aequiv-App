@@ -161,7 +161,7 @@ def side_lunge(ctx):
     path = keys.tracks({"x": {0: 0.12, 0.12: 0.40, 0.25: 0.80, 0.5: 0.82}, "z": {0: 0.0, 0.05: 0.01, 0.13: 0.075, 0.25: 0.0, 0.5: 0.0}, "tip": {0: 0, 0.07: 14, 0.16: 8, 0.25: 0, 0.5: 0}})
 
     def pose(P, s):
-        f, go, sink = path(s / 2), ease(s * 1.15), ease((s - 0.18) / 0.82)
+        f, go, sink, lift = path(s / 2), ease(s * 1.15), ease((s - 0.18) / 0.82), ease(s * 1.7)  # the hands are up before the thigh is
 
         def place(back):
             P.hips((mix(0, -0.50, go), mix(0, 0.10, sink) + back, mix(kit.HIP - 0.012, 0.565, sink)), pitch=mix(0, 40, sink), roll=mix(0, -3, sink))
@@ -170,7 +170,7 @@ def side_lunge(ctx):
             P.foot("l", 4)
             keys.step(P, "r", f["x"], 0.0, f["z"], f["tip"], mix(4, 16, sink), knee=(0.20, -1, 0))
             for side in "lr":
-                keys.arm(P, side, 13, mix(0, 58, sink), mix(16, 88, sink), mix(6, 38, sink), lean=26 * sink)
+                keys.arm(P, side, 13, mix(0, 58, lift), mix(16, 88, lift), mix(6, 38, lift), lean=26 * sink)
             return {}, ()
         place(0.0)
         return {}
@@ -205,8 +205,8 @@ def cossack(ctx):
 def pistol(ctx):
     """Down on the left leg with the other straight ahead, both hands on uprights for balance."""
     P = kit.Poser(ctx.rig)
-    y, z = -0.60, 1.06
-    shafts = {s: equipment.tube("Shaft", (SX[s] * 0.25, y, 0.03), (SX[s] * 0.25, y, 1.75), 0.019, "steel") for s in "lr"}
+    y, z = -0.42, 1.08  # in reach both standing and sitting on the heel
+    shafts = {s: equipment.tube("Shaft", (SX[s] * 0.25, y, 0.03), (SX[s] * 0.25, y, 1.75), equipment.BAR_RADIUS, "steel") for s in "lr"}
     frame = equipment.group("Rack", [*shafts.values(), *[equipment.tube("Foot", (x, y - 0.30, 0.024), (x, y + 0.16, 0.024), 0.024) for x in (-0.25, 0.25)], equipment.tube("Cross", (-0.25, y, 1.74), (0.25, y, 1.74), 0.022)])
     roots = {}
     for side in "lr":

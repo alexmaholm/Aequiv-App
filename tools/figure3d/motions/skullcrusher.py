@@ -8,11 +8,11 @@ from motions.bench import CAMERA, OnBench, PADS
 def jm_press(ctx):
     """Between a close bench press and a skull crusher: the bar comes down over the throat, the elbows towards the feet."""
     bench = OnBench(ctx)
-    bar, half = equipment.barbell(plate=0.13, half=0.42), 0.17
+    bar, half = equipment.barbell(plate=0.13, half=0.42), 0.19
 
     def pose(P, s):
         bench.pose()
-        at = bench.at(0, mix(0.03, 0.015, s) - 0.03 * kit.math.sin(kit.math.pi * s), mix(0.585, 0.215, s))
+        at = bench.at(0, mix(0.03, 0.015, s) - 0.03 * kit.math.sin(kit.math.pi * s), mix(0.585, 0.245, s))
         return {bar: kit.on_bar(P, at, half, Vector((0.32, -1, 0.35)), blade=(0, mix(8, -4, s)))}
 
     return kit.make(ctx, pose, kit.reps(1.15, 0.15), ["triceps"], ["chest", "forearms"], P=bench.P, held=kit.bar_held(bar, half), static=[bench.gear],

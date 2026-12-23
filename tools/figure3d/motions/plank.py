@@ -4,10 +4,11 @@ import math
 import hands
 import kit
 from kit import FORWARD, SX, Vector, mix
-from motions.pushup import CAMERA, Plank
+from motions.pushup import CAMERA, Plank, rolling
 
 WORK = ["core"]
 HELP = ["delt_front", "glutes"]
+FOLD, SIDE_BEND = math.radians(15), 14  # the side plank dip at its lowest: how far the hip has sunk below the line, how much the waist gives
 
 
 def forearms(ctx):
@@ -71,7 +72,7 @@ def on_side(ctx, dip=False, bench=False):
         for _ in range(12):  # the shoulder over the elbow at one end, the foot's edge on the floor at the other
             P.reset()
             P.turn("pelvis", kit.Quaternion((0, 1, 0), kit.rad(-90 + tilt)), P.hip_middle())
-            P.shift("pelvis", Vector((0, 0, fit["elbow"] + 0.262 + mix(-0.004, 0.004, s) - P.head("upperarm_r").z)))
+            P.shift("pelvis", Vector((0, 0, fit["elbow"] + 0.262 + (0 if dip else mix(-0.004, 0.004, s)) - P.head("upperarm_r").z)))
             down = -(P.head("spine_03") - P.head("spine_01")).normalized()
             down.y = 0
             down.normalize()
@@ -82,16 +83,8 @@ def on_side(ctx, dip=False, bench=False):
             ends["r"].z = min(ends["r"].z, top - 0.155)
         else:
             ends["l"].z = max(ends["l"].z - 0.09, ends["r"].z + 0.128)
-        if dip and s > 0:  # the shoulder rides on the upper arm a little towards the feet, and the hips sink below the line
-            flat = lambda v: Vector((v.x, 0, v.z))
-            h, a = flat(P.head("thigh_r")), flat(P.head("upperarm_r"))
-            lean = kit.rad(8.5) * s
-            now = Vector((a.x + 0.262 * math.sin(lean), 0, fit["elbow"] + 0.262 * math.cos(lean)))
-            line, trunk = flat(ends["r"]) - now, (h - a).length
-            bend = math.acos(max(-1.0, min(1.0, (trunk ** 2 + line.length ** 2 - length ** 2) / (2 * trunk * line.length))))
-            was, want = math.atan2(-(h - a).z, (h - a).x), math.atan2(-line.z, line.x) + bend
-            P.turn("pelvis", kit.Quaternion((0, 1, 0), want - was), P.head("upperarm_r"))
-            P.shift("pelvis", now - flat(P.head("upperarm_r")))
+        if dip:
+            sink(s, ends["r"])
         for side in "rl":
             end = ends[side]
             P.leg(side, end, Vector((0, -1, 0)))
@@ -102,11 +95,35 @@ def on_side(ctx, dip=False, bench=False):
         wrist = elbow + Vector((0, -P.length["lowerarm_r"] * 0.999, fit["wrist"] - fit["elbow"]))
         P.limb("arm", "r", wrist, (elbow - a) - (elbow - a).project(wrist - a))
         P.hand("r", FORWARD, kit.DOWN)
+        if dip:  # the free hand rests on the hip and goes down with it
+            thigh = (P.head("calf_l") - P.head("thigh_l")).normalized()
+            out = Vector((-thigh.z, 0, thigh.x))
+            P.limb("arm", "l", P.head("thigh_l") + 0.05 * thigh + 0.150 * out, Vector((0, 1, 0.6)))
+            P.hand("l", thigh, -out)
+            return {}
         a = P.head("upperarm_l")
         fore = (down + Vector((0, -0.06, 0.02))).normalized()
         P.limb("arm", "l", a + 0.262 * (down + Vector((0, 0.03, 0.17))).normalized() + 0.255 * fore, Vector((0, 1, 0.6)))
         P.hand("l", fore, Vector((-0.2, -0.1, -1)))
         return {}
+
+    def sink(s, ankle):
+        """The hips go down: the elbow and the foot stay, the body folds at the lower hip and the shoulder rolls on the upper arm."""
+        flat = lambda v: Vector((v.x, 0, v.z))
+        below = lambda v: math.atan2(-v.z, v.x)  # how steeply it falls towards the feet
+        a, h, e = flat(P.head("upperarm_r")), flat(P.head("thigh_r")), flat(ankle)
+        post = Vector((stand[0] if stand else a.x, 0, fit["elbow"]))
+        fold = mix(below(e - h) - below(h - a), -FOLD, s)
+        P.spine(0, side=-SIDE_BEND * s)
+        a, h = flat(P.head("upperarm_r")), flat(P.head("thigh_r"))
+        trunk, leg, upper = (h - a).length, length, 0.262
+        reach = math.sqrt(trunk ** 2 + leg ** 2 + 2 * trunk * leg * math.cos(fold))
+        base = e - post
+        lift = math.acos((upper ** 2 + base.length ** 2 - reach ** 2) / (2 * upper * base.length))
+        now = post + upper * Vector((math.cos(below(base) - lift), 0, -math.sin(below(base) - lift)))
+        want = below(e - now) - math.atan2(leg * math.sin(fold), trunk + leg * math.cos(fold))
+        P.turn("pelvis", kit.Quaternion((0, 1, 0), want - below(h - a)), P.head("upperarm_r"))
+        P.shift("pelvis", now - flat(P.head("upperarm_r")))
 
     stand = []  # where the elbow stands
     for _ in range(4):
@@ -142,19 +159,19 @@ def straight_arms(ctx):
 def jack(ctx):
     """On straight arms, the feet hop apart and together."""
     import keys
-    plank = Plank(ctx, wide=0.215, toe_x=0.075)
-    P, top = plank.P, plank.arm_height()
+    plank = Plank(ctx, wide=0.215, toe_x=0.097)
+    P, top = plank.P, plank.arm_height() - 0.008  # soft elbows: the hop lifts the shoulders that much
     way = keys.tracks({"out": {0: 0, 0.10: 0, 0.40: 1, 0.60: 1, 0.90: 0}, "up": {0: 0, 0.09: 0, 0.25: 1, 0.41: 0, 0.59: 0, 0.75: 1, 0.91: 0}})
 
     def pose(P, t):
         v = way(t)
-        plank.pose(top, sag=0.018 * v["up"], toes=())
+        plank.pose(top, sag=0.008 * v["up"], toes=())
         for side in "lr":
-            P.on_toes(side, (SX[side] * mix(0.075, 0.335, v["out"]), 0.98, plank.ball + 0.050 * v["up"]), 68, mix(0, 6, v["out"]), Vector((0, -0.3, -1)))
+            P.on_toes(side, (SX[side] * mix(0.097, 0.335, v["out"]), mix(0.98, 0.95, v["out"]), plank.ball + 0.050 * v["up"]), 68, mix(0, 6, v["out"]), Vector((0, -0.3, -1)))
         plank.hands_down((0.6, 0.8, 0.2))
         return {}
 
-    return kit.make(ctx, pose, kit.cycle(1.25), WORK, HELP + ["glute_side"], P=P, camera=CAMERA, planted=("hand_l", "hand_r"), slack=0.006, jerk=9, allow=[("upperarm", "torso")])
+    return kit.make(ctx, pose, kit.cycle(1.25), WORK, HELP + ["glute_side"], P=P, camera=CAMERA, planted=("hand_l", "hand_r"), slack=0.006, jerk=9, allow=[("upperarm", "torso"), ("thigh", "thigh")])
 
 
 def saw(ctx):
@@ -167,9 +184,11 @@ def saw(ctx):
     long = 0.263
     plank.pose(elbow + long, heel=66)
     y = P.head("upperarm_l").y
+    ball = rolling(ctx, plank, elbow + long)
 
     def pose(P, t):
-        heel, high = 66 + 21 * math.sin(2 * math.pi * t), elbow + long
+        heel, high = 64 + 19 * math.sin(2 * math.pi * t), elbow + long
+        plank.ball = ball(heel)
         for _ in range(4):  # the shoulders ride on the upper arms, which tip over the elbows
             plank.pose(high, heel=heel)
             off = P.head("upperarm_l").y - y
@@ -188,23 +207,26 @@ def saw(ctx):
 
 
 def shoulder_tap(ctx):
-    """On straight arms, the feet wide: one hand leaves the floor, turns over and pats the front of the other shoulder; the hips stay still."""
+    """On straight arms, the feet wide: one hand leaves the floor and is laid on the other shoulder, in front of the arm that
+    carries; the hips stay still."""
     import keys
     plank = Plank(ctx, wide=0.200, toe_x=0.21)
     P, top = plank.P, plank.arm_height()
-    way = keys.tracks({"at": {0: (0, 0, 0), 0.1875: (0.005, 0.015, 0.10), 0.3875: (-0.09, 0.0, 0.265), 0.625: (-0.262, -0.015, 0.405)},
-                       "along": {0: (0.14, -0.99, 0), 0.1875: (0.0, -0.78, -0.55), 0.3875: (-0.42, -0.38, -0.72), 0.625: (-0.93, -0.12, 0.30)},
-                       "palm": {0: (0, 0, -1), 0.1875: (0, 0.55, -0.80), 0.3875: (-0.20, 0.96, -0.15), 0.625: (0.22, 0.42, 0.88)},
-                       "pole": {0: (0.6, 0.8, 0.2), 0.1875: (0.7, 0.6, -0.1), 0.3875: (0.7, 0.1, -0.6), 0.625: (0.45, -0.25, -1)}})
-    when = keys.track({0: 0, 0.06: 0, 0.42: 1, 0.56: 1, 0.94: 0})
+    plank.pose(top)
+    there = Vector((-0.080, P.head("upperarm_l").y - 0.135, top - 0.075)) - Vector((plank.wide, plank.y, plank.wrist))  # the wrist, the palm on the shoulder
+    way = keys.tracks({"at": {0: (0, 0, 0), 0.07: (0, 0, 0.055), 0.165: (-0.010, -0.010, 0.115), 0.39: (-0.12, -0.060, 0.310), 0.625: tuple(there)},
+                       "along": {0: (-0.139, -0.99, 0), 0.07: (-0.17, -0.95, -0.27), 0.165: (-0.42, -0.80, -0.43), 0.39: (-0.76, -0.50, 0.0), 0.625: (-0.90, -0.12, 0.40)},
+                       "palm": {0: (0, 0, -1), 0.07: (-0.03, 0.27, -0.96), 0.165: (-0.10, 0.62, -0.76), 0.39: (-0.25, 0.86, -0.36), 0.625: (0, 0.97, 0.25)},
+                       "pole": {0: (0.6, 0.8, 0.2), 0.165: (0.7, 0.6, -0.3), 0.39: (0.6, 0.1, -0.8), 0.625: (0.25, -0.35, -1)}})
+    when = keys.track({0: 0, 0.03: 0, 0.45: 1, 0.57: 1, 0.99: 0})
 
     def pose(P, t):
         side = "l" if t < 0.5 else "r"
         u = when((2 * t) % 1.0)
-        plank.pose(top)
+        plank.pose(top, toes=())
         P.shift("pelvis", Vector((-SX[side] * 0.012 * u, 0, 0)))
         for foot in "lr":
-            P.on_toes(foot, (SX[foot] * plank.toe_x, 0.98, plank.ball), 68, 0, Vector((0, -0.3, -1)))
+            P.on_toes(foot, (SX[foot] * plank.toe_x, 0.970, plank.ball), 68, 0, Vector((0, -0.3, -1)))
         plank.hands_down((0.6, 0.8, 0.2), sides="r" if side == "l" else "l")
         x, v = SX[side], way(0.625 * u)
         m = lambda d: Vector((x * d[0], d[1], d[2]))

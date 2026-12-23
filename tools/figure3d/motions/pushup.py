@@ -90,21 +90,36 @@ class Plank:
                      Vector((x * pole[0], pole[1], pole[2])), out, blade)
 
 
+def rolling(ctx, plank, shoulder, tips=(44, 55, 66, 77, 88)):
+    """The height of the ball of the foot by how far the heel is up, as the foot rolls over the toes."""
+    skin, balls = kit.Skin(ctx, plank.P), []
+    for heel in tips:
+        plank.pose(shoulder, heel=heel)
+        balls.append(plank.ball - skin.low("foot", "ball") - 0.0025)
+    return lambda heel: float(np.interp(heel, tips, balls))
+
+
 def archer(ctx, side="r"):
-    """The hands wide: the body goes down over one of them while the other arm stays long."""
+    """The hands wide: the body goes down over one of them, swinging about the toes, while the other arm stays long."""
     plank = Plank(ctx, wide=0.50, toe_x=0.17)
     P, other = plank.P, "l" if side == "r" else "r"
     long = 0.992 * (P.length["upperarm_l"] + P.length["lowerarm_l"])
-    top = plank.wrist + math.sqrt(long ** 2 - (plank.wide - 0.205) ** 2 - plank.away ** 2)
+    top = plank.wrist + math.sqrt(long ** 2 - (plank.wide - 0.205) ** 2 - plank.away ** 2) - 0.014  # the shoulder blades take up the rest
+    ball, toes = rolling(ctx, plank, top), 0.98
 
     def pose(P, s, blade):
-        high = mix(top, 0.300, s)
-        plank.pose(high, toes=())
-        a = P.head(f"upperarm_{other}")
-        reach = math.sqrt(max(0.0, long ** 2 - (a.z - plank.wrist) ** 2 - (a.y - plank.y) ** 2))
-        P.shift("pelvis", Vector((kit.SX[other] * (plank.wide - reach) - a.x, 0, 0)))
+        plank.pose(mix(top, 0.300, s), toes=())
+        for _ in range(3):  # as far over as the long arm lets the shoulder go
+            a = P.head(f"upperarm_{other}")
+            reach = math.sqrt(max(0.0, long ** 2 - (a.z - plank.wrist) ** 2 - (a.y - plank.y) ** 2))
+            over = kit.SX[other] * (plank.wide - reach) - a.x
+            P.turn("pelvis", kit.Quaternion((0, 0, 1), math.asin(over / (toes - a.y))), Vector((0, toes, 0)))
         for foot in "lr":
-            P.on_toes(foot, (kit.SX[foot] * plank.toe_x, 0.98, plank.ball), 68, 0, Vector((0, -0.3, -1)))
+            hip, heel = P.head(f"thigh_{foot}"), 68.0
+            for _ in range(4):  # each foot rolls as far as its straight leg asks: 2.8 mm at the ankle for a degree
+                at = (kit.SX[foot] * plank.toe_x, toes, ball(heel))
+                heel += ((P.ankle_on_toes(foot, at, heel) - hip).length - 0.9955 * plank.leg) / 0.0028
+            P.on_toes(foot, at, heel, 0, Vector((0, -0.3, -1)))
         plank.hands_down((0.9, 0.55, 0.5), out=22, blade=blade)
         return {}
 
@@ -126,7 +141,7 @@ def clapping(ctx):
         c, blade = v["clap"], (0, mix(4, 14, 1 - v["tuck"]))
         for side in "lr":
             x = kit.SX[side]
-            at = Vector((x * mix(plank.wide, 0.030, c), mix(plank.y, plank.y - 0.02, c), plank.wrist + 0.135 * v["up"] + 0.02 * c))
+            at = Vector((x * mix(plank.wide, 0.042, c), mix(plank.y, plank.y - 0.02, c), plank.wrist + 0.135 * v["up"] + 0.02 * c))
             P.arm(side, at, Vector((x * 0.75, mix(0.8, 0.2, c), 0.35)), blade=blade)
             P.hand(side, kit.mixv((x * 0.14, -0.99, 0), (0, -1, -0.12), c).normalized(), kit.mixv((0, 0, -1), (-x, 0, -0.05), c).normalized())
         return {}
@@ -144,7 +159,7 @@ def pike(ctx):
     leg, arm = 0.990 * (P.length["thigh_l"] + P.length["calf_l"]), 0.990 * (P.length["upperarm_l"] + P.length["lowerarm_l"])
     P.reset()
     trunk = P.head("upperarm_l").z - P.hip_middle().z
-    ball, heel, wide = Vector((0.12, 0.62, kit.BALL + 0.004)), 40, 0.255
+    ball, heel, wide = Vector((0.12, 0.62, kit.BALL + 0.006)), 40, 0.255
     ankle = P.ankle_on_toes("l", ball, heel)
 
     def shoulders(at):
@@ -175,7 +190,7 @@ def pike(ctx):
         return {}
 
     return kit.make(ctx, kit.gliding(P, pose), kit.reps(1.25, 0.2, 0.2), ["shoulders"], ["triceps", "traps"], P=P, camera=CAMERA, planted=("hand_l", "hand_r", "ball_l", "ball_r"), slack=0.008,
-                    allow=[("upperarm", "torso"), ("upperarm", "head")])
+                    allow=[("upperarm", "torso"), ("upperarm", "head"), ("leg", "torso")])
 
 
 def pushup(ctx, wide=0.29, knees=False, up=0.0, toes_up=0.0, static=None, camera=CAMERA, soft=None, low=LOW, pole=(0.75, 0.8, 0.35), band=False, out=8, work=None, touch=()):

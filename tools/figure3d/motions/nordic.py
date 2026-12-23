@@ -9,15 +9,15 @@ from kit import SX, Vector, mix
 def build(entry, ctx):
     if entry["key"] != "nordic.base.none":
         raise NotImplementedError(f"{entry['key']}: not made yet")
-    body = Kneeling(ctx, width=0.11)
+    body = Kneeling(ctx, width=0.125)
     P, tube = body.P, equipment.tube
     hands.use(P, "loose")
     body.pose()
     y = P.head("foot_l").y - 0.055
     high = max(p.z for p in body.skin.points("calf", "foot") if abs(p.y - y) < 0.05) + 0.043
     still = equipment.group("Anchor", [tube("Roller", (-0.24, y, high), (0.24, y, high), 0.045, "pad"), tube("Axle", (-0.30, y, high), (0.30, y, high), 0.013, "iron"),
-                                       *[tube("Post", (x, y, high), (x, y, 0.03), 0.020) for x in (-0.29, 0.29)], *[tube("Foot", (x, y - 0.20, 0.024), (x, y + 0.24, 0.024), 0.024) for x in (-0.29, 0.29)],
-                                       tube("Beam", (-0.29, y + 0.22, 0.024), (0.29, y + 0.22, 0.024), 0.022)])
+                                       *[tube("Post", (x, y, high), (x, y, 0.03), 0.020) for x in (-0.29, 0.29)], *[tube("Foot", (x, y - 0.20, 0.024), (x, y + 0.32, 0.024), 0.024) for x in (-0.29, 0.29)],
+                                       tube("Beam", (-0.29, y + 0.30, 0.024), (0.29, y + 0.30, 0.024), 0.022)])
 
     def pose(P, s):
         lean = mix(3, 57, s)

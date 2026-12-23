@@ -30,10 +30,10 @@ def cable(ctx):
 
     def pose(P, s):
         kit.stand(P)
-        at = Vector((0, mix(-0.225, -0.262, min(1, 1.6 * s)), mix(0.965, 1.385, s)))
-        return two_hands(P, line, bar, at, 0.155, mixv((1, 0.3, 0.1), (1, 0.05, 0.75), s))
+        at = Vector((0, mix(-0.250, -0.262, min(1, 1.6 * s)), mix(0.990, 1.385, s)))
+        return two_hands(P, line, bar, at, 0.175, mixv((1, 0.3, 0.1), (1, 0.05, 0.75), s))
 
-    return kit.make(ctx, pose, kit.reps(), ["delt_side", "delt_front", "traps"], ["biceps"], P=P, held=kit.bar_held(bar, 0.155), static=line.static(),
+    return kit.make(ctx, pose, kit.reps(), ["delt_side", "delt_front", "traps"], ["biceps"], P=P, held=kit.bar_held(bar, 0.175), static=line.static(),
                     camera=FACING, allow=[("upperarm", "torso")])
 
 

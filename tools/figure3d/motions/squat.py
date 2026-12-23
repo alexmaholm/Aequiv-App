@@ -1,4 +1,6 @@
 """Squats: hips back and down between the feet, the knees over the toes, the mass over the middle of the feet."""
+import math
+
 import equipment
 import hands
 import kit
@@ -435,8 +437,28 @@ def spanish(ctx):
 
 
 def sumo(ctx):
-    from motions.hinge import between
-    return between(ctx, "dumbbell", 0.36, 12, 0.36, 42, ["glutes", "adductors", "quads"], ["hams"], camera=kit.FRONT)
+    """A wide stance, the toes out, and a dumbbell on end between the legs: both hands carry it by its upper weight."""
+    from motions.lifts import cup
+    P = kit.Poser(ctx.rig)
+    hands.blend(P, "loose", "grip", 0.30)  # the fingers bent in under the weight
+    bell = equipment.dumbbell()
+    up, edge, _ = equipment.PLATES[0]
+    arm = 0.970 * (P.length["upperarm_l"] + P.length["lowerarm_l"])
+
+    def pose(P, s):
+        def place(back):
+            kit.lower(P, mix(TOP, 0.50, s), back, mix(4, 20, s), 0.36, 42, gaze=6 * s)
+            a = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
+            y = mix(-0.264, a.y - 0.14, kit.ease(s))
+            at = Vector((0, y, a.z - math.sqrt(arm ** 2 - (a.y - y) ** 2 - 0.13 ** 2) - 0.085))
+            for side in "lr":
+                x = SX[side]
+                cup(P, side, at, edge, x * LEFT, kit.DOWN, Vector((x, 0.2, 0)), blade=(0, 4 * s))
+            return {bell: kit.Matrix.Translation(at - up * UP) @ kit.Matrix.Rotation(math.pi / 2, 4, "Y")}, [(24, at - up * UP)]
+        return kit.balanced(P, place)
+
+    return kit.make(ctx, pose, kit.reps(1.3), ["glutes", "adductors", "quads"], ["hams"], P=P, soft={"Weight": 0.012},
+                    allow=[("arm", "torso"), ("leg", "torso"), ("arm", "arm"), ("arm", "leg")])  # the forearms rest against the hips, the fingertips meet
 
 
 def build(entry, ctx):

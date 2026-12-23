@@ -92,7 +92,7 @@ def step(P, side, x, y, clear=0.0, tip=0.0, toes=4.0, knee=(0.04, -1, 0), ground
 def soles(ctx, P, wide=0.12):
     """How much higher a foot has to stand for its skin to rest on the floor, by how far it is tipped up on its toes, or
     below zero back on its heel."""
-    skin, tips, up = kit.Skin(ctx, P), (-75, -40, 0, 15, 30, 45, 60), []
+    skin, tips, up = kit.Skin(ctx, P), (-75, -66, -55, -40, 0, 15, 30, 45, 60), []
     for tip in tips:
         P.reset()
         P.hips((0, 0, 0.90))

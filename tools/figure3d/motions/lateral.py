@@ -68,15 +68,15 @@ def y_cables(ctx):
 
     def pose(P, s):
         kit.stand(P)
-        out, a = {}, mix(10, 138, s)
+        out, a, way = {}, mix(28, 138, s), mix(84, 38, kit.ease(s * 1.4))  # the hands start in front of the thighs, so that the cables pass them
         for side in "lr":
             x, line = SX[side], lines[side]
-            d = swing(a, mix(62, 38, s), side)
+            d = swing(a, way, side)
             here = P.head(f"upperarm_{side}") + 0.60 * d
             pull = (line.exit - here).normalized()
             thumb = (FORWARD + Vector((0, 0, 0.8 * s)))
             thumb = (thumb - thumb.dot(pull) * pull).normalized()
-            m = P.carry(side, d, swing(a + 6, mix(62, 38, s) + 8, side), thumb, blade=(kit.follow_blade(a), 0), square=False)
+            m = P.carry(side, d, swing(a + 6, way + 8, side), thumb, blade=(kit.follow_blade(a), 0), square=False)
             out[grips[side]] = g = line.frame(m.translation, thumb)
             out |= line.lay(g, 0.11)
         return out

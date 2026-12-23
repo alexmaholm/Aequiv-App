@@ -13,11 +13,13 @@ STRAP = 0.11  # from the grip to where the band hooks on to the handle
 
 
 class Band:
-    """One rubber tube to each hand. `ends` is where the left one leaves the floor, a foot or a post; the right mirrors."""
+    """One rubber tube to each hand. `ends` is where the left one leaves the floor, a foot or a post; the right mirrors.
+    `longer`: straps that reach past the wrist, for a band that runs along the forearm."""
 
-    def __init__(self, ends):
+    def __init__(self, ends, longer=0.0):
+        self.hook = STRAP + longer
         self.lines = {s: Line(exit_=(SX[s] * ends[0], ends[1], ends[2]), cable=equipment.cable(f"Band_{s}", THICK, "band")) for s in "lr"}
-        self.grips = {s: equipment.handle(f"Handle_{s}") for s in "lr"}
+        self.grips = {s: equipment.handle(f"Handle_{s}", longer=longer) for s in "lr"}
 
     def lay(self, P, at, thumb, pole, tilt=0.0, blade=None, sides="lr"):
         """Both hands on the handles: `at`, `thumb` and `pole` are the left side's."""
@@ -26,7 +28,7 @@ class Band:
             m = lambda v: Vector((SX[s] * v[0], v[1], v[2]))
             P.hold(s, m(at), m(thumb), m(pole), tilt=tilt, blade=blade)
             root = self.lines[s].frame(m(at), m(thumb))
-            out |= {self.grips[s]: root, **self.lines[s].lay(root, STRAP)}
+            out |= {self.grips[s]: root, **self.lines[s].lay(root, self.hook)}
         return out
 
     def held(self):

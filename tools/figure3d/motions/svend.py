@@ -21,10 +21,10 @@ def build(entry, ctx):
         kit.stand(P)
         shoulder = P.head("upperarm_l")
         along = Vector((0, -1, mix(0.55, 0.10, s))).normalized()
-        wrist = Vector((0, mix(-0.205, shoulder.y - 0.490, s), mix(1.300, 1.425, s)))
+        wrist = Vector((0, mix(-0.245, shoulder.y - 0.490, s), mix(1.300, 1.425, s)))
         for side in "lr":
             x = SX[side]
-            P.arm(side, wrist + x * off * LEFT, Vector((x, 0.35, mix(-0.35, -0.75, s))), blade=(0, mix(2, 15, s)))
+            P.arm(side, wrist + x * off * LEFT, Vector((x, mix(0.15, 0.35, s), mix(-0.25, -0.75, s))), blade=(0, mix(2, 15, s)))
             P.hand(side, along, -x * LEFT)
         return {plate: kit.bar_matrix(wrist + 0.095 * along)}
 

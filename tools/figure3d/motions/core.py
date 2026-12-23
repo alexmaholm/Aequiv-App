@@ -116,13 +116,15 @@ def wiper(ctx):
             lay(w, lift)
             lift -= lying.skin.low("pelvis", "spine") + 0.001
         lifts.append(lift)
+    lay(0, lifts[0])
+    hand_y = P.head("upperarm_l").y - 0.10
 
     def pose(P, t):
         w = math.sin(2 * math.pi * t)
         lay(w, float(np.interp(abs(w), steps, lifts)))
         for side in "lr":
-            x, a = SX[side], P.head(f"upperarm_{side}")
-            kit.palm(P, side, Vector((x * 0.70, a.y - 0.10, lying.wrist)), Vector((x * 0.1, -0.6, 0.35)), 62, blade=(0, 0))
+            x = SX[side]
+            kit.palm(P, side, Vector((x * 0.68, hand_y, lying.wrist)), Vector((x * 0.1, -0.6, 0.35)), 62, blade=(0, 0))
         return {}
 
     return kit.make(ctx, pose, kit.cycle(3.8), ["obliques", "abs"], ["quads"], P=P, camera=CAMERA, planted=("hand_l", "hand_r"), slack=0.012,

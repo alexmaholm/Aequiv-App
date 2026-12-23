@@ -79,17 +79,17 @@ def dumbbells(ctx, arnold=False, seated=False, kneeling=False, sides="lr"):
 
 
 def band(ctx):
-    """Standing on the band: it runs up behind the forearms, so the hands go up a little wide."""
+    """Standing on the band: it runs up in front of the forearms, so the hands go up a little wide."""
     from bands import Band, piece
     P = kit.Poser(ctx.rig)
-    foot = (0.262, 0.06, 0.012)
-    rubber, under = Band(foot), piece("Under", (-foot[0], *foot[1:]), foot)
+    foot = (0.270, -0.12, 0.012)
+    rubber, under = Band(foot, longer=0.045), piece("Under", (-foot[0], *foot[1:]), foot)
 
     def pose(P, s, blade):
         kit.stand(P, width=0.18)
-        at = mixv((0.345, -0.125, 1.60), (0.395, -0.045, 2.130), s)
+        at = mixv((0.345, -0.160, 1.60), (0.405, -0.115, 2.150), s)
         at.x += 0.05 * kit.math.sin(kit.math.pi * s)
-        return rubber.lay(P, at, -LEFT, mixv((0.35, -0.75, -1), (0.5, -1, -0.1), s), tilt=mix(14, 6, s), blade=blade)
+        return rubber.lay(P, at, -LEFT, mixv((0.35, 0.1, -1), (0.7, 0.05, -0.3), s), tilt=4, blade=blade)
 
     return kit.make(ctx, kit.gliding(P, pose), kit.reps(1.1), ["shoulders"], ["triceps"], P=P, held=rubber.held(), static=[under],
                     soft={"Under": 0.014}, allow=[("upperarm", "torso")])
@@ -99,7 +99,7 @@ def push(ctx):
     """A short dip of the knees throws the bar up, the arms finish it."""
     import keys
     bar, half, P = equipment.barbell(), 0.29, kit.Poser(ctx.rig)
-    way = keys.tracks({"dip": {0: 0, 0.06: 0, 0.17: 1, 0.27: 0, 0.88: 0, 0.95: 0.28}, "z": {0: 1.475, 0.17: 1.475, 0.265: 1.60, 0.43: 2.195, 0.60: 2.195, 0.90: 1.475}})
+    way = keys.tracks({"dip": {0: 0, 0.06: 0, 0.17: 1, 0.27: 0, 0.88: 0, 0.95: 0.28}, "z": {0: 1.475, 0.17: 1.475, 0.265: 1.60, 0.46: 2.184, 0.62: 2.184, 0.90: 1.475}})
 
     def pose(P, t):
         v = way(t)
@@ -136,7 +136,8 @@ def on_floor(ctx):
     """Sitting on the floor with the legs straight ahead, the bar pressed from the shoulders."""
     from machines import leg_by, sagittal
     bar, half, P = equipment.barbell(), 0.29, kit.Poser(ctx.rig)
-    skin, hip = kit.Skin(ctx, P), [0.11]
+    skin, hip, knee, heel = kit.Skin(ctx, P), [0.11], [0.13], 0.084
+    slope = lambda fall, long: 90 - kit.math.degrees(kit.math.asin(fall / long))
     kit.stand(P)
     before = P.head("upperarm_l").copy()
 
@@ -144,13 +145,13 @@ def on_floor(ctx):
         P.reset()
         P.hips((0, 0, hip[0]), pitch=-1)
         for side in "lr":
-            x = SX[side]
-            slope = 90 - kit.math.degrees(kit.math.asin((hip[0] - 0.052) / 0.975))
-            leg_by(P, side, sagittal(slope) + Vector((x * 0.10, 0, 0)), sagittal(slope) + Vector((x * 0.10, 0, 0)), 14)
+            out = Vector((SX[side] * 0.10, 0, 0))
+            leg_by(P, side, sagittal(slope(hip[0] - knee[0], P.length["thigh_l"])) + out, sagittal(slope(knee[0] - heel, P.length["calf_l"])) + out, 14)
 
     for _ in range(4):
         sit()
         hip[0] -= min(p.z for p in skin.points("pelvis", "thigh")) - 0.001
+        knee[0] -= 1.6 * (min(p.z for p in skin.points("calf")) - 0.001)
     sit()
     up = P.head("upperarm_l") - before
     up.x = 0
@@ -185,7 +186,7 @@ def kettlebell(ctx, side="r"):
         palm = along.cross(thumb) if side == "l" else thumb.cross(along)
         return {bell: equipment.on_the_back(at, thumb, along, palm)}
 
-    return kit.make(ctx, kit.gliding(P, pose), kit.reps(), [f"shoulders@{side}"], [f"triceps@{side}", "core"], P=P, held=[kit.Held(side, equipment.parts(bell)[0], bell)], soft={"Bell": 0.012},
+    return kit.make(ctx, kit.gliding(P, pose), kit.reps(1.45), [f"shoulders@{side}"], [f"triceps@{side}", "core"], P=P, held=[kit.Held(side, equipment.parts(bell)[0], bell)], soft={"Bell": 0.012},
                     allow=[("upperarm", "torso"), ("arm", "torso")])
 
 
@@ -217,17 +218,23 @@ def waiter(ctx, side="r"):
 
 
 def landmine(ctx):
-    """One end of the bar in a corner on the floor: the other, in both hands, goes from the chest up and ahead."""
+    """One end of the bar in a corner on the floor: the other, in both hands, goes from the chest up and ahead, the body leaning in
+    over the front foot."""
     P, tube, m = kit.Poser(ctx.rig), equipment.tube, kit.math
-    root, long = Vector((0, -1.62, 0.04)), 1.885  # from the corner to the middle between the hands
-    bar = equipment.group("Bar", [tube("Shaft", (long - 0.13, 0, 0), (long + 0.13, 0, 0), equipment.BAR_RADIUS, "iron"), tube("Rod", (0, 0, 0), (long - 0.12, 0, 0), 0.0145, "iron"), equipment.ball("Corner", 0.034, (0, 0, 0), "iron"),
-                                  equipment.ball("Tip", 0.0152, (long + 0.13, 0, 0), "iron"), tube("Collar", (long - 0.225, 0, 0), (long - 0.20, 0, 0), 0.04, "iron"), *[tube(f"Plate{i}", (long - d - 0.045, 0, 0), (long - d, 0, 0), 0.15, "rubber", 96) for i, d in enumerate((0.235, 0.29))]])
+    root, long = Vector((0, -2.027, 0.04)), 2.146  # from the corner to the middle between the hands
+    bar = equipment.group("Bar", [tube("Shaft", (long - 0.13, 0, 0), (long + 0.10, 0, 0), equipment.BAR_RADIUS, "iron"), tube("Rod", (0, 0, 0), (long - 0.12, 0, 0), 0.0145, "iron"), equipment.ball("Corner", 0.034, (0, 0, 0), "iron"),
+                                  equipment.ball("Tip", 0.0152, (long + 0.10, 0, 0), "iron"), tube("Collar", (long - 0.225, 0, 0), (long - 0.20, 0, 0), 0.04, "iron"), *[tube(f"Plate{i}", (long - d - 0.045, 0, 0), (long - d, 0, 0), 0.15, "rubber", 96) for i, d in enumerate((0.235, 0.29))]])
     grips = {s: equipment.group(f"Grip_{s}", []) for s in "lr"}
     still = equipment.group("Base", [equipment.block("Base", (0.24, 0.24, 0.02), (0, root.y, 0.01), "steel", 0.004)])
 
     def pose(P, s):
-        kit.lower(P, mix(1.028, 1.036, s), 0.05, mix(9, 13, s), 0.16, 12, gaze=-3)
-        a = m.radians(mix(43.5, 57.5, s))
+        P.reset()
+        P.hips((0, mix(0.03, -0.10, s), mix(0.985, 0.975, s)), pitch=mix(4, 17, s))
+        P.gaze(-3)
+        P.leg("l", Vector((0.12, -0.22, kit.ANKLE)), Vector((0.05, -1, 0)))
+        P.foot("l", 6)
+        P.on_toes("r", (-0.12, 0.27, kit.BALL + 0.005), mix(30, 38, s), 6, Vector((-0.05, -1, 0)))
+        a = m.radians(mix(35.9, 51.1, s))
         d = Vector((0, m.cos(a), m.sin(a)))
         turn = kit.Matrix((d, LEFT.cross(d) * -1, LEFT)).transposed()
         out = {bar: kit.Matrix.Translation(root) @ turn.to_4x4()}
@@ -238,7 +245,7 @@ def landmine(ctx):
         return out
 
     return kit.make(ctx, pose, kit.reps(1.15, 0.2), ["shoulders"], ["chest", "triceps"], P=P, held=[kit.Held(s, equipment.parts(bar)[0], grips[s]) for s in "lr"], static=[still], camera=Vector((-3.1, -2.5, 0.6)),
-                    allow=[("upperarm", "torso"), ("hand", "hand"), ("arm", "arm"), ("hand", "arm")])
+                    planted=("foot_l", "ball_l", "ball_r"), allow=[("upperarm", "torso"), ("hand", "hand"), ("arm", "arm"), ("hand", "arm")])
 
 
 def viking(ctx):
@@ -247,7 +254,7 @@ def viking(ctx):
     P = kit.Poser(ctx.rig)
     kit.stand(P)
     a = P.head("upperarm_l")
-    at, pivot = Vector((a.x + 0.045, a.y - 0.115, a.z + 0.045)), (1.05, 1.80)
+    at, pivot = Vector((a.x + 0.045, a.y - 0.124, a.z + 0.045)), (1.05, 1.80)
     arms = Arms(pivot, at, (0, 1, 0), aside=0.115, end=-1)
     rise = swing(pivot, at, 0.545)
 

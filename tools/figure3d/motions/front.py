@@ -63,9 +63,9 @@ def plate(ctx):
 
     def pose(P, s):
         kit.stand(P)
-        a = mix(27, 97, s)
+        a = mix(32, 97, s)
         shoulder = P.head("upperarm_l")
-        at = Vector((0, shoulder.y, shoulder.z)) + 0.602 * direction(0, a)
+        at = Vector((0, shoulder.y, shoulder.z)) + mix(0.588, 0.602, s) * direction(0, a)
         along = direction(0, a + mix(104, 90, s))  # hanging, the plate tips a little towards upright
         out = {}
         for side in "lr":

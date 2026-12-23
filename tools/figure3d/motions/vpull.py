@@ -56,8 +56,8 @@ class Hanging:
 
 
 class Neutral(Hanging):
-    """Two short parallel grips ahead of the bar: the palms face each other."""
-    WIDE, AHEAD = 0.235, -0.105
+    """Two short parallel grips from the bar towards who hangs there, so that the head comes up behind it: the palms face each other."""
+    WIDE, AHEAD = 0.235, 0.105
 
     def __init__(self, ctx):
         super().__init__(ctx)
@@ -81,7 +81,13 @@ def clip(ctx, hanging, pose, curve, muscles, helping, camera=CAMERA, also=(), **
                     allow=[("upperarm", "torso"), ("leg", "torso")], **how)
 
 
-def pull_up(ctx, band=False, grip=None, helped=False):
+def lowered(up=1.0, down=3.4):
+    """Quickly up and slowly down: the way down is the exercise."""
+    quick, slow = kit.reps(up, 0.25), kit.reps(down, 0, 0)
+    return quick[:1 - round(up * kit.FPS)] + slow[round(down * kit.FPS):]
+
+
+def pull_up(ctx, band=False, grip=None, helped=False, curve=None):
     """`band`: a loop from the bar under both shins carries some of the weight; `helped`: a platform does.
     `grip`: "neutral" or "under", or the wide one."""
     h = Neutral(ctx) if grip == "neutral" else Hanging(ctx, half=0.20, thumbs_in=False) if grip else Hanging(ctx, half=0.30)
@@ -120,7 +126,7 @@ def pull_up(ctx, band=False, grip=None, helped=False):
         from machines import Platform
         pose(h.P, 0.0)
         ride = Platform(h.P, kit.Skin(ctx, h.P), 0.05, 0.62, BAR)
-    return clip(ctx, h, pose, kit.reps(1.25, 0.2), ["back"], ["biceps", "forearms"], also=[ride.still] if ride else [h.extra] if grip == "neutral" else [],
+    return clip(ctx, h, pose, curve or kit.reps(1.25, 0.2), ["back"], ["biceps", "forearms"], also=[ride.still] if ride else [h.extra] if grip == "neutral" else [],
                 soft={"RidePad": 0.02} if ride else None)
 
 
@@ -146,7 +152,7 @@ def pulldown(ctx, how="wide"):
     half, grips = {"wide": 0.37, "under": 0.19}.get(how), {}
     if how == "one":
         import hands
-        hands.use(P, "loose", sides="l")
+        hands.use(P, "flat", sides="l")
         bar = equipment.handle()
     elif how == "close":
         tube, y = equipment.tube, 0.054
@@ -181,9 +187,8 @@ def pulldown(ctx, how="wide"):
             at = mixv(a + Vector((0.03, -0.13, 0.620)), a + Vector((-0.055, -0.150, -0.015)), s)
             along = kit.BACK + 0.5 * LEFT
             P.hold("r", at, (along - along.dot(pull) * pull).normalized(), mixv((-0.6, -0.3, -0.7), (-0.6, 0.1, -1), s), blade=blade)
-            hip, knee = P.head("thigh_l"), P.head("calf_l")
-            P.arm("l", hip.lerp(knee, 0.62) + Vector((0.03, 0.05, 0.105)), Vector((1, 0.6, -0.2)))
-            P.hand("l", (knee - hip).normalized() + Vector((-0.15, 0, -0.12)), kit.DOWN)
+            P.arm("l", (0.205, -0.215, knee + 0.111 + 0.040), Vector((1, 0.6, -0.3)))  # the free hand rests on the roller
+            P.hand("l", kit.FORWARD, kit.DOWN)
             m = line.frame(at, along)
             return {bar: m, **line.lay(m, 0.11)}
         along = (kit.BACK - kit.BACK.dot(pull) * pull).normalized()
@@ -200,7 +205,8 @@ def pulldown(ctx, how="wide"):
     near = Vector((0, 0, P.head("upperarm_l").z - 0.055))
     near.y = sit.chest(near.z) - equipment.BAR_RADIUS - 0.012 - (0.085 if how == "close" else 0)
     held = [kit.Held("r", equipment.parts(bar)[0], bar)] if how == "one" else [kit.Held(s, shafts[s], grips[s]) for s in "lr"] if how == "close" else kit.bar_held(bar, half)
-    return kit.make(ctx, pose, kit.reps(1.2, 0.25), ["back"], ["biceps", "forearms"], P=P, held=held, static=[frame],
+    works = "@r" if how == "one" else ""
+    return kit.make(ctx, pose, kit.reps(1.2, 0.25), ["back" + works], ["biceps" + works, "forearms" + works], P=P, held=held, static=[frame],
                     camera=FACING, soft={**SEAT, "Roller": 0.01}, allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
@@ -230,8 +236,10 @@ def build(entry, ctx):
             "vpull.closepulldown.cable": lambda: pulldown(ctx, "close"), "vpull.underpulldown.cable": lambda: pulldown(ctx, "under"), "vpull.onearmpulldown.cable": lambda: pulldown(ctx, "one")}.get(key)
     if more:
         return more()
-    if key in ("vpull.base.none", "vpull.negchins.none"):
+    if key == "vpull.base.none":
         return pull_up(ctx)
+    if key == "vpull.negchins.none":
+        return pull_up(ctx, curve=lowered())
     if key == "vpull.base.band":
         return pull_up(ctx, band=True)
     if key == "vpull.pulldown.band":

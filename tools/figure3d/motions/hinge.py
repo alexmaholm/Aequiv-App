@@ -139,17 +139,17 @@ def swing(ctx, gear="kettlebell", one=False):
                     allow=[("upperarm", "torso"), ("leg", "torso"), ("arm", "torso"), ("hand", "arm"), ("arm", "arm")])
 
 
-def between(ctx, gear, low, lean, width, toes, muscles, helping, camera=CAMERA):
-    """A wide stance, both hands on one weight between the legs, lowered until its handle is `low` metres up."""
+def sumo_kettlebell(ctx):
+    """A wide stance, both hands on the kettlebell between the legs, lowered until it nearly stands on the floor."""
     P = kit.Poser(ctx.rig)
-    bell, half = (equipment.kettlebell(wide=0.172), 0.043) if gear == "kettlebell" else (equipment.dumbbell("Dumbbell", longer=0.038), 0.043)
+    bell, half, low = equipment.kettlebell(wide=0.172), 0.043, 0.262
     drop, bottom = reach(P, half, 0.205), [0.55]
 
     def pose(P, s):
         def place(back):
-            kit.lower(P, mix(kit.HIP, bottom[0], s), back, lean * s, width, toes, gaze=0.4 * lean * s)
+            kit.lower(P, mix(kit.HIP, bottom[0], s), back, 44 * s, 0.36, 38, gaze=18 * s)
             a = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
-            y = mix(-0.165, -0.075, kit.ease(min(1.0, 1.7 * s)))
+            y = mix(-0.213, -0.100, kit.ease(min(1.0, 1.7 * s)))
             at = Vector((0, y, a.z - math.sqrt(drop ** 2 - (a.y - y) ** 2)))
             for side in "lr":
                 x = SX[side]
@@ -162,15 +162,15 @@ def between(ctx, gear, low, lean, width, toes, muscles, helping, camera=CAMERA):
         pose(P, 1.0)
         bottom[0] += low - bottom[-1]
     held = [kit.Held(s, equipment.parts(bell)[0], bell, SX[s] * half) for s in "lr"]
-    return kit.make(ctx, pose, kit.reps(1.3), muscles, helping, P=P, held=held, camera=camera,
+    return kit.make(ctx, pose, kit.reps(1.3), ["glutes", "hams", "lower_back"], ["quads", "adductors", "forearms"], P=P, held=held, camera=CAMERA,
                     allow=[("upperarm", "torso"), ("leg", "torso"), ("arm", "torso"), ("hand", "arm"), ("arm", "arm"), ("hand", "hand")])
 
 
 def trap(ctx):
     """Standing inside a hexagonal bar, a handle beside each leg."""
     P = kit.Poser(ctx.rig)
-    half, y, low = 0.30, -0.045, 0.226
-    bar = equipment.trap_bar(half=half)
+    half, y, low = 0.315, -0.045, 0.226
+    bar = equipment.trap_bar(half=half, deep=0.385)  # room for the knees
     drop, hip = reach(P, half, 0.205), [0.62]
     roots = {s: equipment.group(f"Grip_{s}", []) for s in "lr"}
 
@@ -218,9 +218,10 @@ def one_leg(ctx, side="r"):
             P.leg(side, ankle, Vector((x * 0.12, -1, 0)))
             P.foot(side, 5)
             free = kit.rad(-(tip * 0.98) - 2)
-            line = Vector((-x * 0.03, -math.sin(free), -math.cos(free)))
-            low = kit.rad(-(tip * 0.98) - mix(28, 6, s))
-            leg_by(P, other, line, Vector((-x * 0.03, -math.sin(low), -math.cos(low))), 26)
+            wide = -x * mix(0.12, 0.05, s)
+            line = Vector((wide, -math.sin(free), -math.cos(free)))
+            low = kit.rad(-(tip * 0.98) - mix(54, 6, s))  # the free foot starts clear of the floor
+            leg_by(P, other, line, Vector((wide, -math.sin(low), -math.cos(low))), 26)
             out, load = {}, []
             for a in "lr":
                 out[gear[a]] = P.carry(a, direction(mix(12, 4, s), 2, a), direction(mix(9, 3, s), 5, a), kit.FORWARD.lerp(-SX[a] * LEFT, kit.ease(s)).normalized(), blade=(0, 5 * s))
@@ -232,7 +233,7 @@ def one_leg(ctx, side="r"):
         return out
 
     return kit.make(ctx, pose, kit.reps(1.5, 0.2), [f"hams@{side}", f"glutes@{side}"], ["lower_back", "upper_back"], P=P, held=kit.each_held(gear), camera=CAMERA, planted=(f"foot_{side}",), slack=0.006,
-                    allow=[("upperarm", "torso"), ("leg", "torso")])
+                    allow=[("upperarm", "torso"), ("leg", "torso"), ("thigh", "thigh")])
 
 
 def windmill(ctx):
@@ -246,7 +247,7 @@ def windmill(ctx):
         spot = [0.0, 0.0]
         for _ in range(6):
             P.reset()
-            P.hips((spot[0], spot[1], mix(kit.HIP, 0.955, s)), pitch=mix(0, 30, s), roll=mix(0, 57, s), yaw=mix(0, -22, s))
+            P.hips((spot[0], spot[1], mix(kit.HIP - 0.030, 0.955, s)), pitch=mix(0, 30, s), roll=mix(0, 57, s), yaw=mix(0, -22, s))
             P.spine(0, side=mix(0, -10, s), twist=mix(0, -20, s), neck=0)
             for side, turn in (("r", 34), ("l", -4)):
                 x = SX[side]
@@ -266,7 +267,7 @@ def windmill(ctx):
             spot[1] += (-0.045 - here.y) * 0.8
         a = P.head("upperarm_l")
         foot = P.head("foot_l")
-        rest, down = a + 0.515 * direction(13, 5, "l"), foot + Vector((0.055, -0.115, 0.10))
+        rest, down = a + 0.515 * direction(20, 5, "l"), foot + Vector((0.055, -0.115, 0.10))
         want = mixv(rest, down, kit.ease(s))
         d = want - a
         P.arm("l", a + min(d.length, 0.520) * d.normalized(), Vector((0.8, 0.8, 0)), blade=(0, 6))
@@ -296,7 +297,7 @@ def build(entry, ctx):
         from motions import lifts
         return getattr(lifts, lift)(ctx)
     if key == "hinge.sumo.kettlebell":
-        return between(ctx, "kettlebell", 0.262, 44, 0.36, 38, ["glutes", "hams", "lower_back"], ["quads", "adductors", "forearms"])
+        return sumo_kettlebell(ctx)
     if key == "hinge.trapbar.barbell":
         return trap(ctx)
     if key == "hinge.slrdl.dumbbell":

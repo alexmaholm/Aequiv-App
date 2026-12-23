@@ -84,14 +84,14 @@ def scissors(ctx):
     lying = Supine(ctx)
 
     def pose(P, t):
-        lying.trunk(curl=14, neck=8)
+        lying.trunk(curl=14, neck=8, lift=0.005)  # the thighs that cross fold the shorts a little further down
         for side in "lr":
-            lying.leg_to(side, 4, 23 + SX[side] * 9.0 * math.sin(2 * math.pi * t), out=4.0 + 12.5 * math.cos(4 * math.pi * t), toes=38)
+            lying.leg_to(side, 4, 23 + SX[side] * 11.5 * math.sin(2 * math.pi * t), out=4.0 + 11.5 * math.cos(4 * math.pi * t), toes=38)
         lying.arms_beside()
         return {}
 
     return kit.make(ctx, pose, kit.cycle(1.9), ["abs"], ["quads", "adductors", "obliques"], P=lying.P, camera=CAMERA, planted=("hand_l", "hand_r"),
-                    slack=0.006, allow=[("upperarm", "torso"), ("leg", "torso")])
+                    slack=0.006, allow=[("upperarm", "torso"), ("leg", "torso"), ("thigh", "thigh")])
 
 
 def dragon_flag(ctx):
@@ -105,10 +105,10 @@ def dragon_flag(ctx):
     crown = max(p.y for p in lying.skin.points("head"))
     at = Vector((0, crown + 0.10, top + 0.075))
     tube = equipment.tube
-    bar = tube("Shaft", (-0.24, at.y, at.z), (0.24, at.y, at.z), equipment.BAR_RADIUS, "iron")
+    bar = tube("Shaft", (-0.25, at.y, at.z), (0.25, at.y, at.z), equipment.BAR_RADIUS, "iron")
     bench = equipment.group("Bench", [
         equipment.block("Seat", (0.30, crown + 0.06 + 0.62, 0.08), (0, (crown + 0.06 - 0.62) / 2, top - 0.04)), bar,
-        *[tube("Post", (x, at.y, at.z), (x, at.y, top - 0.10), 0.014, "iron") for x in (-0.235, 0.235)], tube("Beam", (-0.235, at.y, top - 0.10), (0.235, at.y, top - 0.10), 0.018),
+        *[tube("Post", (x, at.y, at.z), (x, at.y, top - 0.10), 0.014, "iron") for x in (-0.245, 0.245)], tube("Beam", (-0.245, at.y, top - 0.10), (0.245, at.y, top - 0.10), 0.018),
         tube("Beam", (0, -0.52, top - 0.11), (0, at.y, top - 0.11), 0.03), *[tube("Leg", (0, y, top - 0.11), (0, y, 0.03), 0.03) for y in (-0.45, at.y - 0.10)],
         *[tube("Foot", (-0.26, y, 0.026), (0.26, y, 0.026), 0.026) for y in (-0.45, at.y - 0.10)]])
     grip = equipment.group("Grip", [], at=at)

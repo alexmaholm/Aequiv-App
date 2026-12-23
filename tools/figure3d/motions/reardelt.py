@@ -79,10 +79,11 @@ def on_bench(ctx, angle=38):
 
 
 def crossed(ctx, cuff=False):
-    """The cables crossed in front at shoulder height, the arms drawn out and back; `cuff`: fastened round the wrists instead of held."""
+    """The cables crossed in front, from pulleys over head height so that each passes above the other arm, the arms drawn out
+    and back; `cuff`: fastened round the wrists instead of held."""
     from cables import Line
     P = kit.Poser(ctx.rig)
-    lines = {s: Line((-SX[s] * 1.25, -0.50), 1.53 + 0.025 * SX[s], name=f"Tower_{s}") for s in "lr"}  # one a little higher: the cables pass each other
+    lines = {s: Line((-SX[s] * 1.25, -0.50), 2.02 + 0.025 * SX[s], name=f"Tower_{s}") for s in "lr"}  # one a little higher: the cables pass each other
     if cuff:
         import bands
         import hands
@@ -108,7 +109,7 @@ def crossed(ctx, cuff=False):
                 mid = P.head(f"hand_{side}") - 0.030 * (P.head(f"hand_{side}") - P.head(f"lowerarm_{side}")).normalized()
                 fore = (P.head(f"hand_{side}") - P.head(f"lowerarm_{side}")).normalized()
                 pull = line.exit - mid
-                ring = mid + 0.046 * (pull - pull.dot(fore) * fore).normalized()
+                ring = mid + 0.054 * (pull - pull.dot(fore) * fore).normalized()
                 out |= {**here, rings[side]: kit.Matrix.Translation(ring), line.cable: kit.stretch(line.exit, ring)}
                 continue
             at = a + 0.592 * d

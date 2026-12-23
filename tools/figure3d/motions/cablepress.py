@@ -5,18 +5,19 @@ import kit
 from cables import Line
 from kit import SX, Vector, mix, mixv
 
-HANDLE = 0.11  # from the grip to the hook
+LONGER = 0.045  # straps that reach past the wrist, for a cable that runs along the forearm
+HANDLE = 0.11 + LONGER  # from the grip to the hook
 
 
 def press(ctx, band):
     P = kit.Poser(ctx.rig)
     if band:
-        still = [bands.frame(0.75, 1.0, 1.62)]
-        lines = {s: Line(exit_=(SX[s] * 0.75, 1.0, 1.52), cable=equipment.cable(f"Band_{s}", bands.THICK, "band")) for s in "lr"}
+        still = [bands.frame(1.05, 0.50, 1.62)]
+        lines = {s: Line(exit_=(SX[s] * 1.05, 0.50, 1.52), cable=equipment.cable(f"Band_{s}", bands.THICK, "band")) for s in "lr"}
     else:
-        lines = {s: Line((SX[s] * 1.12, 0.80), 1.55, name=f"Tower_{s}") for s in "lr"}
+        lines = {s: Line((SX[s] * 1.22, 0.48), 1.55, name=f"Tower_{s}") for s in "lr"}
         still = [t for s in "lr" for t in lines[s].static()]
-    grips = {s: equipment.handle(f"Handle_{s}") for s in "lr"}
+    grips = {s: equipment.handle(f"Handle_{s}", longer=LONGER) for s in "lr"}
 
     def pose(P, s):
         kit.lower(P, 1.03, mix(0.05, 0.07, s), 12, 0.16, 12, gaze=8)
@@ -26,8 +27,8 @@ def press(ctx, band):
             a = P.head(f"upperarm_{side}")
             at = a + mixv((x * 0.135, -0.115, -0.155), (x * -0.055, -0.595, -0.045), s)
             c = (lines[side].exit - at).normalized()
-            inward = Vector((-x, 0, 0.25))
-            thumb = (inward - inward.dot(c) * c).normalized()  # square to the cable, the palm down and ahead
+            # square to the cable, and to the forearm: the wrist runs between the straps
+            thumb = x * c.cross(mixv((x * 0.30, 0.85, -0.42), (x * 0.18, 0.95, -0.25), s)).normalized()
             P.hold(side, at, thumb, mixv((x * 0.7, 0.8, -0.75), (x * 0.8, 0.3, -0.6), s), tilt=10, blade=(0, mix(-8, 10, s)))
             m = lines[side].frame(at, thumb)
             out |= {grips[side]: m, **lines[side].lay(m, HANDLE)}

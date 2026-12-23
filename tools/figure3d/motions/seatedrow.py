@@ -16,7 +16,7 @@ def build(entry, ctx):
     bar = equipment.handle() if one else equipment.straight_bar(half=0.25)
     if one:
         import hands
-        hands.use(P, "loose", sides="l")
+        hands.use(P, "flat", sides="l")
     ankle = Vector((0.12, -0.905, 0.33))
 
     def legs():
@@ -46,13 +46,13 @@ def build(entry, ctx):
         legs()
         if one:
             a = P.head("upperarm_r")
-            at = (a + Vector((0.035, -0.555, -0.235))).lerp(Vector((-0.195, P.hip_middle().y - 0.075, 0.70)), s)
+            at = (a + Vector((0.035, -0.555, -0.235))).lerp(Vector((-0.207, P.hip_middle().y - 0.075, 0.755)), s)
             pull = (line.exit - at).normalized()
             thumb = (kit.UP - kit.UP.dot(pull) * pull).normalized()
             P.hold("r", at, thumb, Vector((mix(-0.6, -0.35, s), mix(0.3, 1, s), -0.6)), blade=(0, mix(12, -13, s)))
             hip, knee = P.head("thigh_l"), P.head("calf_l")
-            P.arm("l", hip.lerp(knee, 0.60) + Vector((0.02, 0.05, 0.100)), Vector((1, 0.6, -0.2)))
-            P.hand("l", (knee - hip).normalized() + Vector((-0.15, 0, -0.10)), kit.DOWN)
+            P.arm("l", hip.lerp(knee, 0.66) + Vector((0.01, 0.05, 0.158)), Vector((1, 0.6, -0.2)))
+            P.hand("l", (knee - hip).normalized() + Vector((-0.10, 0, -0.32)), kit.DOWN)
             m = line.frame(at, thumb)
             return {bar: m, **line.lay(m, 0.11)}
         a = P.head("upperarm_l")

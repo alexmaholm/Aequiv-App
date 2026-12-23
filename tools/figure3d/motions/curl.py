@@ -92,7 +92,7 @@ def band(ctx):
     from bands import Band, piece
     P = kit.Poser(ctx.rig)
     foot = (0.215, 0.0, 0.012)
-    rubber, under = Band(foot), piece("Under", (-foot[0], *foot[1:]), foot)
+    rubber, under = Band(foot, longer=0.035), piece("Under", (-foot[0], *foot[1:]), foot)
 
     def pose(P, s):
         kit.stand(P)
@@ -100,7 +100,7 @@ def band(ctx):
         for side in "lr":
             m = P.carry(side, direction(13, mix(4, 9, s), side), direction(15, mix(24, 134, s), side), palms_up(side, s, None))
             root = rubber.lines[side].frame(m.translation, m.to_3x3().col[0])
-            out |= {rubber.grips[side]: root, **rubber.lines[side].lay(root, 0.11)}
+            out |= {rubber.grips[side]: root, **rubber.lines[side].lay(root, rubber.hook)}
         return out
 
     return kit.make(ctx, pose, kit.reps(), ["biceps"], ["forearms"], P=P, held=rubber.held(), static=[under], soft={"Under": 0.014},

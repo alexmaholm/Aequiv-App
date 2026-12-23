@@ -63,7 +63,7 @@ def build(entry, module, out_dir, engine="cycles"):
     sc = bpy.context.scene
     sc.frame_start, sc.frame_end = 1, clip.frames
     direction, lens = clip.camera
-    stage.fit_camera(direction, lens, [body, *clip.show], frames=range(1, clip.frames + 1, 6))
+    stage.fit_camera(direction, lens, [body, *clip.show], frames=range(1, clip.frames + 1, max(1, clip.frames // 15)))
     figure.aim_lights(direction)
     return body, rig, clip
 
