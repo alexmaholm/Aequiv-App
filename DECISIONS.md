@@ -15,3 +15,5 @@ Beslut hämtade ur `AGENTS.md`. Ursprungsdatum är okända. Nya beslut skrivs h�
 | Betalningar kräver separat implementation, befintlig lokal lagring bevaras | |
 | Pris: 79 kr/månad, 199 kr/kvartal, 699 kr/år, alla med 7 dagars gratis provperiod. Webben har bara en engångs-provperiod, köp sker i appen | Beslutat december 2026 (699 kr valdes framför 599 kr efter kalkyl). Källa: handoff-minne, ej omverifierat |
 | Claude Code och Codex arbetar samtidigt via egna worktrees, egna grenar och utkast-PR som claim | Beslutat 2026-12-17 av användaren. Se `WIKI/Workflows/git-arbetsflode.md` i valvet |
+| Alla 353 övningar visar ett 3D-klipp med den godkända figuren agg84, bara snett framifrån. Ingen övning tas bort eller döljs | Beslutat 2026-12-22 av användaren. Se `WIKI/Decisions/2026-12-22-klipp-for-alla-353.md` i valvet |
+| Figuren agg84 sparas som mall: nya övningar görs med samma figur, efter guiden i `tools/figure3d/README.md` | Beslutat 2026-12-23 av användaren. Se `WIKI/Decisions/2026-12-23-figuren-som-mall.md` i valvet |
