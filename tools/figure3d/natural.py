@@ -1,7 +1,10 @@
-"""Does a movement look natural? Two things the render's own checks let through: how far body parts sink into each other
-where the movement lets them touch, and a body that hovers just over the floor. sheet.py prints both for every clip.
+"""Does a movement look natural? What the render's own checks let through: how far body parts sink into each other where
+the movement lets them touch, a body that hovers just over the floor or a hand just over what it is at, and an arm that
+flips over when it is almost straight. sheet.py prints them for every clip.
 
 The limits are what flesh gave in close-ups of the finished clips. What passes them is marked "!": look at that frame."""
+import math
+
 import bpy
 import numpy as np
 from mathutils import Vector
@@ -19,6 +22,9 @@ BEND = {"arm": ("lowerarm", 0.11), "leg": ("calf", 0.15)}  # and so near the elb
 PART = {"upperarm": "upperarm", "lowerarm": "forearm", **{h: "forearm" for h in checks.HAND},
         "thigh": "thigh", "calf": "shin", "foot": "shin", "ball": "shin"}
 RESTS, HOVERS = 0.006, 0.13  # metres over the floor: lies on it, and so near that it should have
+AT, PALM = 0.05, 0.010  # metres from the equipment: a hand so near is at it, and a palm so far off it does not touch
+LIMBS = {f"{bone}_{s}": parent for s in "lr" for bone, parent in (("upperarm", "spine_03"), ("thigh", "pelvis"))}
+SPINS = 90  # degrees a limb turns about its own length in a clip: more, and it has flipped over
 
 
 def gives(a, b, own=False):
@@ -116,15 +122,41 @@ def lowest(body):
     return min(p.z for p, k in zip(pts, kinds) if k in ("pelvis", "spine", "thigh", "upperarm"))
 
 
-def describe(body, frames, samples=12):
-    """One line about the clip: the deepest overlaps, and what stays just over the floor all the way."""
-    flesh, deepest, height = Flesh(body), {}, []
+def hovering_hands(body, gear):
+    """The hands that are at some equipment without touching it: the palm off it, and at most two fingers on it."""
+    names, pts, dg = checks.bone_names(body), contact.skin(body)[0], bpy.context.evaluated_depsgraph_get()
+    trees = [BVHTree.FromPolygons([ob.matrix_world @ v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+             for ob in gear if ob.type == "MESH" for me in (ob.evaluated_get(dg).data,)]
+    gaps = {f"hand_{s}": dict.fromkeys(checks.HAND, AT) for s in "lr"}
+    for p, name in zip(pts, names):
+        if checks.kind(name) in checks.HAND:
+            near = gaps[f"hand_{name[-1]}"]
+            near[checks.kind(name)] = min([near[checks.kind(name)], *(d for t in trees for d in t.find_nearest(p, AT)[3:] if d is not None)])
+    return {h for h, near in gaps.items() if min(near.values()) < AT and near["hand"] > PALM and sum(d < RESTS for d in near.values()) < 3}
+
+
+def spin(poses):
+    """How far a limb turns about its own length through its poses, the swing from one to the next taken out: degrees."""
+    at = [0.0]
+    for last, now in zip(poses, poses[1:]):
+        q = last.col[1].rotation_difference(now.col[1]).inverted() @ (now @ last.inverted()).to_quaternion()
+        at.append(at[-1] + (math.degrees(2 * math.atan2(Vector(q[1:]).dot(last.col[1]), q.w)) + 180) % 360 - 180)
+    return max(at) - min(at)
+
+
+def describe(body, frames, gear=(), samples=12):
+    """One line about the clip: the deepest overlaps, what stays just over the floor or the equipment all the way, and limbs that flip over."""
+    flesh, deepest, height, hover, poses = Flesh(body), {}, [], {"hand_l", "hand_r"}, {b: [] for b in LIMBS}
     for f in sorted({frames[round(i * (len(frames) - 1) / (samples - 1))] for i in range(samples)}):
         bpy.context.scene.frame_set(f)
         checks.update()
         for key, mm in flesh.sunk().items():
             deepest[key] = max(deepest.get(key, (0, 0)), (mm, f))
         height.append(lowest(body))
+        hover &= hovering_hands(body, gear)
+        for bone, parent in LIMBS.items():
+            now, base = (flesh.rig.pose.bones[b].matrix.to_3x3().normalized() for b in (bone, parent))
+            poses[bone].append(base.inverted() @ now)
     said = []
     for (a, b, own), (mm, f) in sorted(deepest.items(), key=lambda t: -t[1][0]):
         deep = mm > gives(checks.kind(a), checks.kind(b), own)
@@ -132,4 +164,6 @@ def describe(body, frames, samples=12):
             said.append(f"{'! ' if deep else ''}{a} {mm} mm into {'its own ' if own else ''}{b} @{f}")
     if min(height) > RESTS and max(height) < HOVERS:
         said.append(f"! the body hovers {min(height) * 1000:.0f} mm over the floor")
+    said += [f"! {h} hovers over what it is at" for h in sorted(hover)]
+    said += [f"! {b} turns {spin(p):.0f} degrees about its own length" for b, p in poses.items() if spin(p) > SPINS]
     return ", ".join(said) or "nothing sinks in"

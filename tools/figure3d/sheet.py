@@ -69,7 +69,7 @@ def sheet(entry, out, frames, step):
     print("SHEET", entry["slug"], "OK" if report.ok else "FAIL " + " | ".join(report.failures),
           {k: v for k, v in report.worst.items() if k.startswith(("contact", "pierce")) and v},
           "balance", clip.balance, f"{time.time() - t:.0f}s", flush=True)
-    print("NATURAL", entry["slug"], natural.describe(body, clip.unique()), flush=True)
+    print("NATURAL", entry["slug"], natural.describe(body, clip.unique(), clip.show), flush=True)
     for ob in (body, bpy.data.objects["AequivAthlete.shorts"]):
         paint(ob)
     sc = bpy.context.scene
