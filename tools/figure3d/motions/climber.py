@@ -67,7 +67,7 @@ def bear(ctx):
         for side in "lr":
             x = SX[side]
             h, f = hand((t + (0.0 if side == "r" else 0.5)) % 1.0), foot((t + (0.5 if side == "r" else 0.0)) % 1.0)
-            tip = mix(46, 60, (f["y"] - 0.245) / TRAVEL)
+            tip = mix(60, 70, (f["y"] - 0.245) / TRAVEL)
             ball = Vector((x * 0.125, f["y"], kit.BALL + keys.ROLLED + sole(tip) + max(0.0, f["up"])))
             P.leg(side, P.ankle_on_toes(side, ball, tip, 2), Vector((x * 0.05, -1, -0.6)))
             P.foot(side, 2, tip, ball=tip)
