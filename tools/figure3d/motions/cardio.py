@@ -4,11 +4,12 @@ from dataclasses import replace
 
 import equipment
 import gait
+import hands
 import keys
 import kit
 from equipment import block, group, tube
 from keys import soles
-from kit import SX, Matrix, Vector
+from kit import SX, Matrix, Quaternion, Vector
 
 LEGS, HELP = ["quads", "calves", "glutes"], ["hams", "abs"]
 
@@ -37,6 +38,9 @@ def uphill(ctx):
     return gait.run(ctx, style, ["glutes", "quads", "hams", "calves"], ["abs"], slope=slope, ground=up, static=[ground], soft={"Slope": 0.005})
 
 
+WRIST = 22  # degrees the wrist bends towards the thumb
+
+
 def poles(ctx):
     """Nordic walking: each pole is planted with the other side's foot and pushes back past the hip."""
     P = kit.Poser(ctx.rig)
@@ -57,7 +61,10 @@ def poles(ctx):
             hand = P.head(f"hand_{side}") + 0.09 * (P.head(f"hand_{side}") - P.head(f"lowerarm_{side}")).normalized()
             rise = min(1.0, (hand.z - 0.024 - lift(u)) / (long - 0.03))  # the slant that puts the tip on the ground
             axis = Vector((0, -math.sqrt(1 - rise * rise), rise))
-            P.hold(side, hand, axis, Vector((SX[side] * 0.5, 1, -0.3)))
+            fore = (P.head(f"hand_{side}") - P.head(f"lowerarm_{side}")).normalized()
+            slip = max(0.0, math.asin(-fore.dot(axis)) - kit.rad(WRIST))  # behind the hip the pole slants more than a wrist bends: it swings in the opened hand
+            hands.blend(P, "grip", "loose", min(1.0, slip / kit.rad(20)), sides=side)
+            P.hold(side, hand, Quaternion(fore.cross(axis), -slip) @ axis, Vector((SX[side] * 0.5, 1, -0.3)))
             out[pole[side]] = kit.bar_matrix(hand, axis)
         return out
 
