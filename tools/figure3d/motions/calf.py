@@ -56,11 +56,11 @@ def on_step(ctx, one):
         axle, pads, shaft = (a.y + 0.66, a.z - 0.02), {}, {}
         for side in "lr":
             m = lambda x, y, z: (SX[side] * x, a.y + y, top + z)
-            shaft[side] = tube("Handle", m(0.215, -0.235, -0.155), m(0.215, -0.205, -0.015), equipment.BAR_RADIUS, "iron")
+            shaft[side] = tube("Handle", m(0.245, -0.345, -0.074), m(0.245, -0.209, -0.013), equipment.BAR_RADIUS, "iron")
             pads[side] = Ride(P, "spine_03", [block("Pad", (0.10, 0.21, 0.055), m(0.145, 0.0, 0.024)), tube("Bracket", m(0.145, 0.06, 0.055), m(0.145, 0.20, 0.055), 0.018),
-                                              tube("Bracket", m(0.145, -0.08, 0.055), m(0.215, -0.202, 0.0), 0.013), equipment.ball("Joint", 0.0165, m(0.215, -0.203, -0.006), "iron"), shaft[side]], [((SX[side] * 0.145, *axle), m(0.145, 0.19, 0.055), 0.022)], name=f"Pad_{side}")
-        grip = Vector((0.215, a.y - 0.222, top - 0.092))
-        thumb = Vector((0, 0.03, 0.14)).normalized()
+                                              tube("Bracket", m(0.145, -0.08, 0.055), m(0.245, -0.202, -0.006), 0.013), equipment.ball("Joint", 0.0165, m(0.245, -0.205, -0.010), "iron"), shaft[side]], [((SX[side] * 0.145, *axle), m(0.145, 0.19, 0.055), 0.022)], name=f"Pad_{side}")
+        grip = Vector((0.245, a.y - 0.282, top - 0.046))  # the handles point ahead, square to the forearms
+        thumb = Vector((0, 0.136, 0.061)).normalized()
         frame = [block("Step", (0.52, 0.30, high), (0, edge - 0.15, high / 2), "steel", 0.008), tube("Post", (0, axle[0] + 0.06, 0.03), (0, axle[0] + 0.06, axle[1] + 0.10), 0.036),
                  tube("Axle", (-0.17, *axle), (0.17, *axle), 0.026, "iron"), tube("Foot", (-0.32, axle[0] + 0.06, 0.026), (0.32, axle[0] + 0.06, 0.026), 0.026),
                  tube("Beam", (0, axle[0] + 0.06, 0.026), (0, edge - 0.1, 0.026), 0.026), block("Stack", (0.26, 0.15, 0.62), (0, axle[0] + 0.17, 0.34), "rubber", 0.008)]
