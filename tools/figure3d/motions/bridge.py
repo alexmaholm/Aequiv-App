@@ -98,9 +98,9 @@ def raised(ctx):
 
 
 def build(entry, ctx):
-    if entry["key"] == "bridge.hold.none":
-        return bridge(ctx, top=2.5)
-    how = {"bridge.base.none": "both", "bridge.base.band": "band", "bridge.frog.none": "frog", "bridge.oneleg.none": "oneleg"}.get(entry["key"])
+    if entry["key"] in ("bridge.base.none", "bridge.hold.none"):
+        return bridge(ctx, top=2.5 if "hold" in entry["key"] else 1.0)
+    how = {"bridge.base.band": "band", "bridge.frog.none": "frog", "bridge.oneleg.none": "oneleg"}.get(entry["key"])
     if not how:
         raise NotImplementedError(f"{entry['key']}: not made yet")
     return bridge(ctx, how)

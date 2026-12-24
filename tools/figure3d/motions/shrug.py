@@ -14,7 +14,7 @@ def dumbbells(ctx):
         return {gear[side]: P.carry(side, direction(14, 1, side), direction(11, 4, side), FORWARD, blade=(UP * s, 0))
                 for side in "lr"}
 
-    return kit.make(ctx, pose, kit.reps(0.8, 0.5), ["traps"], ["forearms"], held=kit.each_held(gear),
+    return kit.make(ctx, pose, kit.reps(0.8, 1.0), ["traps"], ["forearms"], held=kit.each_held(gear),
                     allow=[("upperarm", "torso")])
 
 

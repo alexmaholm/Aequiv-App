@@ -99,20 +99,23 @@ def rolling(ctx, plank, shoulder, tips=(44, 55, 66, 77, 88)):
     return lambda heel: float(np.interp(heel, tips, balls))
 
 
-def archer(ctx, side="r"):
-    """The hands wide: the body goes down over one of them, swinging about the toes, while the other arm stays long."""
+def archer(ctx):
+    """The hands wide: the body goes down over one of them, swinging about the toes, while the other arm stays long; over
+    the right hand first and then (`s` below 0) over the left."""
     plank = Plank(ctx, wide=0.50, toe_x=0.17)
-    P, other = plank.P, "l" if side == "r" else "r"
+    P = plank.P
     long = 0.992 * (P.length["upperarm_l"] + P.length["lowerarm_l"])
     top = plank.wrist + math.sqrt(long ** 2 - (plank.wide - 0.205) ** 2 - plank.away ** 2) - 0.014  # the shoulder blades take up the rest
     ball, toes = rolling(ctx, plank, top), 0.98
 
     def pose(P, s, blade):
+        other, s = "l" if s >= 0 else "r", abs(s)
         plank.pose(mix(top, 0.300, s), toes=())
+        middle, shift = P.head(f"upperarm_{other}").x, kit.ease(min(1.0, s / 0.2))
         for _ in range(3):  # as far over as the long arm lets the shoulder go
             a = P.head(f"upperarm_{other}")
             reach = math.sqrt(max(0.0, long ** 2 - (a.z - plank.wrist) ** 2 - (a.y - plank.y) ** 2))
-            over = kit.SX[other] * (plank.wide - reach) - a.x
+            over = mix(middle, kit.SX[other] * (plank.wide - reach), shift) - a.x
             P.turn("pelvis", kit.Quaternion((0, 0, 1), math.asin(over / (toes - a.y))), Vector((0, toes, 0)))
         for foot in "lr":
             hip, heel = P.head(f"thigh_{foot}"), 68.0
@@ -123,7 +126,8 @@ def archer(ctx, side="r"):
         plank.hands_down((0.9, 0.55, 0.5), out=22, blade=blade)
         return {}
 
-    return kit.make(ctx, kit.gliding(P, pose), kit.reps(1.3, 0.2, 0.25), [f"chest@{side}", f"triceps@{side}"], HELP, P=P, camera=CAMERA, planted=("hand_l", "hand_r", "ball_l", "ball_r"), slack=0.006,
+    rep = kit.reps(1.3, 0.2, 0.25)
+    return kit.make(ctx, kit.gliding(P, pose), [*rep, *((-s, work) for s, work in rep)], ["chest", "triceps"], HELP, P=P, camera=CAMERA, planted=("hand_l", "hand_r", "ball_l", "ball_r"), slack=0.006,
                     allow=[("upperarm", "torso")])
 
 

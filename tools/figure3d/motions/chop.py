@@ -51,8 +51,11 @@ def hold_out(ctx, band=False):
 
 
 def chop(ctx, up):
-    """Long arms sweep from one side to the other as the trunk turns: down across the body, or `up`."""
+    """Long arms sweep from one side to the other as the trunk turns: down across the body, or `up`. The foot by the
+    tower turns with the hips on its ball."""
     P = kit.Poser(ctx.rig)
+    kit.feet(P, 0.22, 14)
+    ball = P.head("ball_l")
     line, still = gear(False, AHEAD, 0.16 if up else 2.0)
     grip = equipment.handle(width=WIDTH, longer=LONGER)
     first, last = ((-41, 34) if up else (30, -42))
@@ -60,20 +63,22 @@ def chop(ctx, up):
     def pose(P, s):
         low = 1 - s if up else s
         turn = mix(1, -1, s)
-        P.hips((0, 0.05, mix(1.02, 0.95, low)), pitch=mix(6, 17, low), yaw=12 * turn)
+        P.hips((0, 0.05, mix(1.02, 0.95, low)), pitch=mix(6, 17, low), yaw=12 * turn - 8 * s * s)
         P.gaze(mix(-4, 22, low))
         kit.feet(P, 0.22, 14)
+        toes = mix(14, -30, s * s)
+        P.on_toes("l", (ball.x, ball.y, ball.z), 26 * s * s, toes, Vector((math.sin(rad(toes)), -math.cos(rad(toes)), 0)))
         P.turn("spine_01", kit.Quaternion(UP, rad(28 * turn)))
         mid = (P.head("upperarm_l") + P.head("upperarm_r")) / 2
-        az, el = rad(42 * turn), rad(mix(first, last, s))
+        az, el = rad(42 * turn - 8 * s * s), rad(mix(first, last, s))
         d = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
-        at = mid + 0.550 * d
+        at = mid + 0.600 * d
         c = (line.exit - at).normalized()
         thumb = c.cross(d).normalized()
         return two_on_one(P, line, grip, at, thumb if thumb.z > 0 else -thumb, (0.9, 0.5, -0.8))
 
     return kit.make(ctx, pose, kit.reps(1.1, 0.25), ["obliques"], ["abs", "shoulders"], P=P, held=held(grip), static=still,
-                    allow=[("arm", "torso"), ("hand", "hand"), ("arm", "arm"), ("hand", "arm")])
+                    planted=("foot_r", "ball_r", "ball_l"), allow=[("arm", "torso"), ("hand", "hand"), ("arm", "arm"), ("hand", "arm")])
 
 
 def build(entry, ctx):

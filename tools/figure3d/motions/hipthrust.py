@@ -8,6 +8,7 @@ import hands
 import kit
 from kit import LEFT, SX, Vector, mix, rad
 from machines import Smith, leg_by, sagittal
+from motions.lifts import cup
 
 CAMERA = Vector((-2.4, -3.1, 0.7))
 TOP = 0.40  # the bench's height
@@ -29,9 +30,13 @@ def thrust(ctx, load, one=False):
         hands.blend(P, "loose", "flat", 0.6)
     elif load is None:
         hands.use(P, "loose")
-    if load == "dumbbell":  # the hands lie on its two ends
-        hands.on_ball(P)
-        end, thick = 0.100, equipment.PLATES[0][1]
+    if load == "dumbbell":  # a palm against each end, the thumb over its edge and the fingers bent round it
+        hands.blend(P, "loose", "grip", 0.9)
+        thumbs = {n: m for n, m in P.fingers.items() if n.startswith("thumb")}
+        hands.blend(P, "loose", "grip", 0.45)
+        P.fingers.update(thumbs)
+        far, _, thick = equipment.PLATES[1]
+        end = far + thick / 2 + 0.014  # the ball of the thumb reaches further out than where a bar lies in the hand
     along = 0.33  # from the hip joints up the back to where the edge presses
     deep = [0.12]
 
@@ -65,10 +70,9 @@ def thrust(ctx, load, one=False):
         out = {}
         if load == "dumbbell":
             for side in "lr":
-                x = SX[side]
-                on, ahead = crease + x * end * LEFT + thick * up, (-d - x * 0.30 * LEFT).normalized()
-                P.arm(side, on + 0.040 * up - 0.078 * ahead, Vector((x, 0.6, -0.3)))
-                P.hand(side, ahead, -up)
+                x, ahead = SX[side], Vector((0, -1, mix(0.55, 0.05, s))).normalized()  # clear of the thigh when the hips are down
+                top = ahead.cross(LEFT)
+                cup(P, side, crease + x * end * LEFT + 0.030 * ahead + 0.012 * top, 0, x * LEFT - 0.21 * top, ahead, Vector((x, 0.6, -0.3)))
             out[bar] = kit.bar_matrix(crease)
         elif load in ("barbell", "smith"):
             if load == "smith":  # the back rolls a little on the edge and the bar goes straight up

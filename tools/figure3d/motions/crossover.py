@@ -7,7 +7,7 @@ from kit import SX, Vector, mix
 HANDLE, LONGER = 0.11, 0.045  # from the grip to the hook; straps that reach past the wrist, for a band that runs along the arm
 
 
-def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, -0.75, 0.65), tilt=0, square=True, band=False):
+def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, -0.75, 0.65), tilt=0, square=True, band=False, top=0.35):
     """`wide` and `close` are the left hand's places, from the shoulder joint; `up` is roughly where its thumb points.
     Not `square` to the arm: as near `up` as the cable lets it, for a cable that runs on in line with the arm."""
     P = kit.Poser(ctx.rig)
@@ -49,14 +49,14 @@ def sweep(ctx, pulley, wide, close, lean, muscles, helping, tower=-0.15, up=(0, 
         return out
 
     held = [kit.Held(s, equipment.parts(grips[s])[0], grips[s]) for s in "lr"]
-    return kit.make(ctx, pose, kit.reps(1.15, 0.35), muscles, helping, P=P, held=held, static=still,
+    return kit.make(ctx, pose, kit.reps(1.15, top), muscles, helping, P=P, held=held, static=still,
                     allow=[("upperarm", "torso")])
 
 
 def build(entry, ctx):
     key = entry["key"]
     if key == "crossover.base.cable":
-        return sweep(ctx, 1.98, (0.598, 0.02, 0.073), (-0.134, -0.457, -0.37), 14, ["chest"], ["delt_front"])
+        return sweep(ctx, 1.98, (0.598, 0.02, 0.073), (-0.134, -0.457, -0.37), 14, ["chest"], ["delt_front"], top=1.0)
     if key == "crossover.base.band":
         return sweep(ctx, 1.52, (0.585, 0.03, -0.03), (-0.125, -0.555, -0.09), 10, ["chest"], ["delt_front"], tower=0.36, band=True)
     if key == "crossover.crossoverlow.cable":

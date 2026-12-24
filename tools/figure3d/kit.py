@@ -178,13 +178,14 @@ def palm(P, side, wrist, pole, out=0.0, blade=None, down=DOWN, forward=FORWARD):
 
 def gliding(P, pose):
     """`pose(P, s, blade)` with the shoulder blades going evenly from where they are at the start to where they are at
-    the end. Led by the arm they snap to a stop just before it is straight, when the upper arm turns fastest."""
+    the end. Led by the arm they snap to a stop just before it is straight, when the upper arm turns fastest. `s` below 0
+    is the same movement to the other side."""
     ends = []
     for s in (0.0, 1.0):
         P.reset()
         pose(P, s, None)
         ends.append(P.bladed)
-    return lambda P, s: pose(P, s, tuple(mix(a, b, s) for a, b in zip(*ends)))
+    return lambda P, s: pose(P, s, tuple(mix(a, b, abs(s)) for a, b in zip(*ends)))
 
 
 def on_body(P, bone, point):
