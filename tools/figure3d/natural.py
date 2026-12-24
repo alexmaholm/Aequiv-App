@@ -1,6 +1,6 @@
 """Does a movement look natural? What the render's own checks let through: how far body parts sink into each other where
 the movement lets them touch, a body that hovers just over the floor or a hand just over what it is at, an arm that flips
-over when it is almost straight, and a wrist bent sideways. sheet.py prints them for every clip.
+over when it is almost straight, a wrist bent sideways, and an ankle folded too far. sheet.py prints them for every clip.
 
 The limits are what flesh gave in close-ups of the finished clips. What passes them is marked "!": look at that frame."""
 import math
@@ -27,6 +27,7 @@ AT, PALM = 0.05, 0.010  # metres from the equipment: a hand so near is at it, an
 LIMBS = {f"{bone}_{s}": parent for s in "lr" for bone, parent in (("upperarm", "spine_03"), ("thigh", "pelvis"))}
 SPINS = 90  # degrees a limb turns about its own length in a clip: more, and it has flipped over
 SIDEWAYS = 45  # degrees towards the little finger or the thumb: more than a wrist can
+ANKLE = 57  # degrees between the shin and upright over the foot: the deepest squat has 56
 
 
 def gives(a, b, own=False):
@@ -145,6 +146,15 @@ def sideways(rig, side):
     return math.degrees(math.asin(min(1.0, abs(fore.dot(along.cross(palm))))))
 
 
+def ankle(rig, side):
+    """How far the shin leans over the toes, from upright over the sole: degrees."""
+    foot, ball = (rig.data.bones[f"{b}_{side}"] for b in ("foot", "ball"))
+    turn = rig.pose.bones[foot.name].matrix.to_3x3() @ foot.matrix_local.to_3x3().inverted()
+    ahead = (ball.head_local - foot.head_local).to_2d().to_3d().normalized()
+    shin = rig.pose.bones[f"calf_{side}"].head - rig.pose.bones[foot.name].head
+    return math.degrees(math.atan2(shin.dot(turn @ ahead), shin.dot(turn @ Vector((0, 0, 1)))))
+
+
 def spin(poses):
     """How far a limb turns about its own length through its poses, the swing from one to the next taken out: degrees."""
     at = [0.0]
@@ -157,7 +167,7 @@ def spin(poses):
 def describe(body, frames, gear=(), samples=12):
     """One line about the clip: the deepest overlaps, what stays just over the floor or the equipment all the way, and limbs that flip over."""
     flesh, deepest, height, hover, poses = Flesh(body), {}, [], {"hand_l", "hand_r"}, {b: [] for b in LIMBS}
-    bent = dict.fromkeys("lr", (0, 0))
+    bent, folded = dict.fromkeys("lr", (0, 0)), dict.fromkeys("lr", (0, 0))
     for f in sorted({frames[round(i * (len(frames) - 1) / (samples - 1))] for i in range(samples)}):
         bpy.context.scene.frame_set(f)
         checks.update()
@@ -166,6 +176,7 @@ def describe(body, frames, gear=(), samples=12):
         height.append(lowest(body))
         hover &= hovering_hands(body, gear)
         bent = {s: max(b, (sideways(flesh.rig, s), f)) for s, b in bent.items()}
+        folded = {s: max(b, (ankle(flesh.rig, s), f)) for s, b in folded.items()}
         for bone, parent in LIMBS.items():
             now, base = (flesh.rig.pose.bones[b].matrix.to_3x3().normalized() for b in (bone, parent))
             poses[bone].append(base.inverted() @ now)
@@ -178,5 +189,6 @@ def describe(body, frames, gear=(), samples=12):
         said.append(f"! the body hovers {min(height) * 1000:.0f} mm over the floor")
     said += [f"! {h} hovers over what it is at" for h in sorted(hover)]
     said += [f"! hand_{s} bends {d:.0f} degrees sideways @{f}" for s, (d, f) in bent.items() if d > SIDEWAYS]
+    said += [f"! the ankle foot_{s} bends {d:.0f} degrees @{f}" for s, (d, f) in folded.items() if d > ANKLE]
     said += [f"! {b} turns {spin(p):.0f} degrees about its own length" for b, p in poses.items() if spin(p) > SPINS]
     return ", ".join(said) or "nothing sinks in"

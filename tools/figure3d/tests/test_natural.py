@@ -67,6 +67,12 @@ class Natural(unittest.TestCase):
         self.assertNotIn("sideways", self.said(holds((0, -1, 0))))
         self.assertRegex(self.said(holds((0, 0, 1))), r"! hand_l bends \d+ degrees sideways")
 
+    def test_ankle_bent_too_far_is_marked(self):
+        def sits(back, lean):
+            return lambda P: kit.lower(P, 0.50, back, lean, 0.185, 10)
+        self.assertNotIn("ankle", self.said(sits(0.20, 40)))
+        self.assertRegex(self.said(sits(-0.05, 0)), r"! the ankle foot_l bends \d+ degrees")
+
 
 if __name__ == "__main__":
     unittest.main()
