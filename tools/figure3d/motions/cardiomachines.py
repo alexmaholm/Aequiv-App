@@ -104,7 +104,6 @@ def ski(ctx):
 def ladder(ctx):
     """Climbing a belt of rungs that rolls down towards the figure: right hand with left foot, then the other two."""
     P, tube, block = kit.Poser(ctx.rig), equipment.tube, equipment.block
-    hands.use(P, "loose")
     slope, gap, stance = rad(40), 0.22, 0.60  # the slope, between the rungs, and the part of a round a hand or foot rides down
     up, out, start = Vector((0, -math.cos(slope), math.sin(slope))), Vector((0, math.sin(slope), math.cos(slope))), Vector((0, 0.10, 0.83))
     on = lambda a, b, x=0.0: start + a * up + b * out + Vector((x, 0, 0))
@@ -116,7 +115,8 @@ def ladder(ctx):
         *[m for x in (1, -1) for m in (tube("Post", on(high - 0.06, -0.02, x * half), (x * half, on(high - 0.06, 0).y - 0.10, 0.03), 0.030), tube("Foot", (x * half, on(high, 0).y - 0.30, 0.028), (x * half, on(low, 0).y + 0.28, 0.028), 0.028))],
         tube("Cross", (-half, on(high, 0).y - 0.10, 0.028), (half, on(high, 0).y - 0.10, 0.028), 0.026)])
     travel = 2 * gap
-    ride = keys.tracks({"a": {**{round(stance * k / 4, 4): -travel * stance * k / 4 for k in range(5)}, 0.68: -travel * stance - 0.018, 0.80: -travel * stance * 0.42, 0.93: 0.030, 0.97: 0.0156}, "b": {0.0: 0.0, stance: 0.0, 0.70: 0.090, 0.84: 0.105, 0.97: 0.012}})
+    ride = keys.tracks({"a": {**{round(stance * k / 4, 4): -travel * stance * k / 4 for k in range(5)}, 0.68: -travel * stance - 0.018, 0.80: -travel * stance * 0.42, 0.93: 0.030, 0.97: 0.0156}, "b": {0.0: 0.0, stance: 0.0, 0.70: 0.090, 0.84: 0.105, 0.97: 0.012},
+                        "open": {0.0: 0, 0.53: 0, 0.65: 1, 0.86: 1, 0.98: 0}})
     lean = keys.tracks({"a": {0.10: 0.080, 0.35: 0.095, 0.60: 0.080, 0.85: 0.095}, "x": {0.05: 0.014, 0.55: -0.014}, "yaw": {0.05: 4, 0.55: -4}}, smooth=("a", "x", "yaw"))
 
     def pose(P, t):
@@ -131,9 +131,8 @@ def ladder(ctx):
             tip = 14 + 120 * f["b"]
             P.leg(side, P.ankle_on_toes(side, ball, tip, 5), Vector((x * 0.38, -1, 0.35)))
             P.foot(side, 5, tip)
-            wrist = on(3 * gap + h["a"], h["b"], x * 0.196) + 0.052 * out - 0.085 * up
-            P.arm(side, wrist, Vector((x * 0.85, 0.75, -0.4)), blade=(10 + 30 * h["a"], 8))
-            P.hand(side, (up + 0.10 * out).normalized(), Vector((-x * 0.10, 0, 0)) - out)
+            hands.blend(P, "grip", "loose", h["open"], sides=side)  # round the rung, and open on the way up to the next one
+            P.hold(side, on(3 * gap + h["a"], h["b"], x * 0.196), Vector((-x, 0, 0)), Vector((x * 0.85, 0.75, -0.4)), tilt=35, blade=(10 + 30 * h["a"], 8))
         return {rungs: Matrix.Translation(-((t * travel) % gap) * up)}
 
     return kit.make(ctx, pose, kit.cycle(1.5), ["quads", "glutes"], ["calves", "back", "shoulders", "core"], P=P, static=[still], planted=(), camera=SIDE, soft={"Shaft": 0.014}, allow=TOUCH, jerk=keys.FLING, flies=True)
