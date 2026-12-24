@@ -51,8 +51,9 @@ class Supine:
         if curl or neck:
             P.spine(curl, neck=neck)
 
-    def leg_to(self, side, knee_bend, hip_flex, out=4.0, toes=20.0, point=None):
-        """The leg by its angles: `hip_flex` degrees up from lying flat, `knee_bend` back from straight."""
+    def leg_to(self, side, knee_bend, hip_flex, out=4.0, toes=20.0, point=None, knee_to=None):
+        """The leg by its angles: `hip_flex` degrees up from lying flat, `knee_bend` back from straight. `knee_to` is where
+        the knee points; give it when `out` changes, or an almost straight leg rolls with it."""
         P = self.P
         x = SX[side]
         a = P.head(f"thigh_{side}")
@@ -63,7 +64,7 @@ class Supine:
         e = Vector((x * math.sin(rad(out)) * 0.6, -math.cos(g), math.sin(g))).normalized()
         ankle = knee + P.length[f"calf_{side}"] * e
         off = (knee - a) - (knee - a).project(ankle - a)
-        P.leg(side, ankle, off if off.length > 0.005 else Vector((0, 0, 1)))
+        P.leg(side, ankle, knee_to or (off if off.length > 0.005 else Vector((0, 0, 1))))
         # the foot: soles away from the head, toes pointed `toes` degrees past square
         P.foot(side, 0, math.degrees(math.atan2(-e.y, -e.z)) * -1 + (toes if point is None else point))
 

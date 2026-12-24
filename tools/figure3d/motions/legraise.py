@@ -86,7 +86,7 @@ def scissors(ctx):
     def pose(P, t):
         lying.trunk(curl=14, neck=8, lift=0.005)  # the thighs that cross fold the shorts a little further down
         for side in "lr":
-            lying.leg_to(side, 4, 23 + SX[side] * 11.5 * math.sin(2 * math.pi * t), out=4.0 + 11.5 * math.cos(4 * math.pi * t), toes=38)
+            lying.leg_to(side, 4, 23 + SX[side] * 11.5 * math.sin(2 * math.pi * t), out=4.0 + 11.5 * math.cos(4 * math.pi * t), toes=38, knee_to=Vector((SX[side] * 0.4, 0, 1)))
         lying.arms_beside()
         return {}
 
