@@ -104,11 +104,11 @@ def hang_clean(ctx):
 
 def clean_press(ctx):
     """The bar from the floor to the shoulders, and on over the head."""
-    man, half = Lifter(ctx, 0.15, 14, 40), 0.29
+    man, half = Lifter(ctx, 0.15, 11, 40), 0.29
     P = man.P
     bar, total = equipment.barbell(), 5.4
     low = {"z": 0.57, "pitch": 53, "gaze": 22}
-    ground = lambda: both_on(P, bar, half, (0, -0.170, 0.10), (1, 0.8, 0), 0, (0, 4))
+    ground = lambda: both_on(P, bar, half, man.clear(man.within((0, -0.170, 0.10))), (1, 0.8, 0), 0, (0, 4))  # as in pose(), or the bar stops over the floor
     low["z"] = man.reach(low, ground, 0.2255)
     way = keys.timed(total, {
         "z": {0: low["z"], 0.22: low["z"], 0.72: 0.93, 1.00: 1.03, 1.14: 1.10, 1.28: 1.02, 1.42: 0.915, 1.54: 0.89, 1.95: 1.044, 3.55: 1.044, 3.70: 1.02, 3.95: 1.035, 4.45: 0.95, 5.10: low["z"]},
