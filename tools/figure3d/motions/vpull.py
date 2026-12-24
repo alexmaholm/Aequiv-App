@@ -152,7 +152,9 @@ def pulldown(ctx, how="wide"):
     half, grips = {"wide": 0.37, "under": 0.19}.get(how), {}
     if how == "one":
         import hands
-        hands.use(P, "flat", sides="l")
+        from motions.lifts import cup
+        hands.blend(P, "loose", "grip", 0.25, sides="l")
+        P.fingers.update({n: kit.Matrix(m) for n, m in P.poses["flat"].items() if n.startswith("thumb") and n[-1] == "l"})
         bar = equipment.handle()
     elif how == "close":
         tube, y = equipment.tube, 0.054
@@ -187,8 +189,7 @@ def pulldown(ctx, how="wide"):
             at = mixv(a + Vector((0.03, -0.13, 0.620)), a + Vector((-0.055, -0.150, -0.015)), s)
             along = kit.BACK + 0.5 * LEFT
             P.hold("r", at, (along - along.dot(pull) * pull).normalized(), mixv((-0.6, -0.3, -0.7), (-0.6, 0.1, -1), s), blade=blade)
-            P.arm("l", (0.205, -0.215, knee + 0.055 + 0.040), Vector((1, 0.6, -0.3)))  # the free hand rests on the roller
-            P.hand("l", kit.FORWARD, kit.DOWN)
+            cup(P, "l", (0.205, -0.30, knee), 0.064, Vector((0, 0.25, 1)), kit.FORWARD, Vector((1, 0.6, -0.3)))  # the free hand rests on the roller
             m = line.frame(at, along)
             return {bar: m, **line.lay(m, 0.11)}
         along = (kit.BACK - kit.BACK.dot(pull) * pull).normalized()
