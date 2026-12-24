@@ -1,6 +1,6 @@
 """Does a movement look natural? What the render's own checks let through: how far body parts sink into each other where
-the movement lets them touch, a body that hovers just over the floor or a hand just over what it is at, and an arm that
-flips over when it is almost straight. sheet.py prints them for every clip.
+the movement lets them touch, a body that hovers just over the floor or a hand just over what it is at, an arm that flips
+over when it is almost straight, and a wrist bent sideways. sheet.py prints them for every clip.
 
 The limits are what flesh gave in close-ups of the finished clips. What passes them is marked "!": look at that frame."""
 import math
@@ -12,6 +12,7 @@ from mathutils.bvhtree import BVHTree
 
 import checks
 import contact
+import grip
 import rig as rigs
 
 REGIONS = ("arm_l", "arm_r", "leg_l", "leg_r", "torso")
@@ -25,6 +26,7 @@ RESTS, HOVERS = 0.006, 0.13  # metres over the floor: lies on it, and so near th
 AT, PALM = 0.05, 0.010  # metres from the equipment: a hand so near is at it, and a palm so far off it does not touch
 LIMBS = {f"{bone}_{s}": parent for s in "lr" for bone, parent in (("upperarm", "spine_03"), ("thigh", "pelvis"))}
 SPINS = 90  # degrees a limb turns about its own length in a clip: more, and it has flipped over
+SIDEWAYS = 45  # degrees towards the little finger or the thumb: more than a wrist can
 
 
 def gives(a, b, own=False):
@@ -135,6 +137,14 @@ def hovering_hands(body, gear):
     return {h for h, near in gaps.items() if min(near.values()) < AT and near["hand"] > PALM and sum(d < RESTS for d in near.values()) < 3}
 
 
+def sideways(rig, side):
+    """How far the hand is bent towards the little finger or the thumb from the line of the forearm: degrees."""
+    hand = rig.pose.bones[f"hand_{side}"]
+    along, palm = (hand.matrix.to_3x3().normalized() @ v for v in grip.rest_frame(rig, side))
+    fore = (hand.head - rig.pose.bones[f"lowerarm_{side}"].head).normalized()
+    return math.degrees(math.asin(min(1.0, abs(fore.dot(along.cross(palm))))))
+
+
 def spin(poses):
     """How far a limb turns about its own length through its poses, the swing from one to the next taken out: degrees."""
     at = [0.0]
@@ -147,6 +157,7 @@ def spin(poses):
 def describe(body, frames, gear=(), samples=12):
     """One line about the clip: the deepest overlaps, what stays just over the floor or the equipment all the way, and limbs that flip over."""
     flesh, deepest, height, hover, poses = Flesh(body), {}, [], {"hand_l", "hand_r"}, {b: [] for b in LIMBS}
+    bent = dict.fromkeys("lr", (0, 0))
     for f in sorted({frames[round(i * (len(frames) - 1) / (samples - 1))] for i in range(samples)}):
         bpy.context.scene.frame_set(f)
         checks.update()
@@ -154,6 +165,7 @@ def describe(body, frames, gear=(), samples=12):
             deepest[key] = max(deepest.get(key, (0, 0)), (mm, f))
         height.append(lowest(body))
         hover &= hovering_hands(body, gear)
+        bent = {s: max(b, (sideways(flesh.rig, s), f)) for s, b in bent.items()}
         for bone, parent in LIMBS.items():
             now, base = (flesh.rig.pose.bones[b].matrix.to_3x3().normalized() for b in (bone, parent))
             poses[bone].append(base.inverted() @ now)
@@ -165,5 +177,6 @@ def describe(body, frames, gear=(), samples=12):
     if min(height) > RESTS and max(height) < HOVERS:
         said.append(f"! the body hovers {min(height) * 1000:.0f} mm over the floor")
     said += [f"! {h} hovers over what it is at" for h in sorted(hover)]
+    said += [f"! hand_{s} bends {d:.0f} degrees sideways @{f}" for s, (d, f) in bent.items() if d > SIDEWAYS]
     said += [f"! {b} turns {spin(p):.0f} degrees about its own length" for b, p in poses.items() if spin(p) > SPINS]
     return ", ".join(said) or "nothing sinks in"

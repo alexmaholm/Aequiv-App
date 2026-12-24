@@ -95,6 +95,7 @@ Kroppen är mjuk, så lite får kroppsdelar tryckas ihop. `natural.py` har grän
 - Den som ligger eller sitter ska vila på golvet eller bänken. Mätningarna i `render.py` märker inte om kroppen svävar någon centimeter, det gör `NATURAL`.
 - En hand som vilar eller håller i något ska ligga an på riktigt. `NATURAL` säger till om den svävar över det. Lägg den med `P.hold` (runt en stång) eller `lifts.cup` (på en yta).
 - När armen är nästan rak måste armbågens riktning (`pole`) vara lugn, annars snurrar hela armen och triceps hamnar på insidan. `NATURAL` säger till över 90 grader.
+- Handtaget ska ligga ungefär vinkelrätt mot underarmen, som i ett riktigt grepp. Pekar det längs armen bryts handleden i sidled. `NATURAL` säger till över 45 grader: vrid handtaget eller flytta armbågen.
 - Muskler på ryggsidan syns nästan inte i vår vy. Vrid kameran lite hellre än att ändra färgen.
 - Blicken följer rörelsen. Vrid huvudet mjukt, över ungefär 45 grader blir halsen ojämn.
 - Ändrar du en delad fil (`kit.py`, `equipment.py`, `hands.json`, `figure.py`) påverkas alla klipp som använder den nästa gång de renderas. Kör `sheet.py` på några av dem.

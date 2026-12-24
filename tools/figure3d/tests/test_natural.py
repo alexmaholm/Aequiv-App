@@ -58,6 +58,15 @@ class Natural(unittest.TestCase):
         self.assertNotIn("hovers", self.said(on(0.0), gear=[bar]))
         self.assertRegex(self.said(on(0.06), gear=[bar]), "! hand_l hovers .* hand_r hovers")
 
+    def test_wrist_bent_sideways_is_marked(self):
+        def holds(thumb):
+            def pose(P):
+                kit.stand(P)
+                P.hold("l", P.head("upperarm_l") + Vector((0.05, -0.05, -0.58)), Vector(thumb), Vector((0, 1, 0)))
+            return pose
+        self.assertNotIn("sideways", self.said(holds((0, -1, 0))))
+        self.assertRegex(self.said(holds((0, 0, 1))), r"! hand_l bends \d+ degrees sideways")
+
 
 if __name__ == "__main__":
     unittest.main()
