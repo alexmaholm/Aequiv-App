@@ -141,9 +141,9 @@ def stepping(ctx, forward=True, gear=None):
 
 
 def bulgarian(ctx, gear=None):
-    """The back foot rests on a bench; the front leg does the work."""
+    """The back foot rests on a bench, laces down; the front leg does the work."""
     P = kit.Poser(ctx.rig)
-    top, back = 0.42, 0.62
+    top, back = 0.42, 0.47
     bench = equipment.group("Bench", [equipment.block("Seat", (0.9, 0.30, 0.09), (0, back + 0.10, top - 0.045)),
                                       *[equipment.tube("Leg", (x, back + 0.10, top - 0.09), (x, back + 0.10, 0.03), 0.026) for x in (-0.32, 0.32)],
                                       *[equipment.tube("Foot", (x, back - 0.06, 0.026), (x, back + 0.26, 0.026), 0.026) for x in (-0.32, 0.32)]])
@@ -157,13 +157,15 @@ def bulgarian(ctx, gear=None):
         hands.use(P, "loose")
 
     def pose(P, s):
-        z = mix(0.945, 0.53, s)
+        z = mix(0.945, 0.585, s)
         y = mix(-0.17, -0.065, s)
         P.hips((0, y, z), pitch=mix(6, 17, s))
         P.gaze(6)
         P.leg("l", Vector((WIDE, -0.42, kit.ANKLE)), Vector((0.05, -1, 0)))
         P.foot("l", 4)
-        P.on_toes("r", (-WIDE, back, top + kit.BALL + 0.004), mix(58, 80, s), 0, Vector((-0.03, -1, -0.6)))
+        roll = mix(140, 148, s)  # the instep on the pad: on its toes the ankle would fold double at the bottom
+        P.leg("r", P.ankle_on_toes("r", (-WIDE, back + 0.05, top + 0.006), roll), Vector((-0.03, -1, -0.6)))
+        P.foot("r", 0, roll, ball=roll - 180)
         if gear == "barbell":
             return {bar: kit.on_bar(P, kit.on_body(P, "spine_03", seat), half, (0.35, 0.55, -1), blade=(4, -10))}
         if gear:
