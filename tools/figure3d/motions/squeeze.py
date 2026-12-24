@@ -32,8 +32,8 @@ def grippers(ctx):
         hands.blend(P, "flat", "grip", mix(0.70, 0.96, s))
         for side in "lr":
             x = SX[side]
-            thumb = Vector((x * 0.10, 0.30, 1)).normalized()
-            at = P.hold(side, Vector((x * 0.250, -0.335, 1.190)), thumb, Vector((x * 0.80, 0.5, -1)), blade=(0, 4)).translation
+            thumb = Vector((x * 0.10, 0.05, 1)).normalized()
+            at = P.hold(side, Vector((x * 0.255, -0.345, 1.235)), thumb, Vector((x * 0.80, 0.5, -1)), blade=(0, 4)).translation
             inward = Vector((-x, 0, 0))
             y = (inward - inward.dot(thumb) * thumb).normalized()
             m = Matrix((thumb, y, thumb.cross(y))).transposed().to_4x4()
