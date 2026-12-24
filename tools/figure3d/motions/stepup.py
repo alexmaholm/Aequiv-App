@@ -71,7 +71,7 @@ def side_step(ctx):
     def pose(P, s):
         up, f = ease(s * 1.02), path(min(0.5, s / 2))
         x, z = mix(0.055, on - 0.105, up), mix(0.955, high + kit.HIP - 0.006, up)
-        P.hips((x, 0.03 * (1 - up), z), pitch=mix(17, 1, up), roll=mix(-3, 0, up))
+        P.hips((x, 0.11 * (1 - up), z), pitch=mix(26, 1, up), roll=mix(-3, 0, up))
         P.gaze(mix(10, 2, up))
         P.leg("l", Vector((on, 0, high + kit.ANKLE)), Vector((0.12, -1, 0)))
         P.foot("l", 6)

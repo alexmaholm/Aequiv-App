@@ -260,7 +260,7 @@ def belt(ctx):
 
     def body(s):
         def place(back):
-            down(P, s, back, 33, width=stand, toes=20, bottom=0.46)
+            down(P, s, back, 40, width=stand, toes=20, bottom=0.46)
             for side in "lr":
                 a = mix(20, 80, 1 - (1 - s) ** 2)
                 u, f = direction(mix(9, 2, s), a - 8, side), direction(mix(2, -8, s), a + 16, side)
@@ -285,7 +285,7 @@ def belt(ctx):
         at = Vector((0, tie.y + 0.02, tie.z - 0.43))
         return {**here, chain: kit.stretch(at + Vector((0, 0, 0.045)), tie), load: kit.Matrix.Translation(at)}
 
-    return kit.make(ctx, pose, kit.reps(1.3), WORK, HELP, P=P, static=[blocks], on=dict.fromkeys(kit.FEET, high), soft={"Wrap": 0.012, "Chain": 0.03},
+    return kit.make(ctx, pose, kit.reps(1.3), WORK, HELP, P=P, static=[blocks], on=dict.fromkeys(kit.FEET, high), soft={"Wrap": 0.014, "Chain": 0.03},
                     allow=[("upperarm", "torso"), ("leg", "torso")])
 
 
@@ -370,7 +370,7 @@ def dumbbells(ctx):
 
     def pose(P, s):
         def place(back):
-            down(P, s, back, 34, width=0.125, toes=8, bottom=0.40)
+            down(P, s, back, 44, width=0.125, toes=8, bottom=0.40)
             out = {gear[side]: kit.hang(P, side, out=mix(13, 16, s)) for side in "lr"}
             return out, [(12, m.translation) for m in out.values()]
         return kit.balanced(P, place)
@@ -388,10 +388,10 @@ def band(ctx):
 
     def pose(P, s):
         def place(back):
-            down(P, s, back, 32, width=0.19, toes=15, bottom=0.44)
+            down(P, s, back, 39, width=0.19, toes=15, bottom=0.44)
             at = kit.on_body(P, "spine_03", (0.350, -0.215, 1.545))
             turn = P.M["spine_03"].to_3x3() @ P.base["spine_03"].to_3x3().inverted()
-            out = rubber.lay(P, at, -LEFT, turn @ Vector((0.25, -0.55, -1)), tilt=10, blade=(0, 0))
+            out = rubber.lay(P, at, -LEFT, turn @ Vector((0.55, -0.55, -1)), tilt=10, blade=(0, 0))
             return out, ()
         return kit.balanced(P, place)
 
