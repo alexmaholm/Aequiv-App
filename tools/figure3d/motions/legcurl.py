@@ -96,7 +96,7 @@ def build(entry, ctx):
     swing = lever(reach, -(calf + 0.0485))  # behind the shin
     start, end = P.head("upperarm_l").y - 0.10, knee.y - 0.085
     handle = Vector((0.21, start - 0.045, TOP - 0.20))
-    meshes, held, hold = grips(P, handle, (-1, 0, 0), (1, 0.35, 0.1))
+    meshes, held, hold = grips(P, handle, (-1, 0, 0), (0.5, 1, 0.1))  # the elbows back along the bench: out to the sides they break the wrists
     frame = equipment.group("Machine", [
         equipment.block("Seat", (0.34, end - start, 0.09), (0, (end + start) / 2, TOP - 0.045)),
         equipment.tube("Beam", (0, start + 0.05, TOP - 0.12), (0, end - 0.02, TOP - 0.12), 0.03),
