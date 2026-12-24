@@ -28,7 +28,8 @@ def press(ctx, band):
             at = a + mixv((x * 0.135, -0.115, -0.155), (x * -0.055, -0.595, -0.045), s)
             c = (lines[side].exit - at).normalized()
             # square to the cable, and to the forearm: the wrist runs between the straps
-            thumb = x * c.cross(mixv((x * 0.30, 0.85, -0.42), (x * 0.18, 0.95, -0.25), s)).normalized()
+            back = [Vector((x * i, j, k)) for i, j, k in ((-0.18, 0.98, 0.12), (0.76, 0.77, -0.61), (0.26, 0.96, -0.10))]  # it swings in halfway
+            thumb = x * c.cross(mixv(mixv(back[0], back[1], s), mixv(back[1], back[2], s), s)).normalized()
             P.hold(side, at, thumb, mixv((x * 0.7, 0.8, -0.75), (x * 0.8, 0.3, -0.6), s), tilt=10, blade=(0, mix(-8, 10, s)))
             m = lines[side].frame(at, thumb)
             out |= {grips[side]: m, **lines[side].lay(m, HANDLE)}
