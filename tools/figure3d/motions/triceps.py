@@ -15,11 +15,13 @@ def rope(ctx):
 
     def pose(P, s):
         kit.stand(P, width=0.13, pitch=9, back=0.03)
-        a, turn = P.head("upperarm_l"), mix(110, 17, s)
+        a, turn = P.head("upperarm_l"), mix(110, 25, s)
         fore = direction(mix(-26, 13, s), turn)
         elbow = a + P.length["upperarm_l"] * direction(3, 19)
         wrist = elbow + P.length["lowerarm_l"] * fore
-        return ends.lay(P, wrist + 0.078 * fore, direction(0, turn + 90) + Vector((-0.35 * s, 0, 0)), (elbow - a) - (elbow - a).project(wrist - a), blade=(0, 0))
+        bend = (elbow - a) - (elbow - a).project(wrist - a)
+        back = Vector((0.4 * bend.yz.length, bend.y, bend.z))  # the elbows point back also when the ends of the rope go apart
+        return ends.lay(P, wrist + 0.078 * fore, direction(0, turn + 90) + Vector((-0.35 * s, 0, 0)), back, blade=(0, 0))
 
     return kit.make(ctx, pose, kit.reps(1.05, 0.35), ["triceps"], ["forearms"], P=P, held=ends.held(), static=line.static(), camera=FACING, allow=[("upperarm", "torso")])
 
