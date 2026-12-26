@@ -2,6 +2,9 @@
 
 Endast viktiga förändringar. Äldre historik finns i git.
 
+## 2026-12-26
+- 3D-klipp för alla 353 övningar, i övningsbanken och under passet (#64).
+
 ## 2026-12-07
 - Android-release signeras med lokal upload-nyckel (#50).
 

@@ -34,3 +34,10 @@ native-dist
 *.njsproj
 *.sln
 *.sw?
+
+# Blender renders for the 3D exercise clips (scratch, not shipped)
+.figure3d-out/
+
+# the approved figure (agg84): 69 MB of binaries, kept in the owner's private archive; see tools/figure3d/README.md
+tools/figure3d/agg84/
+__pycache__/

@@ -1,6 +1,7 @@
 import { AlertTriangle, Footprints, MoveVertical, Wind } from "lucide-react";
 import { ExerciseDemo, patternFor } from "@/components/ExerciseDemo";
-import { TECHNIQUE, VIDEOS } from "@/lib/technique";
+import { TECHNIQUE } from "@/lib/technique";
+import { clipFor } from "@/lib/exerciseClips";
 import { EXERCISES, similarExercises, type ExercisePreset } from "@/lib/exercises";
 import { useState } from "react";
 
@@ -9,7 +10,9 @@ export function TechniqueCoach({ ex: start }: { ex: ExercisePreset }) {
   const [ex, setEx] = useState(start);
   const similar = similarExercises(EXERCISES, ex, patternFor);
   const t = TECHNIQUE[patternFor(ex)];
-  const video = VIDEOS[ex.id];
+  const clip = clipFor(ex);
+  // Reduced motion: show the first frame and let the user start the loop.
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   const rows = [
     { icon: Footprints, title: "Startläge", text: t.start },
     { icon: MoveVertical, title: "Utförande", text: t.move },
@@ -23,10 +26,13 @@ export function TechniqueCoach({ ex: start }: { ex: ExercisePreset }) {
         </button>
       )}
       {ex.id !== start.id && <p className="text-lg font-bold">{ex.name}</p>}
-      {video ? (
+      {clip ? (
         <video
-          src={video}
-          autoPlay
+          aria-label={`Teknikguide: ${ex.name}`}
+          src={clip.video}
+          poster={clip.poster}
+          autoPlay={!still}
+          controls={still}
           loop
           muted
           playsInline
