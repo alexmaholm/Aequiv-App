@@ -93,8 +93,8 @@ har 2.
 1. Installera Android Studio. JDK och Android SDK ingår.
 2. Kör `npm run build:native` och `npx cap open android`.
 3. Kör på en telefon eller emulator.
-4. **Build → Generate Signed Bundle (.aab)**. Skapa en uppladdningsnyckel och spara den säkert. Utan den
-   går det inte att uppdatera appen.
+4. **Build → Generate Signed Bundle (.aab)**. Skapa en uppladdningsnyckel och spara den säkert.
+   Försvinner den går den att byta i Play Console (**Begär återställning**, cirka två dygns väntan).
 5. Skapa appen i Play Console. Ladda upp `.aab` till spåret **Internal testing** först.
 6. Google Play godtar som mest förhållandet 2:1. Skärmbilderna i `store/ios-6.9/` är högre än så och
    behöver beskäras för Play.
