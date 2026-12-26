@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:watch-swift": "bash scripts/test-watch-swift.sh",
     "figure3d:test": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} -b --python tools/figure3d/tests/run.py"
   },
   "overrides": {

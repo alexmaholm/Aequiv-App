@@ -1,11 +1,12 @@
-import type { State } from "@/lib/balans";
+import type { State, Workout } from "@/lib/balans";
 import { pickSubscription } from "@/lib/tiers";
 
 /**
  * Merges the local state with the cloud copy without losing entries on either side.
  *
  * - Entries with an `id` (meals, workouts, favorites, templates, ...) are united by id.
- *   When the same id exists on both sides, the cloud copy wins.
+ *   When the same id exists on both sides, the cloud copy wins. For workouts the copy changed last
+ *   wins, so an older cloud copy cannot erase sets logged on the watch or offline.
  * - Day-keyed records (habits, health, body weight) are united by date, with the cloud copy winning.
  * - The profile comes from the cloud when it has one. The subscription follows `pickSubscription`.
  *
@@ -31,6 +32,17 @@ export function unionByKey<T>(
   return [...r, ...(local ?? []).filter((x) => !seen.has(key(x)))];
 }
 
+export function mergeWorkouts(
+  remote: Workout[] | undefined,
+  local: Workout[] | undefined,
+): Workout[] {
+  const mine = new Map((local ?? []).map((w) => [w.id, w]));
+  return unionById(remote, local).map((w) => {
+    const l = mine.get(w.id);
+    return l && (l.updatedAt ?? 0) > (w.updatedAt ?? 0) ? l : w;
+  });
+}
+
 export function mergeRecords<T>(
   remote: Record<string, T> | undefined,
   local: Record<string, T> | undefined,
@@ -43,7 +55,7 @@ export function mergeStates(local: State, remote: Partial<State>): State {
     ...local,
     profile: remote.profile ?? local.profile,
     meals: unionById(remote.meals, local.meals),
-    workouts: unionById(remote.workouts, local.workouts),
+    workouts: mergeWorkouts(remote.workouts, local.workouts),
     favorites: unionById(remote.favorites, local.favorites),
     templates: unionById(remote.templates, local.templates),
     customExercises: unionById(remote.customExercises, local.customExercises),

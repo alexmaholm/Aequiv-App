@@ -34,6 +34,9 @@ Om `app.aequiv.com` ligger nere fungerar allt utom AI.
 - Safe area sköts i CSS (`contentInset: "never"`), så sidhuvudet ligger lika på alla flikar.
 - Vibration via iOS och Androids inbyggda motor (`@capacitor/haptics`).
 - Behörigheter: kamera, mikrofon och taligenkänning på iOS, kamera och mikrofon på Android.
+- Apple Watch: klockan visar passet som startats på telefonen. Set, reps, vikt, vila och puls sköts från
+  handleden även när telefonen är låst. Logiken finns i `src/lib/watch.ts`, `src/lib/watchEvents.ts` och
+  `ios/App/AequivWatch/`. Kör `npm run test:watch-swift` efter ändringar.
 - `ITSAppUsesNonExemptEncryption = NO`, så App Store Connect inte frågar om export vid varje uppladdning.
 - Hälsa-synken är dold tills ett riktigt HealthKit- och Health Connect-tillägg finns.
 - Navigering som i en app: flikbyten sparas inte i historiken, men undersidor gör det. Tillbaka-länkar
@@ -102,6 +105,10 @@ har 2.
 ### Butikstexter och integritet
 
 - Kategori: Hälsa och träning.
+- **Apple Watch:** App Store kräver egna skärmbilder för klockan. De är inte gjorda. Klockappens version och
+  byggnummer måste vara samma som iPhone-appens, så ändra dem för båda målen i Xcode.
+- **Kontrollera före inskick:** Apples riktlinje 3.2.2 om att ta betalt för funktioner som är inbyggda i
+  enheten. Puls och sammanfattning på klockan ingår i PRO, medan allt annat på klockan är gratis.
 - Integritetspolicy: https://www.aequiv.com/integritet. Support: https://www.aequiv.com/support.
 - Apples "App Privacy" och Googles "Data safety" ska stämma med integritetspolicyn:
   - **E-post:** för konto, om man skapar ett.
@@ -128,6 +135,28 @@ har 2.
 - Kamera (fotologg och streckkod) och mikrofon (röstloggning).
 - Inloggning med e-post, sedan en AI-funktion (anropet går till `app.aequiv.com`).
 - Köp och "Återställ köp" i TestFlight med sandlådekonto.
+- Vilotimern: starta en vila, lås telefonen. Notisen ska komma när vilan är slut, och tiden ska stämma när
+  du låser upp.
+
+### Apple Watch
+
+Kräver watchOS 10 eller senare. Efter varje punkt: jämför antalet set på klockan och telefonen.
+
+- Starta ett pass med **Starta på klockan** och kör hela passet med telefonen låst i fickan.
+- Lämna telefonen i ett annat rum under några set och gå sedan tillbaka.
+- Svep bort Aequiv på telefonen mitt i passet, logga två set på klockan och öppna appen igen.
+- Starta om klockan mitt i passet och öppna Aequiv på klockan.
+- Markera set omväxlande på telefonen och klockan. Bocka ur ett set på telefonen som klockan markerat.
+- Vilan ska ge en vibration, inte två, med telefonen låst och handleden nere.
+- Markera ett set på klockan, öppna Aequiv på telefonen, stäng appen direkt och öppna den igen. Setet ska
+  vara kvar.
+- Lägg in en vikt som inte går jämnt upp i 2,5 (till exempel 61 kg). Klockan ska visa 61 tills du vrider på
+  kronan.
+- "Släng mätningen" med telefonen utom räckhåll och starta sedan samma pass igen. Set ska synas på båda.
+- Säg nej till Hälsa. Set, reps och vikt ska fungera ändå.
+- Avsluta från klockan, från telefonen och med "Släng mätningen". Passet ska finnas i Hälsa en gång efter de
+  två första och inte alls efter det sista.
+- Gratis: ingen puls visas. PRO: puls, kalorier och sammanfattning visas.
 
 ## Internationellt efter Sverige
 

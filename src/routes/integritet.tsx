@@ -52,6 +52,12 @@ function Privacy() {
           kalorier och vikt. Hälsodata delas aldrig med tredje part eller används för
           marknadsföring.
         </p>
+        <p>
+          Startar du ett pass på Apple Watch sparar klockan passet i Apple Hälsa, om du tillåter
+          det. Med PRO visar klockan din puls och dina aktiva kalorier under passet. Pulsen och
+          kalorierna från klockan skickas inte till oss. Set, reps och vikt sparas som i resten av
+          appen.
+        </p>
       </LegalSection>
       <LegalSection title="Inga annonsnätverk">
         <p>Vi säljer aldrig data och använder inga annons- eller spårningsnätverk.</p>

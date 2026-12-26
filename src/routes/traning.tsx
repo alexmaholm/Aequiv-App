@@ -7,7 +7,7 @@ import { isPro } from "@/lib/tiers";
 import { RecoveryMeals } from "@/components/RecoveryMeals";
 import { ExercisePicker, useExerciseLibrary } from "@/components/ExercisePicker";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -42,6 +42,7 @@ import {
   withRows,
 } from "@/lib/progress";
 import { VoiceLog } from "@/components/VoiceLog";
+import { WatchStart } from "@/components/WatchStart";
 import type { VoiceCommand } from "@/lib/voice";
 import type { SetType } from "@/lib/balans";
 import type { Exercise } from "@/lib/balans";
@@ -53,6 +54,7 @@ import {
   uid,
   KIND_LABEL,
   prettyDate,
+  touch,
   update,
   useBalans,
   weekdayIndex,
@@ -64,7 +66,16 @@ import { MuscleMap } from "@/components/MuscleMap";
 import { TechniqueCoach } from "@/components/TechniqueCoach";
 import { EXERCISES, isDumbbell, totalLoadKg } from "@/lib/exercises";
 import { TemplateBuilder } from "@/components/TemplateBuilder";
-import { REST_PRESETS, REST_STEP, clampRest, rememberedRest } from "@/lib/rest";
+import {
+  REST_PRESETS,
+  REST_STEP,
+  clampRest,
+  rememberedRest,
+  restFor,
+  restLeft,
+  setActiveRest,
+  useActiveRest,
+} from "@/lib/rest";
 import type { WorkoutTemplate } from "@/lib/templates";
 import { BUILT_IN_TEMPLATES, templateFromWorkout, workoutFromTemplate } from "@/lib/templates";
 
@@ -144,7 +155,7 @@ function Training() {
   const active = s.workouts.find((w) => w.id === activeId);
 
   const patch = (id: string, fn: (w: Workout) => Workout) =>
-    update((st) => ({ ...st, workouts: st.workouts.map((w) => (w.id === id ? fn(w) : w)) }));
+    update((st) => ({ ...st, workouts: st.workouts.map((w) => (w.id === id ? touch(fn(w)) : w)) }));
   const swap = (w: Workout) => {
     const n = generateWorkout({
       kind: w.kind,
@@ -611,46 +622,48 @@ function CreateDialog({
   );
 }
 
+/** How late the rest may be noticed and still give a message, e.g. after the phone was locked. */
+const REST_TOAST_WINDOW_MS = 2000;
+
 function RestTimer({
+  workoutId,
+  exercise,
   seconds,
-  trigger = 0,
   onChange,
 }: {
+  workoutId: string;
+  exercise: number;
   seconds: number;
-  trigger?: number;
   onChange: (sec: number) => void;
 }) {
-  const [left, setLeft] = useState<number | null>(null);
+  const active = useActiveRest();
+  const running =
+    active && active.workoutId === workoutId && active.exercise === exercise ? active : null;
+  const [now, setNow] = useState(() => Date.now());
   const [menu, setMenu] = useState(false);
-  const ref = useRef<ReturnType<typeof setInterval> | null>(null);
-  const stop = () => {
-    if (ref.current) clearInterval(ref.current);
-    ref.current = null;
-  };
-  useEffect(() => stop, []);
-  const start = (from = seconds) => {
-    stop();
-    if (from <= 0) return;
-    setLeft(from);
-    ref.current = setInterval(() => {
-      setLeft((v) => {
-        if (v === null || v <= 1) {
-          stop();
-          if (v === 1) toast.success("Vilan är över. Dags för nästa set.");
-          return null;
-        }
-        return v - 1;
-      });
-    }, 1000);
-  };
-  // Runs only when `trigger` changes. `start` is recreated on every render,
-  // so listing it as a dependency would restart the rest timer on each render.
+  const left = running ? restLeft(running, now) : null;
   useEffect(() => {
-    if (trigger > 0) start();
-  }, [trigger]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!running) return;
+    const tick = () => {
+      const t = Date.now();
+      setNow(t);
+      if (t < running.endsAt) return;
+      setActiveRest(null, "expired");
+      if (t - running.endsAt < REST_TOAST_WINDOW_MS)
+        toast.success("Vilan är över. Dags för nästa set.");
+    };
+    tick();
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [running]);
+  const start = () => setActiveRest(restFor(workoutId, exercise, seconds));
   const adjust = (d: number) => {
     onChange(clampRest(seconds + d));
-    if (left !== null) setLeft((v) => (v === null ? v : Math.max(1, v + d)));
+    if (running)
+      setActiveRest({
+        ...running,
+        endsAt: Math.max(Date.now() + 1000, running.endsAt + d * 1000),
+      });
   };
   return (
     <div className="@container space-y-2">
@@ -678,10 +691,7 @@ function RestTimer({
             type="button"
             className="telemetry order-1 col-span-3 flex h-11 min-w-0 items-center justify-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-3 text-sm font-semibold text-primary @min-[18rem]:order-none @min-[18rem]:col-span-1"
             aria-label={`Vila ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} kvar. Tryck för att hoppa över`}
-            onClick={() => {
-              stop();
-              setLeft(null);
-            }}
+            onClick={() => setActiveRest(null)}
           >
             <Timer className="h-4 w-4" aria-hidden />
             <span role="timer">
@@ -728,8 +738,7 @@ function RestTimer({
             aria-pressed={seconds === 0}
             onClick={() => {
               onChange(0);
-              stop();
-              setLeft(null);
+              if (running) setActiveRest(null);
               setMenu(false);
             }}
           >
@@ -757,7 +766,6 @@ function ActiveWorkout({
   const [note, setNote] = useState(w.note ?? "");
   const [picking, setPicking] = useState(w.exercises.length === 0 && w.status !== "klart");
   const done = w.exercises.filter((e) => e.done).length;
-  const [restTrigger, setRestTrigger] = useState<Record<number, number>>({});
   const [demo, setDemo] = useState<string | null>(null);
   const demoEx = demo ? EXERCISES.find((x) => x.name === demo) : undefined;
   const saveTemplate = () => {
@@ -775,9 +783,13 @@ function ActiveWorkout({
         setRows(e).map((r) => ({ ...r, done: d })),
       );
     });
+  const startRest = (i: number) => {
+    const rest = restFor(w.id, i, w.exercises[i]!.restSec);
+    if (rest) setActiveRest(rest);
+  };
   const toggleSet = (i: number, s: number) => {
     const row = setRows(w.exercises[i]!)[s];
-    if (row && !row.done) setRestTrigger((t) => ({ ...t, [i]: (t[i] ?? 0) + 1 }));
+    if (row && !row.done) startRest(i);
     patchEx(i, (e) =>
       withRows(
         e,
@@ -801,7 +813,7 @@ function ActiveWorkout({
     const rows = setRows(w.exercises[i]!);
     const s = rows.findIndex((r) => !r.done);
     if (s < 0) return null;
-    if (c.done) setRestTrigger((t) => ({ ...t, [i]: (t[i] ?? 0) + 1 }));
+    if (c.done) startRest(i);
     patchEx(i, (e) =>
       withRows(
         e,
@@ -821,6 +833,7 @@ function ActiveWorkout({
   };
   const finish = () => {
     const ups = improvements(w, all);
+    setActiveRest(null);
     onPatch((x) => ({ ...x, status: "klart", feeling, note }));
     if (ups.length)
       ups.forEach((u) =>
@@ -861,6 +874,7 @@ function ActiveWorkout({
           />
         </div>
       </header>
+      {w.status !== "klart" && w.exercises.length > 0 && <WatchStart workout={w} pro={pro} />}
       {pro && w.status !== "klart" && w.exercises.length > 0 && <VoiceLog onCommand={voice} />}
       <ul className="space-y-3">
         {w.exercises.map((e, i) => {
@@ -1052,8 +1066,9 @@ function ActiveWorkout({
               </ol>
               <div className="mt-3">
                 <RestTimer
+                  workoutId={w.id}
+                  exercise={i}
                   seconds={e.restSec}
-                  trigger={restTrigger[i] ?? 0}
                   onChange={(sec) => patchEx(i, (x) => ({ ...x, restSec: sec }))}
                 />
               </div>

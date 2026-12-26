@@ -146,6 +146,7 @@ function RootComponent() {
   useEffect(() => {
     void import("@/lib/cloudsync").then((m) => m.startCloudSync());
     void import("@/lib/purchases").then((m) => m.startPurchases());
+    void import("@/lib/watch").then((m) => m.startWatch());
     void import("@/lib/nativeShell").then((m) =>
       m.setupNativeShell({
         canGoBack: () => router.history.canGoBack(),

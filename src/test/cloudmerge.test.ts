@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { mergeStates, unionById, unionByKey } from "@/lib/cloudmerge";
-import { normalizeState } from "@/lib/balans";
+import { mergeStates, mergeWorkouts, unionById, unionByKey } from "@/lib/cloudmerge";
+import { normalizeState, touch, type Workout } from "@/lib/balans";
 
 const meal = (id: string, name: string) =>
   ({ id, date: "2026-11-25", type: "lunch", name, amount: "1 st" }) as never;
@@ -75,5 +75,32 @@ describe("mergeStates", () => {
     expect(merged.meals.length).toBeGreaterThanOrEqual(
       Math.max(remote.meals.length, local.meals.length),
     );
+  });
+});
+
+describe("mergeWorkouts", () => {
+  const w = (title: string, updatedAt?: number): Workout => ({
+    id: "w1",
+    date: "2026-12-26",
+    title,
+    kind: "styrka",
+    durationMin: 30,
+    exercises: [],
+    status: "planerat",
+    updatedAt,
+  });
+  it.each([
+    ["the newer local copy", 1, 2, "local"],
+    ["the newer cloud copy", 2, 1, "cloud"],
+    ["a dated local copy over an undated cloud copy", undefined, 1, "local"],
+    ["the cloud copy when neither is dated", undefined, undefined, "cloud"],
+    ["the cloud copy on a tie", 1, 1, "cloud"],
+  ])("keeps %s", (_, cloudAt, localAt, winner) => {
+    const merged = mergeWorkouts([w("cloud", cloudAt)], [w("local", localAt)]);
+    expect(merged.map((x) => x.title)).toEqual([winner]);
+  });
+
+  it("touch always moves forward, even if the clock moved back", () => {
+    expect(touch(w("a", 500), 100).updatedAt).toBe(501);
   });
 });
