@@ -24,7 +24,7 @@ const ANATOMY: Record<"front" | "back", Partial<Record<Muscle, Anatomy[]>>> = {
   front: {
     axlar: ["delts"],
     bröst: ["chest"],
-    armar: ["biceps", "triceps", "forearms"],
+    armar: ["biceps", "forearms"],
     bål: ["abs", "obliques"],
     ben: ["quads", "adductors", "calves"],
   },
