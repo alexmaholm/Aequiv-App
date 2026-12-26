@@ -12,7 +12,7 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 - **Muskelkartan (2026-12-26, PR #65):** en egen, enkel 2D-kropp, fram och bak, visas på startskärmen, Hem och Träning. Ägaren godkände utseendet 2026-12-26. Teckningen ligger i `src/components/bodyShapes.ts`.
 - Klippen kommer från utkast-PR #62. Den omritade övningsfiguren i samma PR följde inte med och är inte godkänd.
 - Figuren är sparad som mall för nya övningar: filerna i ägarens privata arkiv (`RAW/figur-agg84/` i valvet), guiden i `tools/figure3d/README.md`. Känd avvikelse: i Marklyft med hantlar vänder hantlarna vid smalbenen, fast texten säger "från golvet".
-- **Telefonapparna saknar klippen och den nya muskelkartan** tills nya versioner är uppladdade. Android 1.1 (`versionCode` 2) bygger med alla 339 klipp (53 MB, osignerat), men måste byggas om före uppladdning: paketet byggdes innan den nya muskelkartan kom in. iPhone-arkivet (Release) går igenom med både klippen och muskelkartan (57 MB). Filmerna följer med i appen och fungerar utan nät. I iOS-simulatorn startar de själva, även i batterisparläge och efter att appen legat i bakgrunden. Inte provat på en riktig telefon och inte alls på Android.
+- **Telefonapparna saknar klippen och den nya muskelkartan** tills nya versioner är uppladdade. Båda byggdes 2026-12-26 med alla 339 klipp och den nya muskelkartan: Android 1.1 (`versionCode` 2, 53 MB, osignerat) och iPhone (Release, byggnummer 2, 57 MB). Filmerna följer med i appen och fungerar utan nät. I iOS-simulatorn startar de själva, även i batterisparläge och efter att appen legat i bakgrunden. iPhone-versionen är installerad på ägarens telefon ovanpå den gamla: loggfilen är kvar och appen startar. Filmerna, starttiden, flygplansläge och batterisparläge på den riktiga telefonen väntar på ägarens svar. Inget är provat på Android.
 - Hemsidans omdesign är pausad på `web/snyggare-hemsida` (utkast-PR).
 
 ## Lansering (källa: handoff-minne 2026-12-01 till 12-07, ej verifierat)
@@ -25,7 +25,7 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 ## Nästa steg
 Ägaren avgör riktningen. Förslag enligt handoff, i ordning:
 1. Användaren: slutföra Play-verifiering och bankkonto i App Store Connect.
-2. Claude/Codex: nya telefonversioner med 3D-klippen. Android 1.1: bygg om från `main`, signera och ladda upp till internt test när uppladdningsnyckeln är löst. iOS: arkivera med byggnummer 2 eller högre och ladda upp till TestFlight (bygge 1 kan finnas sedan 3 december, inte kontrollerat). Båda uppladdningarna kräver ägarens ja.
+2. Claude/Codex: ladda upp telefonversionerna med 3D-klippen. Android 1.1: signera och lägg i internt test när uppladdningsnyckeln är löst. iOS: arkivera med byggnummer 2 eller högre och ladda upp till TestFlight (bygge 1 kan finnas sedan 3 december, inte kontrollerat). Bygg om först om appen har ändrats sedan 2026-12-26. Båda uppladdningarna kräver ägarens ja.
 3. Ägaren avgör: de tre luckorna i `store/privacy-answers-sv.md`: RevenueCat-kunden tas inte bort vid kontoradering (kräver hemlig API-nyckel; räknartabellerna rensas sedan #59), hostingleverantör i policyn, policyns datum. RevenueCat står redan i policyn (sedan 2026-12-02).
 4. Ägaren: lägg in texterna från `store/listing-sv.md` (klara, kontrollerade 2026-12-18) i App Store Connect och Play Console, fyll i supportadressen för Play och kontrollera Apple App Privacy och Googles Data safety mot `store/privacy-answers-sv.md`.
 5. Därefter `roadmap.md`: etapp 4 (träningslyft).
