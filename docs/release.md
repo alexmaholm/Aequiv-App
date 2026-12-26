@@ -49,6 +49,10 @@ Testat i iOS-simulatorn. Appen ritar sin första sida 0,3–0,4 sekunder efter a
 Simulatorn lägger till flera sekunder för att starta WebKit, så starttiden måste mätas på en riktig
 telefon. Android 1.0 är byggd och signerad lokalt (se STATUS och PR #50), men inte starttidsmätt på telefon.
 
+Övningarnas 3D-klipp följer med i apparna och gör dem ungefär 46 MB större (testbygget för iOS gick från
+34 till 80 MB). Starttiden i simulatorn är densamma med och utan klipp. Android 1.0 byggdes före klippen,
+så nästa version måste ha högre `versionCode` än 1 i `android/app/build.gradle`.
+
 ## Inloggning i apparna
 
 | Plattform | Inloggning                                                                                     |
@@ -113,6 +117,8 @@ telefon. Android 1.0 är byggd och signerad lokalt (se STATUS och PR #50), men i
 - Starttid: från tryck på ikonen till startskärmen, både första gången och därefter.
 - Notch, Dynamic Island och hemindikatorn: sidhuvud och flikrad.
 - Flygplansläge: appen ska starta och allt utom AI fungera.
+- Övningsfilmerna, i flygplansläge: öppna en övning i övningsbanken och en under ett pass. Filmen ska
+  starta själv utan ljud, gå runt och stanna i sidan. Prova också i batterisparläge.
 - Vibration när du loggar mat, vatten och avslutar ett pass.
 - Svep bakåt från Inställningar och Integritet. Sidan ska inte studsa när du drar förbi kanten.
 - Android: bakåtknappen med ett öppet fönster, på en undersida, på en annan flik och på Hem.

@@ -1,14 +1,18 @@
 # STATUS
 
-Uppdaterad: 2026-12-17. Varje avsnitt anger källa och datum. Uppgifter från Claudes gamla handoff-minne (2026-12-01 och 12-07) är **inte verifierade nu**.
+Uppdaterad: 2026-12-26. Varje avsnitt anger källa och datum. Uppgifter från Claudes gamla handoff-minne (2026-12-01 och 12-07) är **inte verifierade nu**.
 
 Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr list`. Regler: se `AGENTS.md` och kunskapsvalvet (`wiki/Workflows/git-arbetsflode.md`).
 
 ## Kod (källa: git och `REVIEW.md`, 2026-12-17)
-- Aktuell `main`: kör `git log origin/main -1` (skriv inte commit eller PR-nummer här, det blir fel direkt). Senaste kodändringar: PR #49 (inloggning från startskärmen, toasts under Dynamic Island, 2026-12-18) och PR #50 (signering av Android-release, 2026-12-07).
+- Aktuell `main`: kör `git log origin/main -1` (skriv inte commit eller PR-nummer här, det blir fel direkt). Senaste kodändringar: 3D-klippen (PR #64, 2026-12-26), PR #49 (inloggning från startskärmen, toasts under Dynamic Island, 2026-12-18) och PR #50 (signering av Android-release, 2026-12-07).
 - Servern kräver inloggning för alla AI-funktioner, och fotogränsen räknar följdfrågor. Textlogg och coach har dagliga serverbegränsningar (30 och 40 per dag, migrering `0003_ai_usage.sql`).
 - Migreringarna `0001`–`0003` i `drizzle/migrations/` ska köras före deploy av koden som använder dem. Om den är körd är okänt.
-- Grenar i användarens lokala kopior (ej bekräftat): `feat/exercise-3d-curl` (osparat arbete med `tools/figure3d/`), `web/snyggare-hemsida`.
+- **3D-klipp för övningarna (på `main` sedan 2026-12-26, PR #64):** alla 353 inbyggda övningar visar ett klipp, i övningsbanken och under passet. Ägaren godkände alla klipp 2026-12-26. 339 filmer med stillbild, 46 MB, ligger i `src/assets/clips/`. En film hämtas först när övningen öppnas. Vilket klipp en övning visar styrs av `clipKey` och `OWN_KEY` i `src/lib/exerciseClips.ts`. Egna övningar har inget klipp.
+- Klippen kommer från utkast-PR #62. Den omritade 2D-kroppen i samma PR följde inte med och är inte godkänd.
+- Figuren är sparad som mall för nya övningar: filerna i ägarens privata arkiv (`RAW/figur-agg84/` i valvet), guiden i `tools/figure3d/README.md`. Känd avvikelse: i Marklyft med hantlar vänder hantlarna vid smalbenen, fast texten säger "från golvet".
+- **Telefonapparna saknar klippen** tills nya versioner är byggda. Android 1.0 laddades upp före klippen. Filmerna följer med i appen och fungerar utan nät (provat i iOS-simulatorn, inte på en riktig telefon och inte på Android).
+- Hemsidans omdesign är pausad på `web/snyggare-hemsida` (utkast-PR).
 
 ## Lansering (källa: handoff-minne 2026-12-01 till 12-07, ej verifierat)
 - **App Store Connect:** appen Aequiv finns (bundle-ID `com.aequiv.app`, SKU `aequiv-ios`). Prenumerationsgruppen "Aequiv PRO" har tre produkter (se `DECISIONS.md`). Status: Prepare for Submission. Paid Apps Agreement väntar på användaruppgifter (bankkonto). Saknas: svenska visningsnamn och beskrivning, granskningsbild, tillgänglighet.
@@ -20,7 +24,7 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 ## Nästa steg
 Ägaren avgör riktningen. Förslag enligt handoff, i ordning:
 1. Användaren: slutföra Play-verifiering och bankkonto i App Store Connect.
-2. Claude/Codex: signerad `.aab` och internt test när uppladdningsnyckel finns.
+2. Claude/Codex: nya telefonversioner med 3D-klippen. Android: signerad `.aab` med högre `versionCode` än 1 till internt test när uppladdningsnyckel finns. iOS: ett bygge till TestFlight.
 3. Ägaren avgör: de tre luckorna i `store/privacy-answers-sv.md`: RevenueCat-kunden tas inte bort vid kontoradering (kräver hemlig API-nyckel; räknartabellerna rensas sedan #59), hostingleverantör i policyn, policyns datum. RevenueCat står redan i policyn (sedan 2026-12-02).
 4. Ägaren: lägg in texterna från `store/listing-sv.md` (klara, kontrollerade 2026-12-18) i App Store Connect och Play Console, fyll i supportadressen för Play och kontrollera Apple App Privacy och Googles Data safety mot `store/privacy-answers-sv.md`.
 5. Därefter `roadmap.md`: etapp 4 (träningslyft).
