@@ -128,8 +128,8 @@
   --accent-foreground: oklch(0.93 0.12 120);
   --mint: oklch(0.36 0.06 125);
   --sand: oklch(0.3 0.006 260);
-  --figure: oklch(0.25 0.006 260);
-  --figure-idle: oklch(0.36 0.008 260);
+  --figure: oklch(0.3 0.006 260);
+  --figure-idle: oklch(0.48 0.008 260);
   --coral: oklch(0.65 0.2 25);
   --amber: oklch(0.82 0.15 85);
   --coral-foreground: oklch(0.98 0 0);
