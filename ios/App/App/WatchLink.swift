@@ -1,10 +1,12 @@
 import Foundation
+import UserNotifications
 import WatchConnectivity
 
 /// The connection to the watch app. Started from AppDelegate, so it also receives changes when iOS
 /// launches the app in the background without any screen.
 final class WatchLink: NSObject, WCSessionDelegate {
     static let shared = WatchLink()
+    static let restNotification = "aequiv.rest"
 
     let queue = EventQueue(
         file: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -48,8 +50,17 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     private func receive(_ payload: [String: Any]) {
         guard let events = payload["events"] as? [String] else { return }
-        queue.add(events)
+        // The web app is paused while the phone is locked, so a rest changed on the watch is handled here.
+        if queue.add(events).contains(where: Self.changesRest) {
+            UNUserNotificationCenter.current()
+                .removePendingNotificationRequests(withIdentifiers: [Self.restNotification])
+        }
         DispatchQueue.main.async { self.onEvents?() }
+    }
+
+    private static func changesRest(_ json: String) -> Bool {
+        let event = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any]
+        return ["rest", "finish", "stop"].contains(event?["type"] as? String)
     }
 
     private func sendUnsent() {

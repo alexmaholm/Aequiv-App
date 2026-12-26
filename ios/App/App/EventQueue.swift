@@ -32,18 +32,23 @@ final class EventQueue {
     }
 
     /// The same change can arrive twice, as a direct message and as a queued transfer. It is stored once.
-    func add(_ jsons: [String]) {
+    /// Returns the ones that are new.
+    @discardableResult
+    func add(_ jsons: [String]) -> [String] {
         lock.lock()
         defer { lock.unlock() }
         var next = contents
+        var added: [String] = []
         for json in jsons {
             guard let seq = try? JSONDecoder().decode(Numbered.self, from: Data(json.utf8)).seq,
                   seq > next.acked, !next.events.contains(where: { $0.seq == seq }) else { continue }
             next.events.append(Event(seq: seq, json: json))
+            added.append(json)
         }
-        guard next.events.count != contents.events.count else { return }
+        guard !added.isEmpty else { return [] }
         next.events.sort { $0.seq < $1.seq }
         store(next)
+        return added
     }
 
     func ack(_ seq: Int64) {

@@ -1,6 +1,7 @@
 {
   "rev": 7,
   "ack": 3,
+  "startId": 5,
   "workoutId": "w1",
   "title": "Överkropp",
   "kind": "styrka",

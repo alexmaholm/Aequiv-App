@@ -25,8 +25,11 @@ export interface ActiveRest {
   endsAt: number;
 }
 
-/** Where a change came from. Rests started on the watch buzz there and need no phone notification. */
-export type RestSource = "phone" | "watch";
+/**
+ * Where a change came from. Rests started on the watch buzz there and need no phone notification.
+ * "expired" is a rest that ran out by itself: the signal is on its way and must not be taken back.
+ */
+export type RestSource = "phone" | "watch" | "expired";
 
 const REST_KEY = "aequiv:rest";
 let active: ActiveRest | null | undefined;

@@ -17,7 +17,6 @@ class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cancelRest", returnType: CAPPluginReturnPromise),
     ]
 
-    private static let restId = "aequiv.rest"
     private let health = HKHealthStore()
     /// The rest asked for last. A permission question can be answered after the rest was skipped.
     private var restEndsAt: Double?
@@ -89,7 +88,7 @@ class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin {
                     content.body = "Dags för nästa set."
                     content.sound = .default
                     center.add(UNNotificationRequest(
-                        identifier: Self.restId, content: content,
+                        identifier: WatchLink.restNotification, content: content,
                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)))
                 }
             }
@@ -105,6 +104,6 @@ class WatchBridgePlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func removeRest() {
         restEndsAt = nil
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.restId])
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [WatchLink.restNotification])
     }
 }

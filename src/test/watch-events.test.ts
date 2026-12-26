@@ -135,6 +135,7 @@ describe("buildSnapshot", () => {
     const snap = buildSnapshot(workout(), {
       rev: 7,
       ack: 3,
+      startId: 5,
       pro: false,
       rest: { exercise: 0, endsAt: 1000 },
     });

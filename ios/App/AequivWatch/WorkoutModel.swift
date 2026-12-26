@@ -25,6 +25,8 @@ struct Snapshot: Codable, Equatable {
     }
     var rev: Int64
     var ack: Int64
+    /// Changes each time the user presses start on the phone.
+    var startId: Int64
     var workoutId: String
     var title: String
     var kind: String
@@ -50,6 +52,7 @@ struct Change: Codable, Equatable {
     var done: Bool?
     var endsAt: Double?
     var minutes: Int?
+    var startId: Int64?
 }
 
 struct Place: Codable, Equatable, Hashable {
@@ -74,7 +77,7 @@ struct WorkoutModel: Codable, Equatable {
     private var lastSeq: Int64 = 0
     /// Newest copy seen. The system hands over the last one again at each launch.
     private var lastRev: Int64 = 0
-    private var stoppedId: String?
+    private var stoppedStart: Int64?
     private var drafts: [Draft] = []
     private var selected = 0
 
@@ -99,10 +102,10 @@ struct WorkoutModel: Codable, Equatable {
     // MARK: From the phone
 
     /// Shows the phone's copy with the watch's own unconfirmed changes on top. Returns false if it is old
-    /// or belongs to a workout that was stopped on the watch.
+    /// or belongs to a start that was stopped on the watch.
     @discardableResult
     mutating func receive(_ snapshot: Snapshot, now: Date = Date()) -> Bool {
-        guard snapshot.workoutId != stoppedId, snapshot.rev > lastRev else { return false }
+        guard snapshot.startId != stoppedStart, snapshot.rev > lastRev else { return false }
         lastRev = snapshot.rev
         unconfirmed.removeAll { $0.seq <= snapshot.ack }
         if snapshot.workoutId != workout?.workoutId {
@@ -122,9 +125,6 @@ struct WorkoutModel: Codable, Equatable {
         }
         return true
     }
-
-    /// The user pressed "Starta på klockan" again after stopping the workout here.
-    mutating func allowRestart() { stoppedId = nil }
 
     // MARK: From the user
 
@@ -155,7 +155,7 @@ struct WorkoutModel: Codable, Equatable {
         guard row(p) != nil else { return }
         selected = p.exercise
         setDone(p, false, now)
-        setRest(exercise: p.exercise, endsAt: nil, now: now)
+        if workout?.rest?.exercise == p.exercise { setRest(exercise: p.exercise, endsAt: nil, now: now) }
     }
 
     mutating func setRest(exercise: Int, endsAt: Date?, now: Date = Date()) {
@@ -173,8 +173,8 @@ struct WorkoutModel: Codable, Equatable {
 
     /// Leaves the workout as it is on the phone and stops showing it here.
     mutating func stop(now: Date = Date()) {
-        record(Change(seq: 0, workoutId: "", type: "stop"), now)
-        stoppedId = workout?.workoutId
+        record(Change(seq: 0, workoutId: "", type: "stop", startId: workout?.startId), now)
+        stoppedStart = workout?.startId
         close()
     }
 

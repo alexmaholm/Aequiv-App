@@ -148,6 +148,11 @@ Kräver watchOS 10 eller senare. Efter varje punkt: jämför antalet set på klo
 - Starta om klockan mitt i passet och öppna Aequiv på klockan.
 - Markera set omväxlande på telefonen och klockan. Bocka ur ett set på telefonen som klockan markerat.
 - Vilan ska ge en vibration, inte två, med telefonen låst och handleden nere.
+- Markera ett set på klockan, öppna Aequiv på telefonen, stäng appen direkt och öppna den igen. Setet ska
+  vara kvar.
+- Lägg in en vikt som inte går jämnt upp i 2,5 (till exempel 61 kg). Klockan ska visa 61 tills du vrider på
+  kronan.
+- "Släng mätningen" med telefonen utom räckhåll och starta sedan samma pass igen. Set ska synas på båda.
 - Säg nej till Hälsa. Set, reps och vikt ska fungera ändå.
 - Avsluta från klockan, från telefonen och med "Släng mätningen". Passet ska finnas i Hälsa en gång efter de
   två första och inte alls efter det sista.

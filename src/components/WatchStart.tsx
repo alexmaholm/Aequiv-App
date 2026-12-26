@@ -13,9 +13,12 @@ export function WatchStart({ workout, pro }: { workout: Workout; pro: boolean })
   const [paywall, setPaywall] = useState(false);
   useEffect(() => {
     let current = true;
-    void watchAvailable().then((ok) => current && setAvailable(ok));
+    const check = () => void watchAvailable().then((ok) => current && setAvailable(ok));
+    check();
+    document.addEventListener("visibilitychange", check);
     return () => {
       current = false;
+      document.removeEventListener("visibilitychange", check);
     };
   }, []);
   if (!available) return null;

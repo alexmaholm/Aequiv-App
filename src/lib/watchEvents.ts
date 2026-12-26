@@ -40,7 +40,7 @@ const eventSchema = z.discriminatedUnion("type", [
     endsAt: z.number().nonnegative().nullable().default(null),
   }),
   z.object({ ...base, type: z.literal("finish"), minutes: z.number().int().min(1).max(600) }),
-  z.object({ ...base, type: z.literal("stop") }),
+  z.object({ ...base, type: z.literal("stop"), startId: z.number().int().nonnegative() }),
 ]);
 
 export type WatchEvent = z.infer<typeof eventSchema>;
@@ -54,6 +54,8 @@ export interface WatchRest {
 export interface WatchSnapshot {
   rev: number;
   ack: number;
+  /** Changes each time the user presses start, so a stop only ends the start it belongs to. */
+  startId: number;
   workoutId: string;
   title: string;
   kind: Workout["kind"];
@@ -150,11 +152,12 @@ export function applyWatchEvents(
 /** The copy of the workout shown on the watch. */
 export function buildSnapshot(
   w: Workout,
-  o: { rev: number; ack: number; pro: boolean; rest: WatchRest | null },
+  o: { rev: number; ack: number; startId: number; pro: boolean; rest: WatchRest | null },
 ): WatchSnapshot {
   return {
     rev: o.rev,
     ack: o.ack,
+    startId: o.startId,
     workoutId: w.id,
     title: w.title,
     kind: w.kind,

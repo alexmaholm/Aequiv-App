@@ -23,8 +23,8 @@ queue.ack(4)
 expect(queue.pending.events == [event(5)] && queue.pending.last == 5, "bara bekräftade ändringar tas bort")
 queue.ack(5)
 queue = EventQueue(file: file)
-queue.add([event(4), event(5), "trasig"])
-expect(queue.pending.events.isEmpty, "en bekräftad ändring tas inte emot igen, inte ens efter omstart")
+let again = queue.add([event(4), event(5), "trasig"])
+expect(again.isEmpty && queue.pending.events.isEmpty, "en bekräftad ändring tas inte emot igen, inte ens efter omstart")
 
 // MARK: Watch model
 let fixture = try! JSONDecoder().decode(
@@ -88,8 +88,14 @@ expect(copy == m, "passet och kön överlever en omstart av klockan")
 m = started()
 m.stop(now: now)
 expect(!m.receive(newer(9)) && m.workout == nil, "ett stoppat pass kommer inte tillbaka av sig självt")
-m.allowRestart()
-expect(m.receive(newer(10)), "ett stoppat pass kan startas igen från telefonen")
+expect(m.unconfirmed.last?.startId == fixture.startId, "stoppet säger vilken start det gäller")
+expect(m.receive(newer(10) { $0.startId += 1 }), "ett stoppat pass kan startas igen från telefonen")
+
+m = started()
+m.complete(bench, now: now)
+m.complete(Place(exercise: 1, set: 0), now: now)
+m.undo(bench, now: now)
+expect(m.workout?.rest?.exercise == 1, "ångra ett set rör inte vilan för en annan övning")
 
 m = started()
 m.finish(minutes: 40, now: now)

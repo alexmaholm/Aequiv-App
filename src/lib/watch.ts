@@ -31,11 +31,17 @@ const isSupported = () =>
 
 const SESSION_KEY = "aequiv:watch";
 const ACK_KEY = "aequiv:watch-ack";
+const REV_KEY = "aequiv:watch-rev";
+/** The web view writes storage to disk a moment after it is set. The native copy is kept until then. */
+const ACK_DELAY_MS = 3000;
+/** How long sets wait for a workout that is missing here, e.g. until the user signs in after a reinstall. */
+const HOLD_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** The workout running on the watch. PRO is decided at the start and kept for the whole workout. */
 interface Session {
   workoutId: string;
   pro: boolean;
+  startId: number;
 }
 
 let started = false;
@@ -43,7 +49,9 @@ let draining: Promise<void> | null = null;
 let drainAgain = false;
 let applying = false;
 let lastSent: Workout | null = null;
-let rev = 0;
+/** Highest number read from the native side. */
+let seen = 0;
+let held = new Set<string>();
 
 function readSession(): Session | null {
   try {
@@ -59,14 +67,24 @@ function writeSession(s: Session | null): void {
 
 const report = (what: string) => (error: unknown) => console.warn(`[watch] ${what}`, error);
 
-function snapshotJson(w: Workout, pro: boolean): string {
-  rev = Math.max(Date.now(), rev + 1);
+const stored = (key: string) => Number(localStorage.getItem(key) ?? 0);
+let rev = 0;
+
+function snapshotJson(w: Workout, session: Session): string {
+  // Stored, because the watch ignores lower numbers even if the phone's clock is set back.
+  rev = Math.max(Date.now(), rev + 1, stored(REV_KEY) + 1);
+  try {
+    localStorage.setItem(REV_KEY, String(rev));
+  } catch {
+    // Storage full: the number still rises while the app is open.
+  }
   const rest = getActiveRest();
   return JSON.stringify(
     buildSnapshot(w, {
       rev,
-      ack: Number(localStorage.getItem(ACK_KEY) ?? 0),
-      pro,
+      ack: stored(ACK_KEY),
+      startId: session.startId,
+      pro: session.pro,
       rest:
         rest && rest.workoutId === w.id && rest.endsAt > Date.now()
           ? { exercise: rest.exercise, endsAt: rest.endsAt }
@@ -82,13 +100,14 @@ function sendWorkout(force = false): void {
   const w = getState().workouts.find((x) => x.id === session.workoutId);
   if (!w) {
     // The data was cleared: end the workout on the watch as well.
-    if (lastSent) void bridge.send({ json: snapshotJson({ ...lastSent, status: "klart" }, false) });
+    if (lastSent)
+      void bridge.send({ json: snapshotJson({ ...lastSent, status: "klart" }, session) });
     writeSession(null);
     return;
   }
   if (w === lastSent && !force) return;
   lastSent = w;
-  void bridge.send({ json: snapshotJson(w, session.pro) }).catch(report("Kunde inte skicka"));
+  void bridge.send({ json: snapshotJson(w, session) }).catch(report("Kunde inte skicka"));
   if (w.status === "klart") writeSession(null);
 }
 
@@ -107,6 +126,11 @@ async function drainOnce(): Promise<void> {
   const { events: raw, last } = await bridge.pending();
   if (raw.length === 0) return;
   const events = parseEvents(raw);
+  const known = new Set(getState().workouts.map((w) => w.id));
+  const waiting = events.filter((e) => !known.has(e.workoutId) && e.seq > Date.now() - HOLD_MS);
+  held = new Set(waiting.map((e) => e.workoutId));
+  // Numbers are confirmed up to a limit, so everything after a waiting change waits with it.
+  const done = waiting.length > 0 ? waiting[0]!.seq - 1 : last;
   applying = true;
   try {
     const saved = update((s) => ({
@@ -115,13 +139,20 @@ async function drainOnce(): Promise<void> {
     }));
     // Not saved: the changes stay with the native side and are tried again next time.
     if (!saved) return;
-    localStorage.setItem(ACK_KEY, String(last));
-    await bridge.ack({ seq: last });
-    applyRest(events);
+    localStorage.setItem(ACK_KEY, String(Math.max(done, stored(ACK_KEY))));
+    setTimeout(
+      () => void bridge.ack({ seq: done }).catch(report("Kunde inte bekräfta")),
+      ACK_DELAY_MS,
+    );
+    applyRest(events.filter((e) => e.seq > seen));
+    seen = Math.max(seen, last);
   } finally {
     applying = false;
   }
-  const stopped = events.some((e) => e.type === "stop" && e.workoutId === readSession()?.workoutId);
+  const session = readSession();
+  const stopped = events.some(
+    (e) => e.type === "stop" && e.workoutId === session?.workoutId && e.startId === session.startId,
+  );
   if (stopped) writeSession(null);
   sendWorkout(true);
 }
@@ -150,10 +181,14 @@ export function startWatch(): void {
   started = true;
   void bridge.addListener("events", () => void drainWatch());
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") void drainWatch();
+    if (document.visibilityState === "visible") void drainWatch().then(() => sendWorkout(true));
   });
-  subscribeState(() => sendWorkout());
+  subscribeState(() => {
+    sendWorkout();
+    if (!applying && getState().workouts.some((w) => held.has(w.id))) void drainWatch();
+  });
   subscribeRest((source) => {
+    if (source === "expired") return;
     const rest = getActiveRest();
     const call =
       rest && source === "phone"
@@ -165,7 +200,7 @@ export function startWatch(): void {
     void call.catch(report("Kunde inte ändra vilonotisen"));
     sendWorkout(true);
   });
-  void drainWatch();
+  void drainWatch().then(() => sendWorkout(true));
 }
 
 /** True when a paired Apple Watch has Aequiv installed. */
@@ -181,7 +216,9 @@ export async function watchAvailable(): Promise<boolean> {
 /** Sends the workout to the watch and opens the watch app. Throws if the watch app could not be opened. */
 export async function startOnWatch(w: Workout): Promise<void> {
   const pro = isPro(getState());
-  writeSession({ workoutId: w.id, pro });
+  const startId = Math.max(Date.now(), (readSession()?.startId ?? 0) + 1);
+  const session = { workoutId: w.id, pro, startId };
+  writeSession(session);
   lastSent = w;
-  await bridge.start({ json: snapshotJson(w, pro), kind: w.kind, pro });
+  await bridge.start({ json: snapshotJson(w, session), kind: w.kind, pro });
 }

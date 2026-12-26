@@ -648,7 +648,7 @@ function RestTimer({
       const t = Date.now();
       setNow(t);
       if (t < running.endsAt) return;
-      setActiveRest(null);
+      setActiveRest(null, "expired");
       if (t - running.endsAt < REST_TOAST_WINDOW_MS)
         toast.success("Vilan är över. Dags för nästa set.");
     };

@@ -43,7 +43,7 @@ struct WorkoutView: View {
     var body: some View {
         NavigationStack {
             TabView(selection: $page) {
-                EndView(store: store).tag(Page.end)
+                EndView(store: store, health: health).tag(Page.end)
                 Group {
                     if let rest = workout.rest {
                         RestView(store: store, workout: workout, rest: rest)
@@ -80,6 +80,7 @@ struct SetView: View {
     private enum Field { case amount, weight }
     private static let weightStep = 2.5
     private static let timeStep = 5.0
+    private static let maxValue = 9999.0
 
     @ObservedObject var store: WorkoutStore
     let exercise: Snapshot.Exercise
@@ -94,7 +95,7 @@ struct SetView: View {
         (f == .weight ? row.kg : exercise.timed ? row.timeSec : row.reps) ?? 0
     }
     private func set(_ f: Field, _ new: Double) {
-        let v = min(999, max(0, new))
+        let v = min(Self.maxValue, max(0, new))
         guard v != value(f) else { return }
         if f == .weight { store.edit(place, kg: v) }
         else if exercise.timed { store.edit(place, timeSec: v) }
@@ -118,7 +119,7 @@ struct SetView: View {
         .focused($crownFocused)
         .digitalCrownRotation(
             Binding(get: { value(field) }, set: { set(field, ($0 / step).rounded() * step) }),
-            from: 0, through: 999, by: step, sensitivity: .low, isHapticFeedbackEnabled: true)
+            from: 0, through: Self.maxValue, by: step, sensitivity: .low, isHapticFeedbackEnabled: true)
         .onAppear { crownFocused = true }
     }
 
@@ -210,6 +211,7 @@ struct ExerciseList: View {
 
 struct EndView: View {
     @ObservedObject var store: WorkoutStore
+    @ObservedObject var health: HealthSession
     @State private var asking = false
 
     var body: some View {
@@ -217,7 +219,7 @@ struct EndView: View {
             if let start = store.model.startedAt {
                 Text(start, style: .timer).font(.title2.monospacedDigit()).accessibilityLabel("Passets tid")
             }
-            if store.model.workout?.pro == true, let kcal = store.health.kilocalories {
+            if store.model.workout?.pro == true, let kcal = health.kilocalories {
                 Text("\(number(kcal.rounded())) kcal").foregroundStyle(.secondary)
             }
             Button("Avsluta", role: .destructive) { asking = true }

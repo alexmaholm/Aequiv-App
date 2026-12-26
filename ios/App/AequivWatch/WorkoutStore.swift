@@ -7,6 +7,7 @@ import WatchKit
 @MainActor
 final class WorkoutStore: NSObject, ObservableObject {
     static let shared = WorkoutStore()
+    private static let signalWindow = 2.0
 
     @Published private(set) var model: WorkoutModel
     @Published private(set) var summary: HealthSession.Summary?
@@ -32,14 +33,17 @@ final class WorkoutStore: NSObject, ObservableObject {
 
     /// The app is on screen, or was opened from the phone.
     func resume() {
-        guard let workout = model.workout, model.isRunning else { return }
+        guard let workout = model.workout, model.isRunning else {
+            // Ends a session left running if the app crashed just as the workout ended.
+            endHealth(save: model.workout?.isFinished == true)
+            return
+        }
         startRequested = false
-        Task { await health.start(HealthSession.configuration(kind: workout.kind), pro: workout.pro) }
+        health.start(HealthSession.configuration(kind: workout.kind), pro: workout.pro)
     }
 
     /// The phone asked for the workout to start here.
     func startFromPhone() {
-        change { $0.allowRestart() }
         startRequested = true
         receive(WCSession.default.receivedApplicationContext)
         resume()
@@ -71,7 +75,7 @@ final class WorkoutStore: NSObject, ObservableObject {
     }
     func stop() {
         change { $0.stop() }
-        Task { _ = await health.end(save: false) }
+        health.end(save: false)
     }
     func close() {
         summary = nil
@@ -92,13 +96,17 @@ final class WorkoutStore: NSObject, ObservableObject {
         let replaced = before.isRunning && next.workout != nil && next.workout?.workoutId != before.workout?.workoutId
         if replaced {
             // The phone started another workout: the measurement so far belongs to the first one.
-            Task {
-                _ = await health.end(save: true)
-                resume()
-            }
+            health.end(save: true)
+            resume()
         } else if before.isRunning, next.workout?.isFinished == true {
             // Finished here or on the phone.
-            Task { summary = await health.end(save: true) }
+            endHealth(save: true)
+        }
+    }
+
+    private func endHealth(save: Bool) {
+        health.end(save: save) { [weak self] summary in
+            if let summary, self?.model.workout?.isFinished == true { self?.summary = summary }
         }
     }
 
@@ -151,7 +159,9 @@ final class WorkoutStore: NSObject, ObservableObject {
         restTask = Task {
             if seconds > 0 { try? await Task.sleep(for: .seconds(seconds)) }
             guard !Task.isCancelled else { return }
-            if seconds > 0 { WKInterfaceDevice.current().play(.notification) }
+            // Without a workout session the app may have slept past the end. A late signal would mislead.
+            let late = Date().timeIntervalSince1970 - rest.endsAt / 1000
+            if seconds > 0 && late < Self.signalWindow { WKInterfaceDevice.current().play(.notification) }
             change { $0.clearRest() }
         }
     }
