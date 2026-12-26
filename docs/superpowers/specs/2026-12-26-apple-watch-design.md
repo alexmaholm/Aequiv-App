@@ -1,6 +1,6 @@
 # Apple Watch: sköt passet från handleden
 
-Status: väntar på ägarens godkännande.
+Status: godkänd av ägaren 2026-12-26.
 
 ## Varför
 
@@ -135,7 +135,7 @@ Efter varje prov jämförs antalet set på klockan och telefonen.
 
 ## Gratis och PRO
 
-Ägaren har bestämt (2026-12-26) att grundfunktionerna är gratis och de avancerade betalda. Gränsen nedan är ett förslag:
+Ägaren har bestämt (2026-12-26) att grundfunktionerna är gratis och de avancerade betalda. Ägaren godkände gränsen nedan samma dag:
 
 | Gratis | PRO |
 | --- | --- |
