@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXERCISES } from "@/lib/exercises";
-import { clipFor, clipKey, clipManifest, clipSlug } from "@/lib/exerciseClips";
+import { clipFor, clipKey, clipManifest, clipSlug, OWN_KEY } from "@/lib/exerciseClips";
 
 describe("3D-klippen", () => {
   it("clip keys cover every built-in exercise", () => {
@@ -27,5 +27,20 @@ describe("3D-klippen", () => {
     const files = { [slug + ".mp4"]: "/v.mp4", [slug + ".jpg"]: "/p.jpg" };
     expect(clipFor(ex, files)).toEqual({ video: "/v.mp4", poster: "/p.jpg" });
     expect(clipFor(ex, {})).toBeNull();
+  });
+
+  it("gives exercises done differently from their namesakes a clip of their own", () => {
+    const byId = new Map(EXERCISES.map((e) => [e.id, e]));
+    for (const [id, key] of Object.entries(OWN_KEY)) {
+      const ex = byId.get(id)!;
+      expect(ex, id).toBeDefined();
+      expect(clipKey(ex)).toBe(key);
+      expect(clipKey({ ...ex, id: undefined }), id).not.toBe(key);
+    }
+    expect(clipKey(byId.get("chins")!)).not.toBe(clipKey(byId.get("chins-med-underhandsgrepp")!));
+  });
+
+  it("every built-in exercise has its clip and poster", () => {
+    expect(EXERCISES.filter((e) => !clipFor(e)).map((e) => e.name)).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ can sit on the app's light or dark card.
 import math
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 FPS = 30
@@ -59,7 +60,7 @@ def render_settings(frames: int, out: str, samples=16, engine="cycles"):
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
     bg.inputs[0].default_value = (0.42, 0.44, 0.48, 1)
-    bg.inputs[1].default_value = 0.2
+    bg.inputs[1].default_value = 0.12
 
 
 def area_light(name, loc, target, energy, size, color=(1, 1, 1)):
@@ -76,9 +77,12 @@ def area_light(name, loc, target, energy, size, color=(1, 1, 1)):
 
 
 def lights(center=(0, 0, 1.0)):
-    area_light("Key", (-2.6, -2.4, 3.4), center, 320, 2.2)
-    area_light("Fill", (2.8, -2.0, 1.4), center, 60, 3.0)
-    area_light("Rim", (1.2, 3.0, 2.6), center, 260, 1.2, (0.78, 0.86, 1.0))
+    area_light("Key", (-2.2, -3.0, 4.2), center, 300, 2.6)  # high and in front, so the shadow pools
+    # under the figure and the front reads in soft shading, as in the owner's reference
+    fill = area_light("Fill", (2.8, -2.4, 1.4), center, 60, 3.0)  # low fill: the form reads in clear shading
+    rim = area_light("Rim", (1.2, 3.0, 2.6), center, 70, 1.2, (0.78, 0.86, 1.0))
+    for ob in (fill, rim):  # only the key casts a shadow, the soft one under the figure
+        ob.data.use_shadow = False
 
 
 def shadow_catcher(size=40):
@@ -129,21 +133,30 @@ def deg(x):
 
 
 def _corners(objs):
+    """Enough real points of the objects to frame them by (their boxes stick out and waste the picture)."""
     dg = bpy.context.evaluated_depsgraph_get()
     out = []
     for ob in objs:
-        for o in [ob, *ob.children_recursive]:
-            if o.type != "MESH":
-                continue
-            ev = o.evaluated_get(dg)
-            out += [ev.matrix_world @ Vector(c) for c in ev.bound_box]
+        if ob.type != "MESH":
+            continue
+        ev = ob.evaluated_get(dg)
+        vs = ev.data.vertices
+        out += [ev.matrix_world @ vs[i].co for i in range(0, len(vs), max(1, len(vs) // 1500))]
     return out
+
+
+def _view(sc, cam, pts):
+    """bpy_extras' world_to_camera_view for a whole array of points: x and y in the picture 0..1, and the depth."""
+    m = np.array(cam.matrix_world.normalized().inverted())
+    at = pts @ m[:3, :3].T + m[:3, 3]
+    z = -at[:, 2]
+    f = [v / -v.z for v in cam.data.view_frame(scene=sc)[:3]]  # the picture's corners at depth 1
+    return np.stack([(at[:, 0] / z - f[2].x) / (f[1].x - f[2].x), (at[:, 1] / z - f[1].y) / (f[0].y - f[1].y), z], 1)
 
 
 def fit_camera(direction, lens, objs, frames, margin=0.06):
     """A camera looking along -direction at the objects, as close as it can be while everything in
     `objs` stays inside the frame (with `margin` of the frame to spare) in every one of `frames`."""
-    from bpy_extras.object_utils import world_to_camera_view
     sc = bpy.context.scene
     keep = sc.frame_current
     pts = []
@@ -151,9 +164,8 @@ def fit_camera(direction, lens, objs, frames, margin=0.06):
         sc.frame_set(f)
         pts += _corners(objs)
     sc.frame_set(keep)
-    lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
-    hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
-    target = (lo + hi) / 2
+    pts = np.array(pts)
+    target = Vector((pts.min(0) + pts.max(0)) / 2)
     d = Vector(direction).normalized()
     cam = camera(target + 4 * d, target, lens)
     near, far = 0.5, 30.0
@@ -161,12 +173,21 @@ def fit_camera(direction, lens, objs, frames, margin=0.06):
         mid = (near + far) / 2
         cam.location = target + mid * d
         bpy.context.view_layer.update()
-        vs = [world_to_camera_view(sc, cam, p) for p in pts]
-        inside = all(margin <= v.x <= 1 - margin and margin <= v.y <= 1 - margin and v.z > 0 for v in vs)
-        if inside:
+        vs = _view(sc, cam, pts)
+        if vs[:, :2].min() >= margin and vs[:, :2].max() <= 1 - margin and vs[:, 2].min() > 0:
             far = mid
         else:
             near = mid
+    for _ in range(3):  # the picture's middle on the middle of what it shows, then as close as that allows
+        cam.location = target + far * d
+        bpy.context.view_layer.update()
+        vs = _view(sc, cam, pts)[:, :2]
+        least, most = vs.min(0), vs.max(0)
+        x, y = ((least + most) / 2 - 0.5).tolist()
+        span = float((most - least).max())
+        width = far * cam.data.sensor_width / lens
+        target = target + cam.matrix_world.to_3x3() @ Vector((x * width, y * width, 0))
+        far *= span / (1 - 2 * margin)
     cam.location = target + far * d
     bpy.context.view_layer.update()
     return cam
