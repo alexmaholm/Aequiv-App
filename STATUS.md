@@ -10,10 +10,11 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 - Migreringarna `0001`–`0003` i `drizzle/migrations/` ska köras före deploy av koden som använder dem. Om den är körd är okänt.
 - **3D-klipp för övningarna (på `main` sedan 2026-12-26, PR #64):** alla 353 inbyggda övningar visar ett klipp, i övningsbanken och under passet. Ägaren godkände alla klipp 2026-12-26. 339 filmer med stillbild, 46 MB, ligger i `src/assets/clips/`. En film hämtas först när övningen öppnas. Vilket klipp en övning visar styrs av `clipKey` och `OWN_KEY` i `src/lib/exerciseClips.ts`. Egna övningar har inget klipp.
 - **Muskelkartan (2026-12-26, PR #65):** en egen, enkel 2D-kropp, fram och bak, visas på startskärmen, Hem och Träning. Ägaren godkände utseendet 2026-12-26. Teckningen ligger i `src/components/bodyShapes.ts`.
+- **Bilderna i `store/` och på aequiv.com visar den nya kartan (2026-12-26):** skärmbilder ur iOS-simulatorn med påhittad data. Figuren överst på hemsidan (`marketing/index.html`) och i delningsbilden `marketing/img/og.jpg` använder appens former. Ändras `bodyShapes.ts` måste de göras om. Inget är uppladdat till butikerna av det arbetet.
 - Klippen kommer från utkast-PR #62. Den omritade övningsfiguren i samma PR följde inte med och är inte godkänd.
 - Figuren är sparad som mall för nya övningar: filerna i ägarens privata arkiv (`RAW/figur-agg84/` i valvet), guiden i `tools/figure3d/README.md`. Känd avvikelse: i Marklyft med hantlar vänder hantlarna vid smalbenen, fast texten säger "från golvet".
 - **Telefonapparna saknar klippen** tills nya versioner är byggda. Android 1.0 laddades upp före klippen. Filmerna följer med i appen och fungerar utan nät (provat i iOS-simulatorn, inte på en riktig telefon och inte på Android).
-- Hemsidans omdesign är pausad på `web/snyggare-hemsida` (utkast-PR).
+- Hemsidans omdesign är pausad på `web/snyggare-hemsida` (utkast-PR). Dess egna beskurna bilder `marketing/img/del-*.jpg` visar den gamla muskelkartan och måste bytas när arbetet fortsätter.
 
 ## Lansering (källa: handoff-minne 2026-12-01 till 12-07, ej verifierat)
 - **App Store Connect:** appen Aequiv finns (bundle-ID `com.aequiv.app`, SKU `aequiv-ios`). Prenumerationsgruppen "Aequiv PRO" har tre produkter (se `DECISIONS.md`). Status: Prepare for Submission. Paid Apps Agreement väntar på användaruppgifter (bankkonto). Saknas: svenska visningsnamn och beskrivning, granskningsbild, tillgänglighet.
