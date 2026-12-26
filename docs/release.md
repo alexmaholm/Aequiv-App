@@ -50,8 +50,9 @@ Simulatorn lägger till flera sekunder för att starta WebKit, så starttiden m�
 telefon. Android 1.0 är byggd och signerad lokalt (se STATUS och PR #50), men inte starttidsmätt på telefon.
 
 Övningarnas 3D-klipp följer med i apparna och gör dem ungefär 46 MB större (testbygget för iOS gick från
-34 till 80 MB). Starttiden i simulatorn är densamma med och utan klipp. Android 1.0 byggdes före klippen,
-så nästa version måste ha högre `versionCode` än 1 i `android/app/build.gradle`.
+34 till 80 MB, Android-paketet från 7 till 53 MB). Starttiden i simulatorn är densamma med och utan klipp.
+Höj `versionCode` i `android/app/build.gradle` före varje ny uppladdning till Google Play: 1.0 har 1 och 1.1
+har 2.
 
 ## Inloggning i apparna
 
@@ -119,6 +120,8 @@ så nästa version måste ha högre `versionCode` än 1 i `android/app/build.gra
 - Flygplansläge: appen ska starta och allt utom AI fungera.
 - Övningsfilmerna, i flygplansläge: öppna en övning i övningsbanken och en under ett pass. Filmen ska
   starta själv utan ljud, gå runt och stanna i sidan. Prova också i batterisparläge.
+  Där ska den också starta, eftersom den öppnas med ett tryck. Startar den inte visar iPhone en
+  startknapp på bilden.
 - Vibration när du loggar mat, vatten och avslutar ett pass.
 - Svep bakåt från Inställningar och Integritet. Sidan ska inte studsa när du drar förbi kanten.
 - Android: bakåtknappen med ett öppet fönster, på en undersida, på en annan flik och på Hem.

@@ -12,20 +12,20 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 - **Muskelkartan (2026-12-26, PR #65):** en egen, enkel 2D-kropp, fram och bak, visas på startskärmen, Hem och Träning. Ägaren godkände utseendet 2026-12-26. Teckningen ligger i `src/components/bodyShapes.ts`.
 - Klippen kommer från utkast-PR #62. Den omritade övningsfiguren i samma PR följde inte med och är inte godkänd.
 - Figuren är sparad som mall för nya övningar: filerna i ägarens privata arkiv (`RAW/figur-agg84/` i valvet), guiden i `tools/figure3d/README.md`. Känd avvikelse: i Marklyft med hantlar vänder hantlarna vid smalbenen, fast texten säger "från golvet".
-- **Telefonapparna saknar klippen** tills nya versioner är byggda. Android 1.0 laddades upp före klippen. Filmerna följer med i appen och fungerar utan nät (provat i iOS-simulatorn, inte på en riktig telefon och inte på Android).
+- **Telefonapparna saknar klippen och den nya muskelkartan** tills nya versioner är uppladdade. Android 1.1 (`versionCode` 2) bygger med alla 339 klipp (53 MB, osignerat), men måste byggas om före uppladdning: paketet byggdes innan den nya muskelkartan kom in. iPhone-arkivet (Release) går igenom med både klippen och muskelkartan (57 MB). Filmerna följer med i appen och fungerar utan nät. I iOS-simulatorn startar de själva, även i batterisparläge och efter att appen legat i bakgrunden. Inte provat på en riktig telefon och inte alls på Android.
 - Hemsidans omdesign är pausad på `web/snyggare-hemsida` (utkast-PR).
 
 ## Lansering (källa: handoff-minne 2026-12-01 till 12-07, ej verifierat)
 - **App Store Connect:** appen Aequiv finns (bundle-ID `com.aequiv.app`, SKU `aequiv-ios`). Prenumerationsgruppen "Aequiv PRO" har tre produkter (se `DECISIONS.md`). Status: Prepare for Submission. Paid Apps Agreement väntar på användaruppgifter (bankkonto). Saknas: svenska visningsnamn och beskrivning, granskningsbild, tillgänglighet.
-- **Google Play:** appen `com.aequiv.app` finns som utkast. Version 1.0 är uppladdad (2026-12-04) till internt test, utan testare. Play App Signing är på. Användarens verifiering (enhet, telefonnummer, id) var pågående. Ny uppladdningsnyckel väntar på användarens ja. Därefter 14 dagars slutet test med 12 testare före produktionsansökan.
+- **Google Play (kontrollerat i Play Console 2026-12-26):** appen `com.aequiv.app` finns som utkast. Internt test är inte startat: 1.0 (uppladdad 2026-12-04) ligger som utkast och inga testare är valda. Play App Signing är på. Uppladdningsnyckeln från 2026-12-04 gäller, men lösenordet saknas. Hittar ägaren det inte behövs en ny nyckel och "Begär återställning" i Play Console, efter ägarens ja. Ägarens id är verifierat. Enhet och telefonnummer är inte kontrollerade. Därefter 14 dagars slutet test med 12 testare före produktionsansökan.
 - **RevenueCat:** projekt "Aequiv", entitlement `aequiv_pro`, erbjudandet `default`. Play-appen saknar JSON-nyckel för servicekonto.
-- **Bygge (Android):** `bun install`, `npm run build:native`, sedan `./gradlew bundleRelease` i `android/` med JDK 21 och Android SDK. Signering via `android/keystore.properties` (gitignorerad).
+- **Bygge (Android):** `bun install`, `npm run build:native`, sedan `./gradlew bundleRelease` i `android/` med JDK 21 och Android SDK. JDK 21 ligger i `~/Library/Java/` på ägarens dator (`java_home` hittar den inte). Signering via `android/keystore.properties` (gitignorerad). Utan den blir paketet osignerat och kan signeras efteråt med `jarsigner`. Räkna med 2 GB extra på disken under bygget.
 - **Hosting:** Vercel, `aequiv-app` serverar app.aequiv.com, `aequiv-marketing` (rotmapp `marketing`) serverar aequiv.com.
 
 ## Nästa steg
 Ägaren avgör riktningen. Förslag enligt handoff, i ordning:
 1. Användaren: slutföra Play-verifiering och bankkonto i App Store Connect.
-2. Claude/Codex: nya telefonversioner med 3D-klippen. Android: signerad `.aab` med högre `versionCode` än 1 till internt test när uppladdningsnyckel finns. iOS: ett bygge till TestFlight.
+2. Claude/Codex: nya telefonversioner med 3D-klippen. Android 1.1: bygg om från `main`, signera och ladda upp till internt test när uppladdningsnyckeln är löst. iOS: arkivera med byggnummer 2 eller högre och ladda upp till TestFlight (bygge 1 kan finnas sedan 3 december, inte kontrollerat). Båda uppladdningarna kräver ägarens ja.
 3. Ägaren avgör: de tre luckorna i `store/privacy-answers-sv.md`: RevenueCat-kunden tas inte bort vid kontoradering (kräver hemlig API-nyckel; räknartabellerna rensas sedan #59), hostingleverantör i policyn, policyns datum. RevenueCat står redan i policyn (sedan 2026-12-02).
 4. Ägaren: lägg in texterna från `store/listing-sv.md` (klara, kontrollerade 2026-12-18) i App Store Connect och Play Console, fyll i supportadressen för Play och kontrollera Apple App Privacy och Googles Data safety mot `store/privacy-answers-sv.md`.
 5. Därefter `roadmap.md`: etapp 4 (träningslyft).
