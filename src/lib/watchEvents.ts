@@ -36,7 +36,8 @@ const eventSchema = z.discriminatedUnion("type", [
     ...base,
     type: z.literal("rest"),
     exercise: place,
-    endsAt: z.number().nonnegative().nullable(),
+    // Swift leaves out empty values, so a skipped rest arrives without a time.
+    endsAt: z.number().nonnegative().nullable().default(null),
   }),
   z.object({ ...base, type: z.literal("finish"), minutes: z.number().int().min(1).max(600) }),
   z.object({ ...base, type: z.literal("stop") }),
@@ -100,10 +101,12 @@ function applySet(w: Workout, ev: SetEvent): Workout {
       ? w.exercises[at]!
       : { name: ev.name, restSec: 60, done: false, reps: ev.reps, timeSec: ev.timeSec, log: [] };
   const rows = setRows(target);
-  const missing = Array.from(
-    { length: Math.max(0, ev.set + 1 - rows.length) },
-    (): SetEntry => ({ reps: ev.reps, timeSec: ev.timeSec, kg: ev.kg, done: false }),
-  );
+  const missing = Array.from({ length: Math.max(0, ev.set + 1 - rows.length) }, (): SetEntry => ({
+    reps: ev.reps,
+    timeSec: ev.timeSec,
+    kg: ev.kg,
+    done: false,
+  }));
   const next = withRows(
     target,
     [...rows, ...missing].map((r, i) =>
@@ -131,7 +134,11 @@ function applyOne(w: Workout, ev: WatchEvent): Workout {
   return w;
 }
 
-export function applyWatchEvents(workouts: Workout[], events: WatchEvent[], now: number): Workout[] {
+export function applyWatchEvents(
+  workouts: Workout[],
+  events: WatchEvent[],
+  now: number,
+): Workout[] {
   const ordered = [...events].sort((a, b) => a.seq - b.seq);
   return workouts.map((w) => {
     const fresh = ordered.filter((e) => e.workoutId === w.id && e.seq > (w.watchSeq ?? 0));

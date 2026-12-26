@@ -125,6 +125,11 @@ describe("parseEvents", () => {
   });
 });
 
+it("reads a skipped rest sent without a time", () => {
+  const raw = JSON.stringify({ seq: 1, workoutId: "w1", type: "rest", exercise: 0 });
+  expect(parseEvents([raw])[0]).toMatchObject({ type: "rest", endsAt: null });
+});
+
 describe("buildSnapshot", () => {
   it("matches the fixture the watch app is tested against", () => {
     const snap = buildSnapshot(workout(), {

@@ -7,6 +7,7 @@ import Capacitor
 class AppViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        bridge?.registerPluginInstance(WatchBridgePlugin())
         webView?.scrollView.bounces = false
         webView?.allowsBackForwardNavigationGestures = true
     }
