@@ -117,6 +117,15 @@ export interface Workout {
   status: "planerat" | "klart";
   feeling?: number | undefined; // 1–5
   note?: string | undefined;
+  /** ms since 1970 of the last change. The newest copy wins when devices sync (see cloudmerge.ts). */
+  updatedAt?: number | undefined;
+  /** Number of the last Apple Watch change applied to this workout (see watchEvents.ts). */
+  watchSeq?: number | undefined;
+}
+
+/** Marks a workout as changed now. Always later than its previous change, even if the clock moved back. */
+export function touch(w: Workout, now = Date.now()): Workout {
+  return { ...w, updatedAt: Math.max(now, (w.updatedAt ?? 0) + 1) };
 }
 
 export interface DayHabits {
@@ -244,14 +253,17 @@ function load(): State {
   return state ?? empty;
 }
 
-export function update(fn: (s: State) => State) {
+/** Returns false when the change could not be saved on the device (storage full or blocked). */
+export function update(fn: (s: State) => State): boolean {
   state = normalizeState(fn(load()));
+  let saved = true;
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
-    /* lagring full eller blockerad */
+    saved = false;
   }
   listeners.forEach((l) => l());
+  return saved;
 }
 
 export function resetAll() {

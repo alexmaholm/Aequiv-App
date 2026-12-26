@@ -53,6 +53,7 @@ import {
   uid,
   KIND_LABEL,
   prettyDate,
+  touch,
   update,
   useBalans,
   weekdayIndex,
@@ -144,7 +145,7 @@ function Training() {
   const active = s.workouts.find((w) => w.id === activeId);
 
   const patch = (id: string, fn: (w: Workout) => Workout) =>
-    update((st) => ({ ...st, workouts: st.workouts.map((w) => (w.id === id ? fn(w) : w)) }));
+    update((st) => ({ ...st, workouts: st.workouts.map((w) => (w.id === id ? touch(fn(w)) : w)) }));
   const swap = (w: Workout) => {
     const n = generateWorkout({
       kind: w.kind,

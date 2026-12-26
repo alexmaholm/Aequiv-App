@@ -1,0 +1,34 @@
+{
+  "rev": 7,
+  "ack": 3,
+  "workoutId": "w1",
+  "title": "Överkropp",
+  "kind": "styrka",
+  "status": "planerat",
+  "pro": false,
+  "rest": { "exercise": 0, "endsAt": 1000 },
+  "exercises": [
+    {
+      "name": "Bänkpress",
+      "restSec": 90,
+      "timed": false,
+      "showKg": true,
+      "perHand": false,
+      "rows": [
+        { "label": "W", "reps": 10, "kg": 40, "done": true },
+        { "label": "1", "reps": 8, "kg": 62.5, "done": false }
+      ]
+    },
+    {
+      "name": "Plankan",
+      "restSec": 45,
+      "timed": true,
+      "showKg": false,
+      "perHand": false,
+      "rows": [
+        { "label": "1", "timeSec": 40, "done": false },
+        { "label": "2", "timeSec": 40, "done": false }
+      ]
+    }
+  ]
+}
