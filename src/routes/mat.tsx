@@ -35,7 +35,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { estimateText } from "@/lib/textlog.functions";
 import { isOffline, OFFLINE_MSG } from "@/lib/online";
-import { ensureSignedIn } from "@/lib/account-gate";
+import { useToday } from "@/hooks/use-today";
+import { ensureAiAllowed } from "@/lib/account-gate";
 import {
   addDays,
   dateKey,
@@ -92,7 +93,11 @@ function Mat() {
   const p = s?.profile;
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/mat" });
-  const [date, setDate] = useState(dateKey());
+  const today = useToday();
+  // null follows today, so a meal logged after midnight lands on the new day.
+  const [picked, setPicked] = useState<string | null>(null);
+  const date = picked ?? today;
+  const setDate = (d: string) => setPicked(d >= today ? null : d);
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<MealType>("lunch");
 
@@ -109,13 +114,14 @@ function Mat() {
   const showKcal = !p.hideCalories;
   const eaten = sumMacros(meals);
   const target = macroTargets(p, s.body.at(-1)?.weight);
-  const isToday = date === dateKey();
+  const isToday = date === today;
   const tip = (["protein", "carbs", "fat"] as const)
     .map((k) => macroFeedback(k, eaten[k], target[k]))
     .find(Boolean);
 
   const addMeal = (m: Omit<Meal, "id" | "date">) => {
-    update((st) => ({ ...st, meals: [...st.meals, { ...m, id: uid(), date }] }));
+    const day = picked ?? dateKey();
+    if (!update((st) => ({ ...st, meals: [...st.meals, { ...m, id: uid(), date: day }] }))) return;
     toast.success(`${m.name} tillagd i ${MEAL_LABEL[m.type].toLowerCase()}`);
     void haptic("success");
   };
@@ -389,7 +395,7 @@ function AddMealDialog({
   );
 
   const runAi = async () => {
-    if (!(await ensureSignedIn())) return;
+    if (!(await ensureAiAllowed())) return;
     if (isOffline()) {
       toast.error(OFFLINE_MSG);
       return;

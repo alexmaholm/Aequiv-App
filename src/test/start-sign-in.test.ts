@@ -47,6 +47,10 @@ vi.mock("@/lib/balans", () => ({
     h.state = next;
   }),
   subscribeState: vi.fn(() => () => {}),
+  getSyncBase: vi.fn(() => null),
+  setSyncBase: vi.fn(),
+  resetAll: vi.fn(),
+  normalizeState: vi.fn((s: unknown) => s),
   completeOnboarding: h.completeOnboarding,
   quickStartProfile: vi.fn((name = "") => ({ name, goal: "styrka" })),
 }));

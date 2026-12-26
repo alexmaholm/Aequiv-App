@@ -6,6 +6,8 @@ import { AiCoach } from "@/components/AiCoach";
 import { AppTour } from "@/components/AppTour";
 import { WelcomeAccount } from "@/components/WelcomeAccount";
 import { NATIVE_BUILD } from "@/lib/nativeBuild";
+import { AiConsentDialog } from "@/components/AiConsentDialog";
+import { StorageWarning } from "@/components/StorageWarning";
 import { AccountGate } from "@/components/AccountGate";
 
 const TABS = [
@@ -79,12 +81,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         className={`mx-auto w-full max-w-3xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-4 md:px-8 md:pb-12 md:pt-[max(1.5rem,env(safe-area-inset-top))] ${entered ? "tab-enter" : ""}`}
       >
+        <StorageWarning />
         {children}
       </main>
       <AiCoach />
       <AppTour />
       <WelcomeAccount />
       <AccountGate />
+      <AiConsentDialog />
       <nav
         aria-label="Huvudmeny"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"

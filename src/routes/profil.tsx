@@ -1,3 +1,4 @@
+import { useToday } from "@/hooks/use-today";
 import { PageHeader } from "@/components/PageHeader";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Camera, ChevronRight, PlayCircle, Settings } from "lucide-react";
@@ -6,7 +7,7 @@ import { toast } from "sonner";
 import { AppShell, NeedsOnboarding, PageLoading } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { dateKey, update, useBalans } from "@/lib/balans";
+import { update, useBalans } from "@/lib/balans";
 import { activeDays } from "@/lib/habits";
 import { weightTrend } from "@/lib/progress";
 import { ThemePicker } from "@/components/ThemePicker";
@@ -254,7 +255,7 @@ function WeightLog() {
   const s = useBalans()!;
   const [weight, setWeight] = useState("");
   const [show, setShow] = useState(false);
-  const today = dateKey();
+  const today = useToday();
   return (
     <section className="panel p-5">
       <div className="flex items-center justify-between gap-3">
@@ -276,10 +277,11 @@ function WeightLog() {
                 toast.error("Ange en vikt i kilo, t.ex. 72,5");
                 return;
               }
-              update((st) => ({
+              const saved = update((st) => ({
                 ...st,
                 body: [...st.body.filter((b) => b.date !== today), { date: today, weight: v }],
               }));
+              if (!saved) return; // StorageWarning tells the user
               setWeight("");
               toast.success("Sparat");
             }}

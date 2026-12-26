@@ -1,3 +1,4 @@
+import { useToday } from "@/hooks/use-today";
 import { PageHeader } from "@/components/PageHeader";
 import { Meter } from "@/components/Meter";
 import { ChevronDown } from "lucide-react";
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   addDays,
-  dateKey,
   prettyDate,
   resetAll,
   update,
@@ -50,7 +50,7 @@ function ProgressPage() {
 function Progress() {
   const s = useBalans()!;
   const p = s.profile!;
-  const today = dateKey();
+  const today = useToday();
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   const workoutsDone = s.workouts.filter((w) => days.includes(w.date) && w.status === "klart");
   const planned = s.workouts.filter((w) => days.includes(w.date));

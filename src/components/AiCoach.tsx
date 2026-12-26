@@ -6,6 +6,7 @@ import { applyAction, type CoachAction } from "@/lib/coachActions";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { doneSets, liftedKg } from "@/lib/progress";
 import { askCoach } from "@/lib/coach.functions";
 import {
   dateKey,
@@ -22,7 +23,7 @@ import { isPro } from "@/lib/tiers";
 import { toast } from "sonner";
 import { bestLifts, historyFor, recoveryLine } from "@/lib/coachTelemetry";
 import { isOffline, OFFLINE_MSG } from "@/lib/online";
-import { ensureSignedIn } from "@/lib/account-gate";
+import { ensureAiAllowed } from "@/lib/account-gate";
 
 const QUICK = [
   "Vad passar bra att äta nu för att nå mitt mål?",
@@ -65,7 +66,13 @@ export function coachContext(s: State): string {
         .slice(-3)
         .map(
           (w) =>
-            `${w.date} ${w.title} [${w.exercises.map((e) => `${e.name} ${e.sets ?? ""}x${e.reps ?? ""}${e.weightKg ? `@${e.weightKg}` : ""}`).join(", ")}]`,
+            `${w.date} ${w.title} [${w.exercises
+              .filter((e) => doneSets(e).length)
+              .map(
+                (e) =>
+                  `${e.name} ${doneSets(e).length}x${doneSets(e)[0]?.reps ?? ""}${liftedKg(e) ? `@${liftedKg(e)}` : ""}`,
+              )
+              .join(", ")}]`,
         )
         .join(" | ") || "inga"
     }`,
@@ -256,7 +263,7 @@ export function AiCoach() {
   async function send(question: string) {
     if (!s || busy || question.trim().length < 2) return;
     mic.stop();
-    if (!(await ensureSignedIn())) return;
+    if (!(await ensureAiAllowed())) return;
     if (isOffline()) {
       setChat((c) => [...c, { q: question, a: OFFLINE_MSG, error: true }]);
       return;
@@ -285,7 +292,7 @@ export function AiCoach() {
   }
 
   const confirm = (i: number, j: number, a: CoachAction) => {
-    update((st) => applyAction(st, a));
+    if (!update((st) => applyAction(st, a))) return; // StorageWarning tells the user
     toast.success(
       a.kind === "log_workout"
         ? a.status === "klart"

@@ -24,6 +24,16 @@ export function setRows(e: Exercise): SetEntry[] {
   }));
 }
 
+/** Finished working sets: ticked off and not warm-up. Only these count in records and statistics. */
+export const doneSets = (e: Exercise): SetEntry[] =>
+  setRows(e).filter((r) => r.done && r.type !== "warmup");
+
+/** Heaviest weight actually lifted in an exercise, or undefined when no weighted set is done. */
+export function liftedKg(e: Exercise): number | undefined {
+  const top = Math.max(0, ...doneSets(e).map((r) => r.kg ?? 0));
+  return top > 0 ? top : undefined;
+}
+
 /** Writes rows back and keeps summary fields (sets, reps, heaviest kg, done) in sync for history and progress. */
 export function withRows(e: Exercise, rows: SetEntry[]): Exercise {
   // Warm-up sets never count as the heaviest lift, so progress and records stay honest.
@@ -54,6 +64,29 @@ export function changeSetCount(e: Exercise, delta: 1 | -1): Exercise {
   return rows.length <= 1 ? e : withRows(e, rows.slice(0, -1));
 }
 
+/** True when a workout with exercises is about to be finished without a single done set. */
+export const needsDoneSets = (w: Workout): boolean =>
+  w.status !== "klart" &&
+  w.exercises.length > 0 &&
+  !w.exercises.some((e) => setRows(e).some((r) => r.done));
+
+/** Finishes a workout. One planned for a later day is moved to the day it was actually done. */
+export function finishWorkout(w: Workout, today: string, markAll = false): Workout {
+  return {
+    ...w,
+    status: "klart",
+    date: w.date > today ? today : w.date,
+    exercises: markAll
+      ? w.exercises.map((e) =>
+          withRows(
+            e,
+            setRows(e).map((r) => ({ ...r, done: true })),
+          ),
+        )
+      : w.exercises,
+  };
+}
+
 export interface Improvement {
   name: string;
   diffKg: number;
@@ -66,13 +99,15 @@ export function improvements(current: Workout, all: Workout[]): Improvement[] {
     .sort((a, b) => (a.date < b.date ? 1 : -1));
   const out: Improvement[] = [];
   for (const e of current.exercises) {
-    if (!e.weightKg) continue;
+    const kg = liftedKg(e);
+    if (!kg) continue;
     const key = e.name.toLowerCase();
     const prev = earlier
       .flatMap((w) => w.exercises)
-      .find((x) => x.name.toLowerCase() === key && x.weightKg);
-    if (prev?.weightKg && e.weightKg > prev.weightKg)
-      out.push({ name: e.name, diffKg: Math.round((e.weightKg - prev.weightKg) * 10) / 10 });
+      .filter((x) => x.name.toLowerCase() === key)
+      .map(liftedKg)
+      .find((k) => k !== undefined);
+    if (prev && kg > prev) out.push({ name: e.name, diffKg: Math.round((kg - prev) * 10) / 10 });
   }
   return out;
 }
@@ -83,7 +118,9 @@ export function lastWeight(name: string, currentId: string, all: Workout[]): num
     .filter((w) => w.id !== currentId && w.status === "klart")
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .flatMap((w) => w.exercises)
-    .find((x) => x.name.toLowerCase() === key && x.weightKg)?.weightKg;
+    .filter((x) => x.name.toLowerCase() === key)
+    .map(liftedKg)
+    .find((k) => k !== undefined);
 }
 
 /** Set rows from the most recent earlier finished workout containing this exercise. */
@@ -93,7 +130,7 @@ export function lastSets(name: string, currentId: string, all: Workout[]): SetEn
     .filter((w) => w.id !== currentId && w.status === "klart")
     .sort((a, b) => (a.date < b.date ? 1 : -1))
     .flatMap((w) => w.exercises)
-    .find((x) => x.name.toLowerCase() === key);
+    .find((x) => x.name.toLowerCase() === key && setRows(x).some((r) => r.done));
   return ex ? setRows(ex) : undefined;
 }
 
@@ -135,8 +172,8 @@ export function strengthHistory(name: string, all: Workout[]): StrengthPoint[] {
   for (const w of all) {
     if (w.status !== "klart") continue;
     for (const e of w.exercises) {
-      if (e.name.toLowerCase() !== key || !e.weightKg) continue;
-      byDate.set(w.date, Math.max(byDate.get(w.date) ?? 0, e.weightKg));
+      const kg = e.name.toLowerCase() === key ? liftedKg(e) : undefined;
+      if (kg) byDate.set(w.date, Math.max(byDate.get(w.date) ?? 0, kg));
     }
   }
   return [...byDate].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, kg]) => ({ date, kg }));
@@ -147,18 +184,14 @@ export function trackedExercises(all: Workout[]): string[] {
   const count = new Map<string, number>();
   for (const w of all)
     if (w.status === "klart")
-      for (const e of w.exercises) if (e.weightKg) count.set(e.name, (count.get(e.name) ?? 0) + 1);
+      for (const e of w.exercises) if (liftedKg(e)) count.set(e.name, (count.get(e.name) ?? 0) + 1);
   return [...count].sort((a, b) => b[1] - a[1]).map(([n]) => n);
 }
 
-/** Lifted volume (kg × reps) for one workout; warm-up sets are excluded so the number reflects working effort. */
+/** Lifted volume (kg × reps) for one workout; only done working sets count, so the number reflects working effort. */
 export function workoutVolume(w: Workout): number {
   return w.exercises.reduce(
-    (sum, e) =>
-      sum +
-      setRows(e)
-        .filter((r) => r.type !== "warmup")
-        .reduce((a, r) => a + (r.kg ?? 0) * (r.reps ?? 0), 0),
+    (sum, e) => sum + doneSets(e).reduce((a, r) => a + (r.kg ?? 0) * (r.reps ?? 0), 0),
     0,
   );
 }
@@ -175,8 +208,10 @@ export function weekReport(all: Workout[], days: string[]): WeekReport {
   const done = all.filter((w) => w.status === "klart" && days.includes(w.date));
   let top: WeekReport["topLift"];
   for (const w of done)
-    for (const e of w.exercises)
-      if (e.weightKg && (!top || e.weightKg > top.kg)) top = { name: e.name, kg: e.weightKg };
+    for (const e of w.exercises) {
+      const kg = liftedKg(e);
+      if (kg && (!top || kg > top.kg)) top = { name: e.name, kg };
+    }
   return {
     workouts: done.length,
     volumeKg: Math.round(done.reduce((a, w) => a + workoutVolume(w), 0)),

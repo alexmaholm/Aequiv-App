@@ -1,3 +1,4 @@
+import { requestAiConsent } from "@/lib/ai-consent";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Fired on window when a feature needs a signed-in account. AccountGate listens for it. */
@@ -18,4 +19,9 @@ export async function ensureSignedIn(): Promise<boolean> {
     window.dispatchEvent(new CustomEvent(ACCOUNT_GATE_EVENT));
   }
   return false;
+}
+
+/** Signed in, and has allowed that data is sent to the AI provider. Asks for what is missing. */
+export async function ensureAiAllowed(): Promise<boolean> {
+  return (await ensureSignedIn()) && (await requestAiConsent());
 }

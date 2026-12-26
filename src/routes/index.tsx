@@ -1,3 +1,4 @@
+import { useToday } from "@/hooks/use-today";
 import { haptic } from "@/lib/haptics";
 import { PageHeader } from "@/components/PageHeader";
 import { BodyToday } from "@/components/BodyToday";
@@ -14,7 +15,6 @@ import { NATIVE_BUILD } from "@/lib/nativeBuild";
 import { muscleSentence, targetMuscles } from "@/lib/exercises";
 import { TodayFigure } from "@/components/TodayFigure";
 import {
-  dateKey,
   GLASS_ML,
   KIND_LABEL,
   macroTargets,
@@ -65,8 +65,8 @@ function Index() {
 function Today() {
   const s = useBalans();
   const p = s?.profile;
+  const today = useToday();
   if (!s || !p) return null;
-  const today = dateKey();
   const meals = s.meals.filter((m) => m.date === today);
   const workout = s.workouts.find((w) => w.date === today);
   const pro = isPro(s);
