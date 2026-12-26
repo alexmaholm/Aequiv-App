@@ -20,6 +20,7 @@ describe("teknikvyn med 3D-klipp", () => {
     const v = container.querySelector("video")!;
     expect(v.getAttribute("src")).toBe("/k.mp4");
     expect(v.getAttribute("poster")).toBe("/k.jpg");
+    expect(v.getAttribute("aria-label")).toBe(`Teknikguide: ${squat.name}`);
     expect(v.loop).toBe(true);
     expect(v.muted).toBe(true);
     expect(v.hasAttribute("playsinline")).toBe(true);

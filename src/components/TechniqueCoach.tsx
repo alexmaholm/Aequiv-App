@@ -28,6 +28,7 @@ export function TechniqueCoach({ ex: start }: { ex: ExercisePreset }) {
       {ex.id !== start.id && <p className="text-lg font-bold">{ex.name}</p>}
       {clip ? (
         <video
+          aria-label={`Teknikguide: ${ex.name}`}
           src={clip.video}
           poster={clip.poster}
           autoPlay={!still}
