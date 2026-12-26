@@ -263,10 +263,30 @@ h1 {
   fill: var(--body);
 }
 
+/* The body's edge is drawn again over the muscles, so it stays even where one reaches it. */
+.torso,
+.edge,
+.jaw {
+  stroke: var(--body);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.edge,
+.jaw {
+  fill: none;
+}
+
+/* The jaw sets the head off from the neck. */
+.jaw {
+  stroke: var(--bg);
+  stroke-linecap: round;
+}
+
 .m {
   fill: var(--accent);
   stroke: var(--body);
-  stroke-width: 1;
+  stroke-width: 1.6;
   stroke-linejoin: round;
   transition: fill 600ms var(--ease);
 }
