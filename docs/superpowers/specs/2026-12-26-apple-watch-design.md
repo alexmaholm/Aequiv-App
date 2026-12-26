@@ -12,7 +12,7 @@ Appen är inte lanserad, och ägaren vill ha klockstödet på plats före lanser
 
 1. Klockan visar passet som startats på telefonen: övning, set, reps och vikt. Man kan ändra reps och vikt och markera setet klart, och ångra.
 2. Vilan räknas ner på klockan och avslutas med en vibration.
-3. Pulsen visas under passet. Passet sparas i Hälsa med puls och aktiva kalorier.
+3. Passet sparas i Hälsa. Med PRO visas puls och aktiva kalorier under passet och en sammanfattning efteråt.
 4. Kör man utan klocka får iPhone en notis när vilan är över, även när telefonen är låst.
 5. Vilotimern på telefonen räknar mot en sluttid. I dag stannar den när appen ligger i bakgrunden.
 
@@ -108,7 +108,7 @@ Pluginet får inte heta `Health`. Då skulle den dolda Hälsa-synken i `health.t
 
 ## Integritet och App Store
 
-- HealthKit läggs till i båda apparna. Vi läser puls och aktiva kalorier under passet och skriver passet till Hälsa.
+- HealthKit läggs till i båda apparna. Vi skriver passet till Hälsa, och med PRO läser vi puls och aktiva kalorier under passet.
 - Texterna uppdateras i `src/routes/integritet.tsx`, `marketing/integritet.html` och `store/privacy-answers-sv.md`. De ska säga att puls från klockan aldrig lämnar klockan och Hälsa.
 - App Store kräver egna skärmbilder för klockan.
 - `STATUS.md`, `docs/release.md` och butikstexten uppdateras i samma PR.
@@ -133,9 +133,21 @@ Efter varje prov jämförs antalet set på klockan och telefonen.
 - Leverans i bakgrunden kan bara bedömas på riktiga enheter.
 - Klockan måste ha watchOS 10 eller senare och utvecklarläge på.
 
-## Öppen fråga
+## Gratis och PRO
 
-**Gratis eller PRO?** Förslag: gratis. Då provar fler klockan, och PRO behåller det som är låst i dag. Väljs PRO låses knappen "Starta på klockan" med `ProGate`, och resten är likadant.
+Ägaren har bestämt (2026-12-26) att grundfunktionerna är gratis och de avancerade betalda. Gränsen nedan är ett förslag:
+
+| Gratis | PRO |
+| --- | --- |
+| Set, reps och vikt, markera klart och ångra | Puls och aktiva kalorier på klockan under passet |
+| Vila med vibration, och vilonotis på iPhone | Sammanfattning på klockan efter passet: snittpuls, maxpuls och kalorier |
+| Avsluta passet och spara det i Hälsa | |
+
+- Träningsmätningen körs även gratis. Den håller klockappen igång med handleden nere, och utan den fungerar varken vibrationen eller loggningen säkert.
+- Ögonblicksbilden från telefonen säger om medlemmen har PRO (`isPro` i `src/lib/tiers.ts`). Klockan har ingen egen köpkontroll. Går PRO ut under ett pass gäller det från nästa pass.
+- Tillgång till puls efterfrågas bara av PRO. Gratis frågar bara om att spara passet.
+- Klockan visar ingen reklam för PRO. Det står i telefonen vid knappen "Starta på klockan", med befintlig `Paywall`.
+- Risk: Apples regler tillåter inte att man tar betalt för funktioner som är inbyggda i telefonen eller klockan (riktlinje 3.2.2, kontrolleras före inskick). Därför är sparandet i Hälsa gratis, och PRO säljs som pulsvy och sammanfattning.
 
 ## Val gjorda utan att fråga
 
