@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "figure3d:test": "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender} -b --python tools/figure3d/tests/run.py"
   },
   "overrides": {
     "rolldown": "1.2.1",
