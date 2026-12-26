@@ -1,6 +1,6 @@
 # STATUS
 
-Uppdaterad: 2026-12-24. Varje avsnitt anger källa och datum. Uppgifter från Claudes gamla handoff-minne (2026-12-01 och 12-07) är **inte verifierade nu**.
+Uppdaterad: 2026-12-26. Varje avsnitt anger källa och datum. Uppgifter från Claudes gamla handoff-minne (2026-12-01 och 12-07) är **inte verifierade nu**.
 
 Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr list`. Regler: se `AGENTS.md` och kunskapsvalvet (`wiki/Workflows/git-arbetsflode.md`).
 
@@ -8,7 +8,7 @@ Pågående arbete visas inte här utan av öppna (utkast-)PR:er: kör `gh pr lis
 - Aktuell `main`: kör `git log origin/main -1` (skriv inte commit eller PR-nummer här, det blir fel direkt). Senaste kodändringar: PR #49 (inloggning från startskärmen, toasts under Dynamic Island, 2026-12-18) och PR #50 (signering av Android-release, 2026-12-07).
 - Servern kräver inloggning för alla AI-funktioner, och fotogränsen räknar följdfrågor. Textlogg och coach har dagliga serverbegränsningar (30 och 40 per dag, migrering `0003_ai_usage.sql`).
 - Migreringarna `0001`–`0003` i `drizzle/migrations/` ska köras före deploy av koden som använder dem. Om den är körd är okänt.
-- **3D-klipp för övningarna (2026-12-24):** alla 353 inbyggda övningar har ett klipp, renderat och granskat, men inget ligger på `main`. De finns i utkast-PR:en från `claude/ovningar-agg84-de4d0a`, som bygger på `feat/exercise-3d-curl`. Ägaren ska se klippen före merge. Figuren är sparad som mall för nya övningar: filerna i ägarens privata arkiv (`RAW/figur-agg84/` i valvet), guiden i `tools/figure3d/README.md` på grenen.
+- **3D-klipp för övningarna (2026-12-24):** alla 353 inbyggda övningar har ett klipp, renderat och granskat, men inget ligger på `main`. De finns i utkast-PR:en från `claude/ovningar-agg84-de4d0a`, som bygger på `feat/exercise-3d-curl`. Ägaren godkände alla klipp 2026-12-26. Merge väntar på ägarens ja. Figuren är sparad som mall för nya övningar: filerna i ägarens privata arkiv (`RAW/figur-agg84/` i valvet), guiden i `tools/figure3d/README.md` på grenen.
 - Hemsidans omdesign är pausad på `web/snyggare-hemsida` (utkast-PR).
 
 ## Lansering (källa: handoff-minne 2026-12-01 till 12-07, ej verifierat)
