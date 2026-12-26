@@ -112,3 +112,10 @@ Aequiv ger generell inspiration för mat, vanor och träning och ersätter inte 
 - Skärmbilder för telefon: `0-start.jpg` till `4-framsteg.jpg`, 1320 × 2640 (2:1, utan alfakanal).
 - Ikon: `icon-512.png`, 512 × 512.
 - Presentationsbild: `feature-1024x500.png`.
+
+**Så togs skärmbilderna (2026-12-26)**
+
+- iOS-simulatorn, iPhone 18 Pro Max (1320 × 2868), statusraden satt till 09:41 med `xcrun simctl status_bar`.
+- Ett tillfälligt skript överst i den byggda appens `index.html` flyttar klockan till onsdagen den 2 december 2026 och fyller `localStorage` (`balans:v1`) med påhittad data.
+- Play-bilderna är samma bilder utan de översta 140 och de nedersta 88 raderna.
+- `marketing/img/app-*.jpg` är samma bilder nedskalade till 780 × 1695.
