@@ -46,6 +46,10 @@ vi.mock("@/lib/balans", () => ({
   getState: vi.fn(() => ({ meals: [] })),
   replaceState: vi.fn(),
   subscribeState: vi.fn(() => () => {}),
+  getSyncBase: vi.fn(() => null),
+  setSyncBase: vi.fn(),
+  resetAll: vi.fn(),
+  normalizeState: vi.fn((s: unknown) => s),
 }));
 
 describe("cloud sync", () => {

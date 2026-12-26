@@ -1,3 +1,4 @@
+import { useToday } from "@/hooks/use-today";
 import { haptic } from "@/lib/haptics";
 import { PageHeader } from "@/components/PageHeader";
 import { weekMonthLabel } from "@/lib/weekLabel";
@@ -32,9 +33,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import {
   changeSetCount,
+  finishWorkout,
   improvements,
   lastSets,
   lastWeight,
+  needsDoneSets,
   nextSetType,
   prevSetText,
   setLabels,
@@ -45,7 +48,13 @@ import { VoiceLog } from "@/components/VoiceLog";
 import type { VoiceCommand } from "@/lib/voice";
 import type { SetType } from "@/lib/balans";
 import type { Exercise } from "@/lib/balans";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   addDays,
   dateKey,
@@ -122,7 +131,7 @@ function Training() {
   const p = s.profile!;
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/traning" });
-  const today = dateKey();
+  const today = useToday();
   const [activeId, setActiveId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [browsing, setBrowsing] = useState(false);
@@ -377,13 +386,20 @@ function Training() {
                 >
                   <Play /> {w.status === "klart" ? "Visa" : "Starta"}
                 </Button>
-                <Button variant="outline" className="h-11 rounded-md" onClick={() => setMoving(w)}>
-                  <CalendarDays /> Flytta
-                </Button>
+                {/* A finished workout stays on the day it was done. */}
                 {w.status !== "klart" && (
-                  <Button variant="outline" className="h-11 rounded-md" onClick={() => swap(w)}>
-                    <RefreshCw /> Byt pass
-                  </Button>
+                  <>
+                    <Button
+                      variant="outline"
+                      className="h-11 rounded-md"
+                      onClick={() => setMoving(w)}
+                    >
+                      <CalendarDays /> Flytta
+                    </Button>
+                    <Button variant="outline" className="h-11 rounded-md" onClick={() => swap(w)}>
+                      <RefreshCw /> Byt pass
+                    </Button>
+                  </>
                 )}
               </div>
             </li>
@@ -444,10 +460,11 @@ function CreateDialog({
   onCreate: (w: Workout) => void;
 }) {
   const p = useBalans()!.profile!;
-  const today = dateKey();
+  const today = useToday();
   const [kind, setKind] = useState<WorkoutKind>("styrka");
   const [min, setMin] = useState(p.sessionMin);
-  const [date, setDate] = useState(today);
+  const [pickedDate, setDate] = useState<string | null>(null);
+  const date = pickedDate && pickedDate >= today ? pickedDate : today;
   const [blank, setBlank] = useState(false);
   const [mode, setMode] = useState<"forslag" | "blankt" | "mall">("forslag");
   const mine = useBalans()!.templates ?? [];
@@ -748,7 +765,8 @@ function ActiveWorkout({
 }: {
   w: Workout;
   onBack: () => void;
-  onPatch: (fn: (w: Workout) => Workout) => void;
+  /** False when the change could not be saved on the device. */
+  onPatch: (fn: (w: Workout) => Workout) => boolean;
 }) {
   const state = useBalans();
   const all = state?.workouts ?? [];
@@ -819,9 +837,13 @@ function ActiveWorkout({
     );
     return `${w.exercises[i]!.name} · set ${s + 1}${c.reps !== undefined ? ` · ${c.reps} reps` : ""}${c.kg !== undefined ? ` · ${c.kg} kg` : ""}${c.done ? " ✓" : ""}`;
   };
-  const finish = () => {
-    const ups = improvements(w, all);
-    onPatch((x) => ({ ...x, status: "klart", feeling, note }));
+  const [askEmpty, setAskEmpty] = useState(false);
+  const finish = (markAll = false) => {
+    if (!markAll && needsDoneSets(w)) return setAskEmpty(true);
+    setAskEmpty(false);
+    const end = (x: Workout) => ({ ...finishWorkout(x, dateKey(), markAll), feeling, note });
+    const ups = improvements(end(w), all);
+    if (!onPatch(end)) return; // StorageWarning tells the user
     if (ups.length)
       ups.forEach((u) =>
         toast.success(
@@ -1118,6 +1140,28 @@ function ActiveWorkout({
           toast.success(`${ex.name} tillagd i passet`);
         }}
       />
+      <Dialog open={askEmpty} onOpenChange={setAskEmpty}>
+        <DialogContent className="rounded-xl">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">Inga set är avbockade</DialogTitle>
+            <DialogDescription>
+              Bara avbockade set räknas i dina framsteg. Gjorde du hela passet kan vi bocka av allt.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Button className="h-12 rounded-md" onClick={() => finish(true)}>
+              Bocka av allt och avsluta
+            </Button>
+            <Button
+              variant="outline"
+              className="h-12 rounded-md"
+              onClick={() => setAskEmpty(false)}
+            >
+              Tillbaka till passet
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <section className="panel space-y-3 p-5">
         <p className="label-xs">Hur länge tränade du?</p>
         <MinutesInput
@@ -1144,7 +1188,7 @@ function ActiveWorkout({
           onChange={(e) => setNote(e.target.value)}
           aria-label="Anteckning"
         />
-        <Button className="h-12 w-full rounded-md" onClick={finish}>
+        <Button className="h-12 w-full rounded-md" onClick={() => finish()}>
           {w.status === "klart" ? "Spara ändringar" : "Avsluta och logga pass"}
         </Button>
       </section>

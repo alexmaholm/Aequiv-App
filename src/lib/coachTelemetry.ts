@@ -1,4 +1,5 @@
 import type { Workout } from "./balans";
+import { doneSets } from "@/lib/progress";
 import { MUSCLES, muscleRecovery, recoveryStatus } from "./exercises";
 
 /** Heaviest completed set per exercise (with reps at that weight), heaviest first. */
@@ -10,8 +11,7 @@ export function bestLifts(
   for (const w of workouts) {
     if (w.status !== "klart") continue;
     for (const e of w.exercises) {
-      const sets = e.log?.length ? e.log : [{ kg: e.weightKg, reps: e.reps }];
-      for (const s of sets) {
+      for (const s of doneSets(e)) {
         const kg = s.kg ?? 0,
           reps = s.reps ?? 0;
         if (kg <= 0 || reps <= 0) continue;

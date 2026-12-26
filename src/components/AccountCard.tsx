@@ -4,6 +4,15 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { resetAll } from "@/lib/balans";
+import { saveBeforeSignOut } from "@/lib/cloudsync";
 import { Capacitor } from "@capacitor/core";
 import { signInWithAppleNative } from "@/lib/appleSignIn";
 import { emailLinkOrigin, signInMethods, type Platform } from "@/lib/signIn";
@@ -55,7 +64,7 @@ export function SignInOptions({ onDone }: { onDone?: () => void }) {
       });
       setBusy(false);
       if (error) {
-        toast.error(error.message);
+        toast.error(signUpError(error.code));
         return;
       }
       setSent(true);
@@ -79,7 +88,7 @@ export function SignInOptions({ onDone }: { onDone?: () => void }) {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${linkOrigin()}/reset-password`,
     });
-    if (error) toast.error(error.message);
+    if (error) toast.error("Länken kunde inte skickas. Kontrollera adressen och försök igen.");
     else toast.success("Vi har skickat en länk för att välja nytt lösenord.");
   }
 
@@ -177,8 +186,9 @@ export function useAuthUser() {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user);
+    // Reads the saved session, so a signed-in user is not shown as signed out while offline.
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
       setReady(true);
     });
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setUser(s?.user ?? null));
@@ -186,6 +196,93 @@ export function useAuthUser() {
   }, []);
   return { user, ready };
 }
+
+/** Saves the latest changes in the cloud, then signs out and clears this device. */
+function SignOut() {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
+
+  async function signOut(force: boolean) {
+    setBusy(true);
+    try {
+      if (!force && !(await saveBeforeSignOut())) {
+        setUnsaved(true);
+        return;
+      }
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        toast.error("Kunde inte logga ut. Kontrollera nätet och försök igen.");
+        return;
+      }
+      resetAll();
+      toast.success("Du är utloggad");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        className="h-11 w-full rounded-md"
+        onClick={() => {
+          setUnsaved(false);
+          setOpen(true);
+        }}
+      >
+        Logga ut
+      </Button>
+      <Dialog open={open} onOpenChange={(o) => !busy && setOpen(o)}>
+        <DialogContent className="rounded-xl">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">
+              {unsaved ? "Allt är inte sparat i molnet" : "Logga ut?"}
+            </DialogTitle>
+            <DialogDescription>
+              {unsaved
+                ? "Vi kunde inte spara dina senaste ändringar. Kontrollera nätet och försök igen. Loggar du ut ändå försvinner de ändringarna."
+                : "Din logg tas bort från den här enheten men finns kvar i ditt konto. Den kommer tillbaka när du loggar in igen."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Button className="h-12 rounded-md" disabled={busy} onClick={() => void signOut(false)}>
+              {busy ? "Vänta…" : unsaved ? "Försök igen" : "Logga ut"}
+            </Button>
+            <Button
+              variant="outline"
+              className="h-12 rounded-md"
+              disabled={busy}
+              onClick={() => setOpen(false)}
+            >
+              Avbryt
+            </Button>
+            {unsaved && (
+              <Button
+                variant="ghost"
+                className="h-12 rounded-md text-destructive"
+                disabled={busy}
+                onClick={() => void signOut(true)}
+              >
+                Logga ut ändå
+              </Button>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+const signUpError = (code: string | undefined) =>
+  code === "user_already_exists" || code === "email_exists"
+    ? "Det finns redan ett konto med den e-posten. Logga in i stället."
+    : code === "weak_password"
+      ? "Lösenordet är för enkelt. Välj ett längre."
+      : code === "email_address_invalid"
+        ? "E-postadressen verkar inte stämma."
+        : "Kontot kunde inte skapas. Försök igen om en stund.";
 
 export function AccountCard() {
   const { user, ready } = useAuthUser();
@@ -199,16 +296,7 @@ export function AccountCard() {
           <span className="font-medium text-foreground">{user.email ?? "ditt konto"}</span>. Din
           data säkerhetskopieras automatiskt i molnet.
         </p>
-        <Button
-          variant="outline"
-          className="h-11 w-full rounded-md"
-          onClick={async () => {
-            await supabase.auth.signOut();
-            toast.success("Du är utloggad");
-          }}
-        >
-          Logga ut
-        </Button>
+        <SignOut />
       </div>
     );
   }

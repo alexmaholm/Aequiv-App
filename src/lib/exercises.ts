@@ -4368,7 +4368,8 @@ export function muscleRecovery(
     if (w.status !== "klart" || w.date > today) continue;
     for (const ex of w.exercises) {
       const muscle = byId.get(ex.name.toLowerCase());
-      if (!muscle) continue;
+      // An exercise that was skipped in a finished workout has not tired the muscle.
+      if (!muscle || !(ex.log ? ex.log.some((r) => r.done) : ex.done)) continue;
       const d = daysBetween(w.date, today);
       if (out[muscle] === undefined || d < out[muscle]) out[muscle] = d;
     }

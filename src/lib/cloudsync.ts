@@ -1,7 +1,17 @@
 import type { Json } from "@/integrations/supabase/types";
 import { supabase, supabaseConfigured } from "@/integrations/supabase/client";
-import { getState, replaceState, subscribeState, type State } from "@/lib/balans";
+import {
+  getState,
+  getSyncBase,
+  normalizeState,
+  replaceState,
+  resetAll,
+  setSyncBase,
+  subscribeState,
+  type State,
+} from "@/lib/balans";
 import { mergeStates } from "@/lib/cloudmerge";
+import { baseOf } from "@/lib/syncBase";
 
 /**
  * Offline-first sync. The app always reads and writes local state (the source of truth on the
@@ -13,6 +23,10 @@ import { mergeStates } from "@/lib/cloudmerge";
  *   wrote in between, we download, merge and upload again. Two devices never overwrite each other.
  * - Uploads happen only after the cloud copy was read successfully, so a failed download
  *   cannot replace cloud data.
+ * - Local data belongs to one account. When another account signs in, it is cleared first and never
+ *   merged into the other account.
+ * - After each read or upload the cloud copy is remembered (syncBase.ts), so changes made offline
+ *   are recognised as newer, also after the app was closed.
  * - Failed reads and uploads are retried. Pending changes are flushed when the page is hidden.
  */
 const DEBOUNCE_MS = 1500;
@@ -48,7 +62,14 @@ async function push(round = 0): Promise<boolean> {
   clearTimer();
   const id = userId;
   const now = new Date().toISOString();
-  const payload = getState() as unknown as Json;
+  const sent = getState();
+  const payload = sent as unknown as Json;
+  const uploaded = (updatedAt: string) => {
+    known = updatedAt;
+    dirty = getState() !== sent; // changed while uploading: the next upload is already scheduled
+    setSyncBase(baseOf(id, sent));
+    return true;
+  };
 
   if (known === null) {
     // First write for this user. Insert fails if another device created the row meanwhile.
@@ -58,9 +79,7 @@ async function push(round = 0): Promise<boolean> {
       .select("updated_at");
     if (userId !== id) return false;
     if (!error && data && data.length > 0) {
-      known = data[0]!.updated_at;
-      dirty = false;
-      return true;
+      return uploaded(data[0]!.updated_at);
     }
     return reconcile(round, error?.message);
   }
@@ -82,9 +101,7 @@ async function push(round = 0): Promise<boolean> {
     // The cloud row changed since we read it: another device wrote. Merge, then upload again.
     return reconcile(round, "conflict");
   }
-  known = data[0]!.updated_at;
-  dirty = false;
-  return true;
+  return uploaded(data[0]!.updated_at);
 }
 
 async function reconcile(round: number, reason?: string): Promise<boolean> {
@@ -124,11 +141,12 @@ async function pullOrSeed(id: string, round = 0) {
     return;
   }
 
-  const remote = (data.data ?? {}) as Partial<State>;
+  const remote = normalizeState((data.data ?? {}) as Partial<State>);
   known = data.updated_at;
-  const merged = mergeStates(getState(), remote);
+  const merged = mergeStates(getState(), remote, getSyncBase()?.items);
   applyingRemote = true;
   try {
+    setSyncBase(baseOf(id, remote), false); // saved together with the merged state
     replaceState(merged);
   } finally {
     applyingRemote = false;
@@ -173,6 +191,16 @@ export async function syncNow(): Promise<boolean> {
   return true;
 }
 
+/** Uploads the latest changes before signing out. False when they could not be saved in the cloud. */
+export async function saveBeforeSignOut(): Promise<boolean> {
+  if (!canSyncNow()) return false;
+  try {
+    return await push();
+  } catch {
+    return false;
+  }
+}
+
 export function startCloudSync() {
   if (started || typeof window === "undefined" || !supabaseConfigured) return;
   started = true;
@@ -203,7 +231,16 @@ export function startCloudSync() {
       return;
     }
     if (id && id !== userId && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+      const owner = getSyncBase()?.owner;
+      if (owner && owner !== id) {
+        userId = null; // clearing the device must not reach any cloud copy
+        ready = false;
+        clearTimer();
+        resetAll();
+      }
+      if (owner !== id) setSyncBase({ owner: id });
       userId = id;
+      known = null;
       void pullOrSeed(id);
     }
   });

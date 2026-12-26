@@ -1,3 +1,5 @@
+import { revokeAiConsent } from "@/lib/ai-consent";
+import type { SyncBase } from "@/lib/syncBase";
 import { useSyncExternalStore } from "react";
 import { round1 } from "@/lib/utils";
 
@@ -212,7 +214,10 @@ export function normalizeState(raw: Partial<State> | null | undefined): State {
     meals: arr<Meal>(r.meals).map(roundMeal),
     favorites: arr<Favorite>(r.favorites).map(roundFavorite),
     workouts: arr(r.workouts),
-    body: arr(r.body),
+    // Oldest first, so the last entry is always the latest weight.
+    body: [...arr<State["body"][number]>(r.body)].sort((a, b) =>
+      a.date < b.date ? -1 : a.date > b.date ? 1 : 0,
+    ),
     customExercises: arr(r.customExercises),
     templates: arr(r.templates),
     mealPlan: arr<PlannedMeal>(r.mealPlan).map(roundPlanned),
@@ -233,31 +238,73 @@ export function normalizeState(raw: Partial<State> | null | undefined): State {
   } as State;
 }
 
+/** Last seen cloud copy (see syncBase.ts). Stored with the state but never part of it. */
+let syncBase: SyncBase | null = null;
+/** False while the latest change could not be written to the device. */
+let saved = true;
+
 function load(): State {
   if (state) return state;
   try {
     const raw = localStorage.getItem(KEY);
-    state = raw ? normalizeState(JSON.parse(raw)) : empty;
+    const { _sync, ...data } = (raw ? JSON.parse(raw) : {}) as Partial<State> & {
+      _sync?: SyncBase | null;
+    };
+    state = raw ? normalizeState(data) : empty;
+    syncBase = _sync ?? null;
   } catch {
     state = empty;
   }
   return state ?? empty;
 }
 
-export function update(fn: (s: State) => State) {
-  state = normalizeState(fn(load()));
+function persist(): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify(syncBase ? { ...load(), _sync: syncBase } : load()));
+    saved = true;
   } catch {
-    /* lagring full eller blockerad */
+    saved = false;
   }
+  return saved;
+}
+
+/** Returns false when the change could not be saved on the device (storage full or blocked). */
+export function update(fn: (s: State) => State): boolean {
+  state = normalizeState(fn(load()));
+  const ok = persist();
+  listeners.forEach((l) => l());
+  return ok;
+}
+
+/** Clears everything on this device: the log, who it belongs to and the AI permission. */
+export function resetAll() {
+  localStorage.removeItem(KEY);
+  revokeAiConsent();
+  state = empty;
+  syncBase = null;
+  saved = true;
   listeners.forEach((l) => l());
 }
 
-export function resetAll() {
-  localStorage.removeItem(KEY);
-  state = empty;
-  listeners.forEach((l) => l());
+export function getSyncBase(): SyncBase | null {
+  load();
+  return syncBase;
+}
+
+/** Remembers the cloud copy last seen. `write: false` when a state change follows and saves both. */
+export function setSyncBase(base: SyncBase, write = true) {
+  load();
+  syncBase = base;
+  if (write) persist();
+}
+
+/** True while the latest changes are not saved on the device. */
+export function useStorageFull(): boolean {
+  return useSyncExternalStore(
+    subscribeState,
+    () => !saved,
+    () => false,
+  );
 }
 
 /** Current state snapshot (used by cloud sync). */

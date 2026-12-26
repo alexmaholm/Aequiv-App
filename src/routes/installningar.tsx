@@ -29,6 +29,7 @@ import {
 } from "@/lib/balans";
 import { supabase } from "@/integrations/supabase/client";
 import { deleteMyAccount } from "@/lib/account.functions";
+import { requestAiConsent, revokeAiConsent, useAiConsent } from "@/lib/ai-consent";
 import { BackLink } from "@/components/BackLink";
 import { Stepper } from "@/components/Stepper";
 import { exportFilename, exportPayload } from "@/lib/export";
@@ -115,6 +116,7 @@ function Settings() {
   const set = (patch: Partial<Profile>) =>
     update((st) => (st.profile ? { ...st, profile: { ...st.profile, ...patch } } : st));
   const focus = nutritionFocusOf(p);
+  const aiConsent = useAiConsent();
   const [healthReady, setHealthReady] = useState(false);
   useEffect(() => setHealthReady(isNativeHealthAvailable()), []);
 
@@ -157,11 +159,11 @@ function Settings() {
               return;
             }
             const today = dateKey();
-            update((st) => ({
+            const saved = update((st) => ({
               ...st,
               body: [...st.body.filter((b) => b.date !== today), { date: today, weight: v }],
             }));
-            toast.success("Vikten är sparad");
+            if (saved) toast.success("Vikten är sparad");
           }}
         >
           <div className="relative flex-1">
@@ -283,6 +285,19 @@ function Settings() {
           <HealthToday prefs={p.healthSync ?? { calories: false, steps: false, weight: false }} />
         </Section>
       )}
+
+      <Section title="AI-funktioner">
+        <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm">
+          Tillåt att data skickas till Google Gemini
+          <Switch
+            checked={aiConsent}
+            onCheckedChange={(v) => (v ? void requestAiConsent() : revokeAiConsent())}
+          />
+        </label>
+        <p className="text-sm text-muted-foreground">
+          Behövs för fotologg, textlogg och coachen. Resten av appen fungerar utan.
+        </p>
+      </Section>
 
       <Section title="Konto">
         <AccountCard />
