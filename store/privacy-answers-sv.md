@@ -9,6 +9,8 @@ Framtaget 2026-12-18 ur koden på `main` och `marketing/integritet.html`. Det ä
 - Köp: RevenueCat får köphistorik och, vid inloggning, konto-id (`Purchases.logIn`).
 - Inga annonser, inga analys- eller spårningsbibliotek, ingen delning för marknadsföring.
 
+- Apple Watch (HealthKit): klockan skriver passet till Apple Hälsa och läser med PRO puls och aktiva kalorier för att visa dem under passet. Värdena stannar på klockan och i Hälsa. De skickas inte till webbappen, molnet eller någon leverantör, så de räknas inte som insamlade. Set, reps och vikt ingår i raden "Hälsa och träning" nedan.
+
 ## Apple App Privacy
 Spårning (tracking): **Nej**.
 
